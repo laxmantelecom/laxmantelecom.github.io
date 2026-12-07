@@ -293,6 +293,7 @@
     /* Files sent to the customer by LAXMAN TELECOM (certificate, receipt, etc.) */
     .result-box { margin-top: 10px; padding: 12px 14px; background: #ecfdf3; border: 1px solid #bbf7d0; border-radius: 12px; }
     .result-box > strong { display: block; font-size: .86rem; color: #166534; }
+    .result-warning { margin-top: 6px; padding: 8px 10px; font-size: .82rem; font-weight: 600; line-height: 1.45; color: #9a580a; background: #fff3dc; border: 1px solid #ffd9a0; border-radius: 10px; }
     .result-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: .88rem; }
     .result-row span { flex: 1; min-width: 150px; word-break: break-word; }
     .result-btn { padding: 5px 14px; font-size: .8rem; font-weight: 700; color: #166534; background: #fff; border: 1.5px solid #86efac; border-radius: 999px; transition: background .2s, color .2s; }
@@ -670,7 +671,7 @@
                 <li><b>Only what is needed:</b> I will upload only the documents the service needs (up to 5 files, maximum 5MB per file, photo or PDF).</li>
                 <li><b>Not a government office:</b> LAXMAN TELECOM is a private digital service center. Government services are applied for on the official portals on my behalf, and approval and timelines depend on the concerned department.</li>
                 <li><b>Charges:</b> Service charges are as told by the shop before the work starts.</li>
-                <li><b>Automatic removal:</b> My uploaded documents are deleted automatically once my service is marked Completed. The files LAXMAN TELECOM sends me (certificate, receipt, etc.) stay in my account so I can view and download them. If I want my documents removed earlier, I can ask the shop on WhatsApp (+91 90418-80370) or by email (laxmantelecom.help@gmail.com).</li>
+                <li><b>Automatic removal:</b> My uploaded documents are deleted automatically once my service is marked Completed. The files LAXMAN TELECOM sends me (certificate, receipt, etc.) stay in my account for 7 days only, and are then deleted automatically. I must download them within these 7 days. LAXMAN TELECOM does not keep a copy, cannot send them again, and is not responsible for files that are not downloaded in time. If I want my documents removed earlier, I can ask the shop on WhatsApp (+91 90418-80370) or by email (laxmantelecom.help@gmail.com).</li>
               </ol>
             </details>
 
@@ -1093,7 +1094,7 @@
     const MAX_FILES = 5;
 
     // Change this label whenever the Terms & Conditions text above is updated
-    const TERMS_VERSION = '2026-11-v2';
+    const TERMS_VERSION = '2026-12-v4';
 
     function uploadToCloudinary(file) {
       const formData = new FormData();
@@ -1255,9 +1256,23 @@
     }
 
     /** Files that LAXMAN TELECOM attached for the customer (certificate, receipt, etc.). */
+    /* Files sent by the shop stay available for this many days, then the admin panel deletes them */
+    const RESULT_FILE_LIFETIME_DAYS = 7;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
     function getResults(request) {
+      const cutoff = Date.now() - RESULT_FILE_LIFETIME_DAYS * DAY_MS;
       return Object.values(request.results || {})
-        .filter((f) => f && f.url && String(f.url).startsWith('https://'));
+        .filter((f) => f && f.url && String(f.url).startsWith('https://'))
+        // Files past their lifetime are hidden at once, even before they are removed from storage
+        .filter((f) => !f.uploadedAt || f.uploadedAt >= cutoff);
+    }
+
+    /** Small label that tells the customer until which day a file can be downloaded. */
+    function expiryText(file) {
+      if (!file.uploadedAt) return '';
+      const date = new Date(file.uploadedAt + RESULT_FILE_LIFETIME_DAYS * DAY_MS).toLocaleDateString();
+      return ` <small class="note">(available until ${esc(date)})</small>`;
     }
 
     /** Link that makes the browser download the file instead of opening it. */
@@ -1304,9 +1319,10 @@
           // Certificate, receipt, etc. sent by the shop, with View and Download buttons
           const results = getResults(r);
           const resultsHtml = results.length
-            ? `<div class="result-box"><strong>📥 Files from LAXMAN TELECOM</strong>${results.map((f) => `
+            ? `<div class="result-box"><strong>📥 Files from LAXMAN TELECOM</strong>
+                <p class="result-warning">⚠️ Please download these files before the date shown. After that they are deleted automatically. We do not keep a copy, so we cannot send them again and we are not responsible for files that were not downloaded in time.</p>${results.map((f) => `
                 <div class="result-row">
-                  <span>📄 ${esc(f.name || 'Document')}</span>
+                  <span>📄 ${esc(f.name || 'Document')}${expiryText(f)}</span>
                   <a class="result-btn" href="${esc(f.url)}" target="_blank" rel="noopener">View</a>
                   <a class="result-btn" href="${esc(downloadUrl(f.url))}" download>Download</a>
                 </div>`).join('')}</div>`
