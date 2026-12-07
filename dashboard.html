@@ -1084,8 +1084,11 @@
     /* ==========================================================
        New service request (with optional document upload)
        ========================================================== */
-    const CLOUDINARY_CLOUD_NAME = 'xugjl6tk';
-    const CLOUDINARY_UPLOAD_PRESET = 'wlfm48rw';
+
+    /* Cloudinary account (cloud name) and the unsigned upload preset used for customer documents.
+       The cloud name must match the cloud name configured in the Cloudflare delete Worker. */
+    const CLOUDINARY_CLOUD_NAME = 'jft2mbpz';
+    const CLOUDINARY_UPLOAD_PRESET = 'laxman_docs';
     const MAX_FILE_SIZE = 5 * 1024 * 1024;
     const MAX_FILES = 5;
 
