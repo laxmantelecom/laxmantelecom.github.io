@@ -252,7 +252,12 @@ h2::after{content:'';display:block;width:0;height:4px;border-radius:4px;backgrou
 .m-files{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s ease}
 .m-files>div{overflow:hidden}
 .m-req[data-s="2"] .m-files{grid-template-rows:1fr}
-.m-res{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 12px;background:#ecfdf3;border:1px solid #bbf7d0;border-radius:10px;font-size:.8rem;font-weight:600;color:#166534}
+.m-box{margin-top:10px;padding:10px 12px;background:#ecfdf3;border:1px solid #bbf7d0;border-radius:10px}
+.m-box>strong{display:block;font-size:.78rem;color:#166534}
+.m-warn{margin-top:6px;padding:6px 8px;font-size:.7rem;font-weight:600;line-height:1.4;color:#9a580a;background:#fff3dc;border:1px solid #ffd9a0;border-radius:8px}
+.m-res{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:.8rem;font-weight:600;color:#166534}
+.m-res span{flex:1;min-width:120px}
+.m-res small{display:block;font-weight:500;font-size:.7rem;color:var(--mute)}
 .m-res u{padding:3px 12px;text-decoration:none;color:#166534;background:#fff;border:1.5px solid #86efac;border-radius:999px;font-size:.74rem}
 .m-up{margin-top:14px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:14px;font-size:.8rem;color:var(--mute)}
 .m-up b{display:block;margin-bottom:6px;color:var(--ink)}
@@ -457,7 +462,11 @@ footer .copy{border-top:1px solid rgba(255,255,255,.08);text-align:center;paddin
             <div class="m-req live" data-s="0">
               <div class="m-top">Aadhaar &amp; PAN Services <span class="pill">Pending</span></div>
               <small>New PAN card application</small>
-              <div class="m-files"><div><div class="m-res"><span>📄 PAN_Card.pdf</span><u>Download</u></div></div></div>
+              <div class="m-files"><div><div class="m-box">
+                <strong>📥 Files from LAXMAN TELECOM</strong>
+                <p class="m-warn">⚠️ Please download these files before the date shown. After that they are deleted automatically.</p>
+                <div class="m-res"><span>📄 PAN_Card.pdf <small id="mDate"></small></span><u>View</u><u>Download</u></div>
+              </div></div></div>
             </div>
             <div class="m-req" data-s="1">
               <div class="m-top">Mobile Repair <span class="pill">In Progress</span></div>
@@ -475,8 +484,8 @@ footer .copy{border-top:1px solid rgba(255,255,255,.08);text-align:center;paddin
           <div class="af rv" style="--c1:#7c3aed;--c2:#c026d3"><div class="ic" aria-hidden="true">📝</div><h3>Request online</h3><p>Choose a service, describe what you need and send it in a minute. No waiting at the counter.</p></div>
           <div class="af rv" style="--d:.08s;--c1:#ea580c;--c2:#fb923c"><div class="ic" aria-hidden="true">📎</div><h3>Upload documents</h3><p>Add up to 5 photos or PDFs, like Aadhaar front and back, once you give your consent.</p></div>
           <div class="af rv" style="--d:.16s;--c1:#2563eb;--c2:#6366f1"><div class="ic" aria-hidden="true">📊</div><h3>Track live status</h3><p>See Pending, In Progress or Completed on your phone, any time of the day.</p></div>
-          <div class="af rv" style="--d:.24s;--c1:#15803d;--c2:#4ade80"><div class="ic" aria-hidden="true">📥</div><h3>Download your files</h3><p>Certificates, receipts and forms we prepare appear in your account to view and download.</p></div>
-          <div class="af rv" style="--d:.32s;--c1:#be123c;--c2:#f43f5e"><div class="ic" aria-hidden="true">🔒</div><h3>Privacy first</h3><p>Your uploaded documents are deleted automatically once your service is completed.</p></div>
+          <div class="af rv" style="--d:.24s;--c1:#15803d;--c2:#4ade80"><div class="ic" aria-hidden="true">📥</div><h3>Download your files</h3><p>Certificates, receipts and forms we prepare appear in your account to view and download. They stay available for 7 days only, so please download them in time.</p></div>
+          <div class="af rv" style="--d:.32s;--c1:#be123c;--c2:#f43f5e"><div class="ic" aria-hidden="true">🔒</div><h3>Privacy first</h3><p>Your uploaded documents are deleted automatically once your service is completed, and the files we send you are removed after 7 days.</p></div>
           <div class="af rv" style="--d:.4s;--c1:#0f766e;--c2:#14b8a6"><div class="ic" aria-hidden="true">⚙️</div><h3>You stay in control</h3><p>Update your name, phone and address, and unlock the app quickly with a private MPIN.</p></div>
         </div>
       </div>
@@ -485,7 +494,7 @@ footer .copy{border-top:1px solid rgba(255,255,255,.08);text-align:center;paddin
         <div class="step rv"><b>1</b><h3>Login or sign up</h3><p>Free and quick, with email or mobile OTP.</p></div>
         <div class="step rv" style="--d:.1s"><b>2</b><h3>Send your request</h3><p>Pick a service and add your documents.</p></div>
         <div class="step rv" style="--d:.2s"><b>3</b><h3>Track progress</h3><p>We update the status as the work moves ahead.</p></div>
-        <div class="step rv" style="--d:.3s"><b>4</b><h3>Download &amp; done</h3><p>Get your certificate or receipt right in your account.</p></div>
+        <div class="step rv" style="--d:.3s"><b>4</b><h3>Download &amp; done</h3><p>Get your certificate or receipt in your account and download it within 7 days.</p></div>
       </div>
 
       <div class="acct-cta rv">
@@ -686,6 +695,9 @@ setInterval(()=>{const b=$("rot");b.classList.add("out");setTimeout(()=>{wi=(wi+
 /* online account preview: the demo request moves through Pending, In Progress and Done */
 (function(){
   const el=document.querySelector(".m-req.live");if(!el)return;
+  /* Sample date: 7 days from today, shown the same way as in the real dashboard */
+  const dateEl=document.getElementById("mDate");
+  if(dateEl)dateEl.textContent="(available until "+new Date(Date.now()+7*864e5).toLocaleDateString()+")";
   const label=["Pending","In Progress","Done"];let s=0;
   const step=()=>{el.dataset.s=s;el.querySelector(".pill").textContent=label[s];s=(s+1)%3};
   step();setInterval(step,2600);
