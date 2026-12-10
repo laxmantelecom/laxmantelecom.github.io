@@ -36,7 +36,6 @@
     html { scroll-behavior: smooth; }
 
     body {
-      position: relative;
       min-height: 100vh;
       overflow-x: hidden;
       font-family: Figtree, system-ui, sans-serif;
@@ -44,23 +43,6 @@
       color: var(--text);
       background: var(--cream);
       -webkit-font-smoothing: antialiased;
-    }
-
-    /* Dark banner behind the top of the page */
-    body::before {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 360px;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(255, 138, 0, .32), transparent 38%),
-        radial-gradient(circle at 92% 90%, rgba(124, 58, 237, .28), transparent 40%),
-        linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px) 0 0 / 56px 56px,
-        linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px) 0 0 / 56px 56px,
-        var(--ink);
     }
 
     h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; line-height: 1.15; color: var(--ink); }
@@ -73,63 +55,105 @@
     }
 
     /* ==========================================================
-       Header and navigation
+       App shell: side menu on desktop, bottom tabs on phone
+       (same style as the admin panel and the supplier portal)
        ========================================================== */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 70px;
-      padding: 0 max(20px, calc((100% - 1140px) / 2));
-      background: rgba(251, 247, 240, .92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-    }
+    .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 30; display: flex; flex-direction: column; width: 252px; padding: 20px 14px; overflow-x: hidden; overflow-y: auto; color: #fff; transition: width .2s ease, padding .2s ease; background: radial-gradient(circle at 10% 0%, rgba(255, 138, 0, .28), transparent 45%), var(--ink); }
+    .side-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 0 14px; }
+    .side-brand { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 2px 8px; }
+    .side-brand img { width: 42px; height: 42px; border-radius: 50%; }
+    .side-brand h1 { margin: 0; font-size: 1.02rem; color: #fff; }
+    .side-brand p { font-size: .72rem; color: rgba(255, 255, 255, .55); }
+    .side-toggle { flex: none; display: grid; place-items: center; width: 34px; height: 34px; font: inherit; font-size: 1.15rem; font-weight: 700; line-height: 1; color: #fff; background: rgba(255, 255, 255, .1); border: 0; border-radius: 10px; cursor: pointer; transition: background .15s; }
+    .side-toggle:hover { background: rgba(255, 255, 255, .22); }
+    .side-label { margin: 16px 12px 6px; font-size: .68rem; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; color: rgba(255, 255, 255, .42); }
+    .side-nav a, .side-link { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 12px; font: inherit; font-size: .94rem; font-weight: 600; color: rgba(255, 255, 255, .78); background: none; cursor: pointer; text-align: left; transition: background .15s, color .15s; }
+    .side-nav a:hover, .side-link:hover { background: rgba(255, 255, 255, .09); color: #fff; }
+    .side-nav a.active { color: var(--ink); background: linear-gradient(135deg, var(--accent), var(--accent-light)); }
+    .ni { flex: none; width: 24px; text-align: center; font-size: 1.12rem; }
+    .ico { display: inline-block; vertical-align: -.14em; }
+    .side-text { flex: 1; }
+    .side-foot { display: grid; gap: 4px; margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .12); }
+    .side-link.logout { color: #fda4af; }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 40px; height: 40px; border-radius: 50%; }
-    .brand h1 { font-size: 1.15rem; }
-    .brand p { margin-top: 2px; font-size: .68rem; color: var(--muted); }
+    /* Small red counter (number of open requests) */
+    .badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; font-size: .72rem; font-weight: 800; color: #fff; background: #e11d48; border-radius: 99px; }
+    .badge[hidden] { display: none; }
 
-    nav { display: flex; align-items: center; gap: 2px; font-size: .9rem; font-weight: 500; }
-    nav a { padding: 8px 14px; border-radius: 999px; transition: background .2s; }
-    nav a:hover { background: rgba(255, 138, 0, .13); }
-    nav a.menu-logout-link { margin-left: 6px; color: #fff; background: #be123c; }
-    nav a.menu-logout-link:hover { background: #9f1239; }
+    /* The page content sits to the right of the side menu */
+    .main { min-width: 0; margin-left: 252px; transition: margin-left .2s ease; }
 
-    .nav-toggle {
-      display: none;
-      width: 42px;
-      height: 42px;
-      font-size: 1.3rem;
-      color: var(--ink);
-      background: none;
-      border: 1.5px solid var(--line);
-      border-radius: 10px;
-      cursor: pointer;
-    }
+    /* Collapsed side menu (icons only) */
+    body.side-collapsed .sidebar { width: 76px; padding: 20px 10px; }
+    body.side-collapsed .main { margin-left: 76px; }
+    body.side-collapsed .side-head { flex-direction: column; gap: 10px; }
+    body.side-collapsed .side-brand { padding: 2px 0; }
+    body.side-collapsed .side-brand div, body.side-collapsed .side-label, body.side-collapsed .side-text, body.side-collapsed .side-nav .badge { display: none; }
+    body.side-collapsed .side-nav a, body.side-collapsed .side-link { justify-content: center; padding: 12px 0; }
+    body.side-collapsed .side-nav { padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .12); }
 
-    .nav-backdrop { display: none; position: fixed; inset: 0; z-index: 40; background: rgba(17, 19, 24, .45); }
-    .nav-backdrop.nav-open { display: block; }
+    /* Phone top bar and bottom tabs (hidden on desktop) */
+    .topbar, .tabbar { display: none; }
+    .topbar { position: sticky; top: 0; z-index: 30; align-items: center; gap: 10px; height: 56px; padding: 0 12px 0 16px; color: #fff; background: var(--ink); }
+    .topbar img { width: 32px; height: 32px; border-radius: 50%; }
+    .topbar b { flex: 1; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 1.02rem; }
+    .topbar button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px; color: #fda4af; background: rgba(255, 255, 255, .1); cursor: pointer; }
 
     /* ==========================================================
-       Page layout
+       Page layout: one page (view) is shown at a time
        ========================================================== */
-    .page { max-width: 1140px; margin: 0 auto; padding: 0 16px 70px; }
+    .page { max-width: 1060px; margin: 0 auto; padding: 30px 26px 90px; }
 
-    .welcome { padding: 44px 0 28px; color: #c5cad6; }
-    .welcome .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-light); }
-    .welcome h2 { margin: 8px 0; font-size: clamp(1.9rem, 4.5vw, 3rem); font-weight: 800; letter-spacing: -.02em; color: #fff; animation: rise .8s cubic-bezier(.2, .8, .2, 1) both; }
-    .welcome p.lead { max-width: 520px; animation: rise .8s .12s cubic-bezier(.2, .8, .2, 1) both; }
+    .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
+    .view[hidden] { display: none !important; }
+    .narrow { max-width: 720px; }
 
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    .page-head h2 { font-size: 1.9rem; }
+    .page-head p { margin-top: 2px; font-size: .95rem; color: var(--muted); }
 
-    .layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 22px; align-items: start; }
-    .layout > * { min-width: 0; }
-    .full { grid-column: 1 / -1; }
+    /* Welcome banner on the home page */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 30px;
+      color: #c5cad6;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255, 138, 0, .4), transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(124, 58, 237, .4), transparent 45%),
+        var(--ink);
+    }
+    .hero .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-light); }
+    .hero h2 { margin: 8px 0; font-size: clamp(1.8rem, 4.5vw, 2.8rem); font-weight: 800; letter-spacing: -.02em; color: #fff; }
+    .hero p.lead { max-width: 520px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+    .cta-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; font-size: .92rem; font-weight: 700; color: var(--ink); background: linear-gradient(135deg, var(--accent), var(--accent-light)); border-radius: 999px; box-shadow: 0 10px 24px rgba(255, 138, 0, .35); transition: transform .2s; }
+    .cta-btn:hover { transform: translateY(-2px); }
+    .cta-btn.ghost { color: #fff; background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .3); box-shadow: none; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    /* "Files ready to download" notice on the home page */
+    .files-banner { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; font-weight: 600; color: #166534; background: #ecfdf3; border: 1px solid #bbf7d0; border-radius: 18px; }
+    .files-banner.show { display: flex; }
+    .files-banner a { padding: 7px 16px; font-size: .86rem; font-weight: 700; color: #166534; background: #fff; border: 1.5px solid #86efac; border-radius: 999px; }
+    .files-banner a:hover { color: #fff; background: #166534; }
+
+    .section-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .section-row h3 { font-size: 1.15rem; }
+    .section-row a { font-size: .88rem; font-weight: 600; color: #b35f00; }
+    .section-row a:hover { text-decoration: underline; }
+
+    /* Shortcut cards on the home page */
+    .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .quick a { display: flex; align-items: center; gap: 12px; padding: 16px; font-weight: 700; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 10px 24px -16px rgba(17, 19, 24, .4); transition: transform .2s, border-color .2s; }
+    .quick a:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .quick .ic { display: grid; place-items: center; flex: none; width: 42px; height: 42px; font-size: 1.2rem; background: rgba(255, 138, 0, .16); border-radius: 12px; }
+    .quick small { display: block; font-weight: 500; font-size: .8rem; color: var(--muted); }
+
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+    .settings-grid > * { min-width: 0; }
 
     /* ==========================================================
        Cards
@@ -142,7 +166,6 @@
       border: 1px solid var(--line);
       border-radius: 24px;
       box-shadow: 0 24px 50px -20px rgba(17, 19, 24, .3);
-      scroll-margin-top: 90px;
       animation: rise .8s cubic-bezier(.2, .8, .2, 1) both;
     }
 
@@ -187,8 +210,8 @@
     .section-heading { margin: 8px 0 12px; font-size: 1.05rem; }
     .note { font-size: .86rem; color: var(--muted); }
 
-    /* Statistic cards */
-    .stat { padding: 20px; border-radius: 20px; transition: transform .3s, box-shadow .3s; }
+    /* Statistic cards (each one opens My Requests with that filter) */
+    .stat { display: block; padding: 20px; border-radius: 20px; transition: transform .3s, box-shadow .3s; }
     .stat:hover { transform: translateY(-5px); box-shadow: 0 24px 44px -18px rgba(17, 19, 24, .35); }
     .stat:nth-child(2) { animation-delay: .08s; }
     .stat:nth-child(3) { animation-delay: .16s; }
@@ -223,7 +246,7 @@
        Forms and buttons
        ========================================================== */
     form { max-width: 460px; }
-    .layout .card form { max-width: none; }
+    .card form { max-width: none; }
 
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; margin-bottom: 6px; font-size: .88rem; font-weight: 600; }
@@ -358,6 +381,11 @@
     /* ==========================================================
        Request list
        ========================================================== */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filters button { font: inherit; font-size: .85rem; font-weight: 600; padding: 7px 14px; color: var(--text); background: #fff; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+    .filters button:hover { border-color: var(--accent); }
+    .filters button[aria-pressed=true] { color: #fff; background: var(--ink); border-color: var(--ink); }
+
     .request-item {
       position: relative;
       margin-bottom: 12px;
@@ -436,38 +464,42 @@
     #mpinForgotLink:hover { color: var(--accent); }
 
     /* ==========================================================
-       Responsive
+       Responsive: on phones the menu moves to a bottom tab bar
        ========================================================== */
-    @media (max-width: 960px) {
-      .nav-toggle { display: block; }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main, body.side-collapsed .main { margin-left: 0; }
+      .topbar { display: flex; }
+      .tabbar .ni { width: auto; font-size: 1.3rem; }
+      .page { padding: 18px 14px 110px; }
+      .page-head h2 { font-size: 1.5rem; }
+      .hero { padding: 24px 20px; }
 
-      nav {
-        display: none;
-        position: absolute;
-        top: 70px;
+      .tabbar {
+        position: fixed;
         left: 0;
         right: 0;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-        padding: 8px 20px 18px;
-        background: var(--cream);
-        border-bottom: 1px solid var(--line);
-        box-shadow: 0 14px 24px rgba(17, 19, 24, .12);
+        bottom: 0;
+        z-index: 40;
+        display: flex;
+        gap: 2px;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        background: #fff;
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -10px 26px rgba(17, 19, 24, .1);
       }
 
-      nav.nav-open { display: flex; }
-      nav a { padding: 13px 8px; border-bottom: 1px solid var(--line); border-radius: 0; }
-      nav a.menu-logout-link { margin: 14px 0 0; text-align: center; border: 0; border-radius: 999px; }
+      .tabbar a { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; font-size: .7rem; font-weight: 700; color: var(--muted); border-radius: 12px; }
+      .tabbar a.active { color: var(--ink); background: rgba(255, 138, 0, .18); }
+      .tabbar .badge { position: absolute; top: 0; right: 14%; min-width: 17px; height: 17px; margin: 0; font-size: .64rem; }
 
       .stats { grid-template-columns: 1fr 1fr; }
-      .layout { grid-template-columns: 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 520px) {
       .brand p { display: none; }
       .card { padding: 22px 18px; }
-      .welcome { padding: 32px 0 22px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -492,110 +524,101 @@
     </div>
   </div>
 
-  <header class="header">
-    <div class="brand">
-      <img src="laxman-telecom-icon-round.png" alt="Laxman Telecom logo">
-      <div>
-        <h1>LAXMAN TELECOM</h1>
-        <p>Your Trusted Digital Service Center</p>
-      </div>
+  <!-- ========== Side menu (desktop) ========== -->
+  <aside class="sidebar">
+    <div class="side-head">
+      <a class="side-brand" href="#/home" title="Home">
+        <img src="laxman-telecom-icon-round.png" alt="Laxman Telecom logo">
+        <div><h1>LAXMAN TELECOM</h1><p>My Account</p></div>
+      </a>
+      <button type="button" class="side-toggle" id="sideToggle" aria-label="Collapse menu" title="Collapse menu">«</button>
     </div>
+    <div class="side-nav" role="navigation" aria-label="Main menu">
+      <p class="side-label">Overview</p>
+      <a href="#/home" data-route="home" title="Home"><span class="ni">🏠</span><span class="side-text">Home</span></a>
+      <p class="side-label">Services</p>
+      <a href="#/new" data-route="new" title="New Request"><span class="ni">✉️</span><span class="side-text">New Request</span></a>
+      <a href="#/requests" data-route="requests" title="My Requests"><span class="ni">📋</span><span class="side-text">My Requests</span><span class="badge" data-count="open" hidden>0</span></a>
+      <p class="side-label">Account</p>
+      <a href="#/profile" data-route="profile" title="Profile"><span class="ni">👤</span><span class="side-text">Profile</span></a>
+      <a href="#/settings" data-route="settings" title="Settings"><span class="ni">⚙️</span><span class="side-text">Settings</span></a>
+    </div>
+    <div class="side-foot">
+      <button type="button" class="side-link logout" data-logout title="Logout"><span class="ni"><svg class="ico" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></span><span class="side-text">Logout</span></button>
+    </div>
+  </aside>
 
-    <button class="nav-toggle" onclick="toggleNav()" aria-label="Toggle menu">☰</button>
-    <div class="nav-backdrop" id="navBackdrop" onclick="closeNav()"></div>
-
-    <nav>
-      <a href="index.html#home">Home</a>
-      <a href="index.html#services">Services</a>
-      <a href="#newRequest" onclick="closeNav()">New Request</a>
-      <a href="#myRequests" onclick="closeNav()">My Requests</a>
-      <a href="#settings" onclick="closeNav()">Settings</a>
-      <a href="#" class="menu-logout-link" onclick="closeNav(); doLogout(); return false;">Logout</a>
-    </nav>
-  </header>
+  <div class="main">
+  <!-- ========== Top bar (phone) ========== -->
+  <div class="topbar">
+    <img src="laxman-telecom-icon-round.png" alt=""><b>LAXMAN TELECOM</b>
+    <button type="button" data-logout aria-label="Logout" title="Logout"><svg class="ico" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
+  </div>
 
   <main class="page">
 
-    <div class="welcome">
-      <p class="eyebrow">My Account</p>
-      <h2 id="greeting">Welcome</h2>
-      <p class="lead">Send a new service request, follow its progress and keep your account details up to date.</p>
-    </div>
+    <!-- ================= PAGE: Home ================= -->
+    <section class="view" data-view="home">
 
-    <!-- Request statistics -->
-    <div class="stats">
-      <div class="card stat violet">
-        <div class="chip">📋</div>
-        <div class="number" id="statTotal">0</div>
-        <div class="name">Total requests</div>
-      </div>
-      <div class="card stat orange">
-        <div class="chip">⏳</div>
-        <div class="number" id="statPending">0</div>
-        <div class="name">Pending</div>
-      </div>
-      <div class="card stat indigo">
-        <div class="chip">🔧</div>
-        <div class="number" id="statProgress">0</div>
-        <div class="name">In progress</div>
-      </div>
-      <div class="card stat green">
-        <div class="chip">✅</div>
-        <div class="number" id="statDone">0</div>
-        <div class="name">Completed</div>
-      </div>
-    </div>
-
-    <div class="layout">
-
-      <!-- Profile -->
-      <section class="card violet" id="profileCard">
-        <div class="avatar" id="pAvatar">?</div>
-        <h2 style="font-size: 1.4rem; margin-bottom: 14px;">My Profile</h2>
-        <div class="error-msg" id="profileErrorMsg"></div>
-        <div class="success-msg" id="profileSuccessMsg"></div>
-
-        <!-- Read-only view -->
-        <div id="profileView">
-          <div class="profile-row"><span>Name</span><strong id="pName">-</strong></div>
-          <div class="profile-row"><span>Email</span><strong id="pEmail">-</strong></div>
-          <div class="profile-row"><span>Phone</span><strong id="pPhone">-</strong></div>
-          <div class="profile-row"><span>Address</span><strong id="pAddress">-</strong></div>
-          <button type="button" class="btn-light" id="editProfileBtn" style="margin-top: 14px;">✏️ Edit Profile</button>
+      <div class="hero">
+        <p class="eyebrow">My Account</p>
+        <h2 id="greeting">Welcome</h2>
+        <p class="lead">Send a new service request, follow its progress and keep your account details up to date.</p>
+        <div class="hero-actions">
+          <a class="cta-btn" href="#/new">✉️ Send a New Request</a>
         </div>
+      </div>
 
-        <!-- Edit form -->
-        <form id="profileForm" style="display: none;">
-          <div class="form-group">
-            <label>Name</label>
-            <input type="text" id="editName" required maxlength="60">
-          </div>
-          <div class="form-group">
-            <label>Phone</label>
-            <input type="text" id="editPhone" inputmode="tel" maxlength="16">
-            <p class="note" id="phoneNote" style="display: none; margin-top: 4px;">This is your login number, so it cannot be changed here.</p>
-          </div>
-          <div class="form-group" id="editEmailGroup">
-            <label>Contact Email (optional)</label>
-            <input type="email" id="editEmail" maxlength="100">
-          </div>
-          <div class="form-group">
-            <label>Address (optional)</label>
-            <textarea id="editAddress" rows="2" maxlength="200"></textarea>
-          </div>
-          <div class="form-actions">
-            <button type="submit" class="auth-btn">Save Changes</button>
-            <button type="button" class="btn-light" id="cancelProfileBtn">Cancel</button>
-          </div>
-        </form>
-      </section>
+      <!-- Shown only when files from the shop are waiting to be downloaded -->
+      <div class="files-banner" id="filesBanner">
+        <span id="filesBannerText"></span>
+        <a href="#/requests">View files</a>
+      </div>
 
-      <!-- New service request -->
-      <section class="card orange" id="newRequest">
-        <div class="card-title">
-          <span class="chip">✉️</span>
-          <h2>New Service Request</h2>
+      <!-- Request statistics: each card opens My Requests with that filter -->
+      <div class="stats">
+        <a class="card stat violet" href="#/requests" data-filter="all">
+          <div class="chip">📋</div>
+          <div class="number" id="statTotal">0</div>
+          <div class="name">Total requests</div>
+        </a>
+        <a class="card stat orange" href="#/requests" data-filter="Pending">
+          <div class="chip">⏳</div>
+          <div class="number" id="statPending">0</div>
+          <div class="name">Pending</div>
+        </a>
+        <a class="card stat indigo" href="#/requests" data-filter="In Progress">
+          <div class="chip">🔧</div>
+          <div class="number" id="statProgress">0</div>
+          <div class="name">In progress</div>
+        </a>
+        <a class="card stat green" href="#/requests" data-filter="Done">
+          <div class="chip">✅</div>
+          <div class="number" id="statDone">0</div>
+          <div class="name">Completed</div>
+        </a>
+      </div>
+
+      <!-- Only shortcuts that are not already in the menu -->
+      <div class="quick">
+        <a href="index.html#services"><span class="ic">🛍️</span><span>Browse our services<small>See everything LAXMAN TELECOM offers</small></span></a>
+        <a href="https://wa.me/919041880370" target="_blank" rel="noopener"><span class="ic">💬</span><span>Need help? WhatsApp us<small>We reply as soon as we can</small></span></a>
+      </div>
+
+      <div class="card teal">
+        <div class="section-row" style="margin-bottom: 14px;">
+          <h3>Recent requests</h3>
+          <a href="#/requests">View all →</a>
         </div>
+        <div id="recentList"><p class="empty">Loading...</p></div>
+      </div>
+    </section>
+
+    <!-- ================= PAGE: New request ================= -->
+    <section class="view" data-view="new" hidden>
+      <div class="page-head"><h2>New Service Request</h2><p>Tell us what you need and add your documents if required.</p></div>
+
+      <div class="card orange narrow">
         <div class="error-msg" id="errorMsg"></div>
         <div class="success-msg" id="successMsg"></div>
         <form id="requestForm">
@@ -689,47 +712,97 @@
           <button type="submit" class="auth-btn" id="submitReqBtn">Submit Request</button>
         </form>
         <a class="help-link" href="https://wa.me/919041880370" target="_blank" rel="noopener">Need help? Message us on WhatsApp →</a>
-      </section>
+      </div>
+    </section>
 
-      <!-- Request history -->
-      <section class="card teal full" id="myRequests">
-        <div class="card-title">
-          <span class="chip">🗂️</span>
-          <h2>My Requests</h2>
-        </div>
+    <!-- ================= PAGE: My requests ================= -->
+    <section class="view" data-view="requests" hidden>
+      <div class="page-head"><h2>My Requests</h2><p>Follow the progress of your requests and download your files.</p></div>
+
+      <div class="card teal">
+        <div class="filters" id="requestFilters"></div>
         <div id="requestsList"><p class="empty">Loading...</p></div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Account settings -->
-      <section class="card indigo full" id="settings">
-        <div class="card-title">
-          <span class="chip">⚙️</span>
-          <h2>Account Settings</h2>
+    <!-- ================= PAGE: Profile ================= -->
+    <section class="view" data-view="profile" hidden>
+      <div class="page-head"><h2>My Profile</h2><p>Your name, contact details and address.</p></div>
+
+      <div class="card violet narrow">
+        <div class="avatar" id="pAvatar">?</div>
+        <div class="error-msg" id="profileErrorMsg"></div>
+        <div class="success-msg" id="profileSuccessMsg"></div>
+
+        <!-- Read-only view -->
+        <div id="profileView">
+          <div class="profile-row"><span>Name</span><strong id="pName">-</strong></div>
+          <div class="profile-row"><span>Email</span><strong id="pEmail">-</strong></div>
+          <div class="profile-row"><span>Phone</span><strong id="pPhone">-</strong></div>
+          <div class="profile-row"><span>Address</span><strong id="pAddress">-</strong></div>
+          <button type="button" class="btn-light" id="editProfileBtn" style="margin-top: 14px;">✏️ Edit Profile</button>
         </div>
-        <div class="error-msg" id="settingsErrorMsg"></div>
-        <div class="success-msg" id="settingsSuccessMsg"></div>
 
-        <h3 class="section-heading">Change Password</h3>
-        <form id="changePasswordForm">
+        <!-- Edit form -->
+        <form id="profileForm" style="display: none;">
           <div class="form-group">
-            <label>Current Password</label>
-            <input type="password" id="currentPasswordInput" required>
+            <label>Name</label>
+            <input type="text" id="editName" required maxlength="60">
           </div>
           <div class="form-group">
-            <label>New Password</label>
-            <input type="password" id="newPasswordInput" required minlength="6">
+            <label>Phone</label>
+            <input type="text" id="editPhone" inputmode="tel" maxlength="16">
+            <p class="note" id="phoneNote" style="display: none; margin-top: 4px;">This is your login number, so it cannot be changed here.</p>
+          </div>
+          <div class="form-group" id="editEmailGroup">
+            <label>Contact Email (optional)</label>
+            <input type="email" id="editEmail" maxlength="100">
           </div>
           <div class="form-group">
-            <label>Confirm New Password</label>
-            <input type="password" id="confirmPasswordInput" required minlength="6">
+            <label>Address (optional)</label>
+            <textarea id="editAddress" rows="2" maxlength="200"></textarea>
           </div>
-          <button type="submit" class="auth-btn">Update Password</button>
+          <div class="form-actions">
+            <button type="submit" class="auth-btn">Save Changes</button>
+            <button type="button" class="btn-light" id="cancelProfileBtn">Cancel</button>
+          </div>
         </form>
-        <p class="note" id="noPasswordNote" style="display: none;">You signed up with mobile OTP, so there is no password to change here.</p>
+      </div>
+    </section>
 
-        <!-- Change login email (hidden for mobile OTP accounts) -->
-        <div id="changeEmailBlock">
-          <h3 class="section-heading" style="margin-top: 32px;">Change Login Email</h3>
+    <!-- ================= PAGE: Settings ================= -->
+    <section class="view" data-view="settings" hidden>
+      <div class="page-head"><h2>Account Settings</h2><p>Change your password, login email and quick-unlock MPIN.</p></div>
+
+      <div class="error-msg" id="settingsErrorMsg"></div>
+      <div class="success-msg" id="settingsSuccessMsg"></div>
+
+      <div class="settings-grid">
+
+        <!-- Password -->
+        <div class="card indigo">
+          <h3 class="section-heading">Change Password</h3>
+          <form id="changePasswordForm">
+            <div class="form-group">
+              <label>Current Password</label>
+              <input type="password" id="currentPasswordInput" required>
+            </div>
+            <div class="form-group">
+              <label>New Password</label>
+              <input type="password" id="newPasswordInput" required minlength="6">
+            </div>
+            <div class="form-group">
+              <label>Confirm New Password</label>
+              <input type="password" id="confirmPasswordInput" required minlength="6">
+            </div>
+            <button type="submit" class="auth-btn">Update Password</button>
+          </form>
+          <p class="note" id="noPasswordNote" style="display: none;">You signed up with mobile OTP, so there is no password to change here.</p>
+        </div>
+
+        <!-- Login email (hidden for mobile OTP accounts) -->
+        <div class="card indigo" id="changeEmailBlock">
+          <h3 class="section-heading">Change Login Email</h3>
           <p class="note" style="margin-bottom: 12px;">We send a verification link to the new email. Your login email changes after you click that link.</p>
           <form id="changeEmailForm">
             <div class="form-group">
@@ -744,24 +817,38 @@
           </form>
         </div>
 
-        <h3 class="section-heading" style="margin-top: 32px;">App MPIN (Quick Unlock)</h3>
-        <p class="note" style="margin-bottom: 12px;">Set a 4-6 digit MPIN so you do not have to type your password every time you open the app on this device.</p>
-        <form id="setMpinForm">
-          <div class="form-group">
-            <label>New MPIN</label>
-            <input type="password" inputmode="numeric" id="newMpinInput" maxlength="6" minlength="4" required>
-          </div>
-          <div class="form-group">
-            <label>Confirm MPIN</label>
-            <input type="password" inputmode="numeric" id="confirmMpinInput" maxlength="6" minlength="4" required>
-          </div>
-          <button type="submit" class="auth-btn">Save MPIN</button>
-        </form>
-        <button type="button" class="btn" id="removeMpinBtn" style="margin-top: 14px;">Remove MPIN from this device</button>
-      </section>
+        <!-- MPIN -->
+        <div class="card indigo">
+          <h3 class="section-heading">App MPIN (Quick Unlock)</h3>
+          <p class="note" style="margin-bottom: 12px;">Set a 4-6 digit MPIN so you do not have to type your password every time you open the app on this device.</p>
+          <form id="setMpinForm">
+            <div class="form-group">
+              <label>New MPIN</label>
+              <input type="password" inputmode="numeric" id="newMpinInput" maxlength="6" minlength="4" required>
+            </div>
+            <div class="form-group">
+              <label>Confirm MPIN</label>
+              <input type="password" inputmode="numeric" id="confirmMpinInput" maxlength="6" minlength="4" required>
+            </div>
+            <button type="submit" class="auth-btn">Save MPIN</button>
+          </form>
+          <button type="button" class="btn" id="removeMpinBtn" style="margin-top: 14px;">Remove MPIN from this device</button>
+        </div>
 
-    </div>
+      </div>
+    </section>
+
   </main>
+  </div>
+
+  <!-- ========== Bottom tabs (phone only) ========== -->
+  <div class="tabbar" role="navigation" aria-label="Menu">
+    <a href="#/home" data-route="home"><span class="ni">🏠</span>Home</a>
+    <a href="#/new" data-route="new"><span class="ni">✉️</span>New</a>
+    <a href="#/requests" data-route="requests"><span class="ni">📋</span>Requests<span class="badge" data-count="open" hidden>0</span></a>
+    <a href="#/profile" data-route="profile"><span class="ni">👤</span>Profile</a>
+    <a href="#/settings" data-route="settings"><span class="ni">⚙️</span>Settings</a>
+  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -781,7 +868,7 @@
     }
 
     /**
-     * Shows a success or error box. prefix is 'settings' or '' for the request form.
+     * Shows a success or error box. prefix is 'settings', 'profile' or '' for the request form.
      * autoHideMs (optional) hides a success message again after that many milliseconds.
      */
     function showMessage(prefix, type, text, autoHideMs) {
@@ -804,18 +891,74 @@
       return firstName ? `${period}, ${firstName}` : period;
     }
 
-    /* ==========================================================
-       Navigation and session
-       ========================================================== */
-    function toggleNav() {
-      document.querySelector('nav').classList.toggle('nav-open');
-      $('navBackdrop').classList.toggle('nav-open');
+    /** Updates every small counter / badge that shows this number. */
+    function setCount(key, n) {
+      document.querySelectorAll('[data-count="' + key + '"]').forEach((el) => {
+        el.textContent = n;
+        el.hidden = !n;
+      });
     }
 
-    function closeNav() {
-      document.querySelector('nav').classList.remove('nav-open');
-      $('navBackdrop').classList.remove('nav-open');
+    /* ==========================================================
+       Page navigation (hash router): one page is shown at a time
+       Pages: #/home  #/new  #/requests  #/profile  #/settings
+       ========================================================== */
+    const VIEWS = ['home', 'new', 'requests', 'profile', 'settings'];
+
+    // Older links (for example dashboard.html#newRequest from the website) still work
+    const ROUTE_ALIASES = { newrequest: 'new', myrequests: 'requests', account: 'settings' };
+
+    function currentRoute() {
+      const raw = (location.hash || '').replace(/^#\/?/, '').toLowerCase();
+      const route = ROUTE_ALIASES[raw] || raw;
+      return VIEWS.includes(route) ? route : 'home';
     }
+
+    function renderRoute() {
+      const route = currentRoute();
+
+      document.querySelectorAll('.view').forEach((view) => { view.hidden = view.dataset.view !== route; });
+      document.querySelectorAll('.side-nav [data-route], .tabbar [data-route]').forEach((link) => {
+        link.classList.toggle('active', link.dataset.route === route);
+      });
+
+      // Old profile and settings messages should not follow the customer to another page
+      ['profileErrorMsg', 'profileSuccessMsg', 'settingsErrorMsg', 'settingsSuccessMsg'].forEach((id) => {
+        $(id).style.display = 'none';
+      });
+
+      window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('hashchange', renderRoute);
+    renderRoute();
+
+    /* Collapse / expand the side menu (remembered on this device) */
+    (function initSideToggle() {
+      const key = 'customerSideCollapsed';
+      let saved = null;
+      try { saved = localStorage.getItem(key); } catch (err) { /* storage blocked */ }
+      const btn = $('sideToggle');
+      const apply = (collapsed) => {
+        document.body.classList.toggle('side-collapsed', collapsed);
+        btn.textContent = collapsed ? '»' : '«';
+        btn.title = collapsed ? 'Expand menu' : 'Collapse menu';
+        btn.setAttribute('aria-label', btn.title);
+      };
+      apply(saved === '1');
+      btn.addEventListener('click', () => {
+        const collapsed = !document.body.classList.contains('side-collapsed');
+        apply(collapsed);
+        try { localStorage.setItem(key, collapsed ? '1' : '0'); } catch (err) { /* ignore */ }
+      });
+    })();
+
+    // Every Logout button (side menu and phone top bar)
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-logout]')) return;
+      e.preventDefault();
+      doLogout();
+    });
 
     function doLogout() {
       auth.signOut().then(() => { window.location.href = 'login.html'; });
@@ -887,8 +1030,8 @@
       if (!Array.from(select.options).some((o) => o.value === service)) return;
 
       select.value = service;
+      location.hash = '#/new';   // open the New Request page
       showMessage('', 'success', 'Service selected: ' + service + '. Add your details and submit the request.', 6000);
-      setTimeout(() => $('newRequest').scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
     }
 
     function startDashboard(user) {
@@ -1003,7 +1146,7 @@
     });
 
     /* ==========================================================
-       Account settings: password and MPIN
+       Account settings: password, login email and MPIN
        ========================================================== */
     $('changePasswordForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1244,8 +1387,13 @@
     });
 
     /* ==========================================================
-       Request history and statistics
+       Request history, statistics and files from the shop
        ========================================================== */
+
+    /* Files sent by the shop stay available for this many days, then they are deleted automatically */
+    const RESULT_FILE_LIFETIME_DAYS = 7;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
     /** Returns every document of a request (new list format, or the old single-document fields). */
     function getDocuments(request) {
       let docs = [];
@@ -1256,10 +1404,6 @@
     }
 
     /** Files that LAXMAN TELECOM attached for the customer (certificate, receipt, etc.). */
-    /* Files sent by the shop stay available for this many days, then the admin panel deletes them */
-    const RESULT_FILE_LIFETIME_DAYS = 7;
-    const DAY_MS = 24 * 60 * 60 * 1000;
-
     function getResults(request) {
       const cutoff = Date.now() - RESULT_FILE_LIFETIME_DAYS * DAY_MS;
       return Object.values(request.results || {})
@@ -1282,64 +1426,133 @@
 
     const STATUS_CLASS = { 'Pending': 'st-pending', 'In Progress': 'st-progress', 'Done': 'st-done' };
 
+    let allRequests = [];       // all requests of this customer, newest first
+    let requestFilter = 'all';  // 'all', 'Pending', 'In Progress' or 'Done'
+
     function renderStats(requests) {
       const count = (status) => requests.filter((r) => (r.status || 'Pending') === status).length;
       $('statTotal').textContent = requests.length;
       $('statPending').textContent = count('Pending');
       $('statProgress').textContent = count('In Progress');
       $('statDone').textContent = count('Done');
+
+      // The red badge shows how many requests are still open
+      setCount('open', requests.filter((r) => (r.status || 'Pending') !== 'Done').length);
+    }
+
+    /** Builds the HTML of one request card. */
+    function renderRequestItem(r, index) {
+      const status = r.status || 'Pending';
+      const date = r.createdAt ? new Date(r.createdAt).toLocaleDateString() : '';
+      const doc = getDocuments(r)
+        .map((d) => `<a class="request-doc" href="${esc(d.url)}" target="_blank" rel="noopener">📎 ${esc(d.name || 'View document')}</a>`)
+        .join('');
+
+      // Shown after the customer's documents were deleted automatically on completion
+      const deletedNote = r.documentsDeletedAt
+        ? '<p class="request-meta">🗑️ Your uploaded documents were deleted after your request was completed.</p>'
+        : '';
+
+      // Certificate, receipt, etc. sent by the shop, with View and Download buttons
+      const results = getResults(r);
+      const resultsHtml = results.length
+        ? `<div class="result-box"><strong>📥 Files from LAXMAN TELECOM</strong>
+            <p class="result-warning">⚠️ Please download these files before the date shown. After that they are deleted automatically. We do not keep a copy, so we cannot send them again and we are not responsible for files that were not downloaded in time.</p>${results.map((f) => `
+            <div class="result-row">
+              <span>📄 ${esc(f.name || 'Document')}${expiryText(f)}</span>
+              <a class="result-btn" href="${esc(f.url)}" target="_blank" rel="noopener">View</a>
+              <a class="result-btn" href="${esc(downloadUrl(f.url))}" download>Download</a>
+            </div>`).join('')}</div>`
+        : '';
+
+      return `<div class="request-item ${STATUS_CLASS[status] || 'st-pending'}" style="--i:${index}">
+        <div class="request-top">
+          <strong>${esc(r.service)}</strong>
+          <span class="status-pill">${esc(status)}</span>
+        </div>
+        ${r.message ? `<p class="request-message">${esc(r.message)}</p>` : ''}
+        ${doc}${deletedNote}${resultsHtml}
+        <p class="request-meta">${esc(date)}</p>
+      </div>`;
+    }
+
+    /** My Requests page: filter buttons and the filtered list. */
+    function renderRequestList() {
+      const container = $('requestsList');
+      const filtersEl = $('requestFilters');
+
+      if (!allRequests.length) {
+        filtersEl.style.display = 'none';
+        container.innerHTML = '<div class="empty"><span>📭</span>No requests yet. <a class="help-link" href="#/new" style="margin-top:0;">Send your first request →</a></div>';
+        return;
+      }
+
+      const count = (status) => allRequests.filter((r) => (r.status || 'Pending') === status).length;
+      const filters = [
+        ['all', 'All', allRequests.length],
+        ['Pending', 'Pending', count('Pending')],
+        ['In Progress', 'In Progress', count('In Progress')],
+        ['Done', 'Completed', count('Done')]
+      ];
+
+      filtersEl.style.display = '';
+      filtersEl.innerHTML = filters
+        .map(([value, label, n]) => `<button type="button" data-filter="${esc(value)}" aria-pressed="${requestFilter === value}">${esc(label)} (${n})</button>`)
+        .join('');
+
+      const visible = requestFilter === 'all'
+        ? allRequests
+        : allRequests.filter((r) => (r.status || 'Pending') === requestFilter);
+
+      container.innerHTML = visible.length
+        ? visible.map(renderRequestItem).join('')
+        : '<div class="empty"><span>🔎</span>No requests in this category.</div>';
+    }
+
+    /** Home page: the three newest requests. */
+    function renderRecent() {
+      $('recentList').innerHTML = allRequests.length
+        ? allRequests.slice(0, 3).map(renderRequestItem).join('')
+        : '<div class="empty"><span>📭</span>No requests yet. Send your first request from the New Request page.</div>';
+    }
+
+    /** Home page: notice that tells the customer files are waiting to be downloaded. */
+    function updateFilesBanner() {
+      const total = allRequests.reduce((sum, r) => sum + getResults(r).length, 0);
+      $('filesBanner').classList.toggle('show', total > 0);
+      $('filesBannerText').textContent = '📥 You have ' + total + (total === 1 ? ' file' : ' files') +
+        ' from LAXMAN TELECOM ready to download. They stay available for ' + RESULT_FILE_LIFETIME_DAYS + ' days only.';
     }
 
     function loadRequests(uid) {
       db.ref('requests/' + uid).on('value', (snap) => {
-        const data = snap.val();
-        const container = $('requestsList');
+        const data = snap.val() || {};
+        allRequests = Object.values(data).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-        if (!data) {
-          renderStats([]);
-          container.innerHTML = '<div class="empty"><span>📭</span>No requests yet. Send your first request above.</div>';
-          return;
-        }
-
-        const entries = Object.values(data).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        renderStats(entries);
-
-        container.innerHTML = entries.map((r, index) => {
-          const status = r.status || 'Pending';
-          const date = r.createdAt ? new Date(r.createdAt).toLocaleDateString() : '';
-          const doc = getDocuments(r)
-            .map((d) => `<a class="request-doc" href="${esc(d.url)}" target="_blank" rel="noopener">📎 ${esc(d.name || 'View document')}</a>`)
-            .join('');
-
-          // Shown after the customer's documents were deleted automatically on completion
-          const deletedNote = r.documentsDeletedAt
-            ? '<p class="request-meta">🗑️ Your uploaded documents were deleted after your request was completed.</p>'
-            : '';
-
-          // Certificate, receipt, etc. sent by the shop, with View and Download buttons
-          const results = getResults(r);
-          const resultsHtml = results.length
-            ? `<div class="result-box"><strong>📥 Files from LAXMAN TELECOM</strong>
-                <p class="result-warning">⚠️ Please download these files before the date shown. After that they are deleted automatically. We do not keep a copy, so we cannot send them again and we are not responsible for files that were not downloaded in time.</p>${results.map((f) => `
-                <div class="result-row">
-                  <span>📄 ${esc(f.name || 'Document')}${expiryText(f)}</span>
-                  <a class="result-btn" href="${esc(f.url)}" target="_blank" rel="noopener">View</a>
-                  <a class="result-btn" href="${esc(downloadUrl(f.url))}" download>Download</a>
-                </div>`).join('')}</div>`
-            : '';
-
-          return `<div class="request-item ${STATUS_CLASS[status] || 'st-pending'}" style="--i:${index}">
-            <div class="request-top">
-              <strong>${esc(r.service)}</strong>
-              <span class="status-pill">${esc(status)}</span>
-            </div>
-            ${r.message ? `<p class="request-message">${esc(r.message)}</p>` : ''}
-            ${doc}${deletedNote}${resultsHtml}
-            <p class="request-meta">${esc(date)}</p>
-          </div>`;
-        }).join('');
+        renderStats(allRequests);
+        renderRequestList();
+        renderRecent();
+        updateFilesBanner();
       });
     }
+
+    // Filter buttons on the My Requests page
+    $('requestFilters').addEventListener('click', (e) => {
+      const button = e.target.closest('button[data-filter]');
+      if (!button) return;
+      requestFilter = button.dataset.filter;
+      renderRequestList();
+    });
+
+    // Statistic cards on the home page open My Requests with that filter
+    document.querySelector('.stats').addEventListener('click', (e) => {
+      const card = e.target.closest('[data-filter]');
+      if (!card) return;
+      e.preventDefault();
+      requestFilter = card.dataset.filter;
+      renderRequestList();
+      location.hash = '#/requests';
+    });
   </script>
 
 </body>
