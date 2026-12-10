@@ -321,6 +321,9 @@
     .result-row span { flex: 1; min-width: 150px; word-break: break-word; }
     .result-btn { padding: 5px 14px; font-size: .8rem; font-weight: 700; color: #166534; background: #fff; border: 1.5px solid #86efac; border-radius: 999px; transition: background .2s, color .2s; }
     .result-btn:hover { color: #fff; background: #166534; }
+    .file-name { line-height: 1.35; }
+    .file-until { display: block; margin-top: 2px; font-size: .78rem; font-weight: 500; color: var(--muted); }
+    .file-done { margin-left: 8px; font-size: .74rem; font-weight: 700; font-style: normal; color: #166534; }
 
     /* List of files chosen for upload, each with a remove button */
     #fileList { margin-top: 8px; }
@@ -1412,11 +1415,33 @@
         .filter((f) => !f.uploadedAt || f.uploadedAt >= cutoff);
     }
 
-    /** Small label that tells the customer until which day a file can be downloaded. */
+    /** Small line under the file name that tells the customer until which day it can be downloaded. */
     function expiryText(file) {
       if (!file.uploadedAt) return '';
       const date = new Date(file.uploadedAt + RESULT_FILE_LIFETIME_DAYS * DAY_MS).toLocaleDateString();
-      return ` <small class="note">(available until ${esc(date)})</small>`;
+      return `<small class="file-until">Available until ${esc(date)}</small>`;
+    }
+
+    /* ----- Remember which files were already downloaded (on this device) ----- */
+    const DOWNLOADED_KEY = 'downloadedFiles';
+
+    function readDownloaded() {
+      try { return JSON.parse(localStorage.getItem(DOWNLOADED_KEY) || '[]'); } catch (err) { return []; }
+    }
+
+    function fileId(file) {
+      return String(file.publicId || file.url);
+    }
+
+    function isDownloaded(file) {
+      return readDownloaded().includes(fileId(file));
+    }
+
+    function markDownloaded(id) {
+      const list = readDownloaded();
+      if (list.includes(id)) return;
+      list.push(id);
+      try { localStorage.setItem(DOWNLOADED_KEY, JSON.stringify(list.slice(-200))); } catch (err) { /* storage blocked */ }
     }
 
     /** Link that makes the browser download the file instead of opening it. */
@@ -1453,15 +1478,19 @@
         ? '<p class="request-meta">🗑️ Your uploaded documents were deleted after your request was completed.</p>'
         : '';
 
-      // Certificate, receipt, etc. sent by the shop, with View and Download buttons
+      // Certificate, receipt, etc. sent by the shop, with View and Download buttons.
+      // The warning is shown only while at least one of the files has not been downloaded yet.
       const results = getResults(r);
+      const waiting = results.some((f) => !isDownloaded(f));
+      const warningHtml = waiting
+        ? '<p class="result-warning">⚠️ Please download these files before the date shown. After that they are deleted automatically. We do not keep a copy, so we cannot send them again and we are not responsible for files that were not downloaded in time.</p>'
+        : '';
       const resultsHtml = results.length
-        ? `<div class="result-box"><strong>📥 Files from LAXMAN TELECOM</strong>
-            <p class="result-warning">⚠️ Please download these files before the date shown. After that they are deleted automatically. We do not keep a copy, so we cannot send them again and we are not responsible for files that were not downloaded in time.</p>${results.map((f) => `
+        ? `<div class="result-box"><strong>📥 Files from LAXMAN TELECOM</strong>${warningHtml}${results.map((f) => `
             <div class="result-row">
-              <span>📄 ${esc(f.name || 'Document')}${expiryText(f)}</span>
+              <span class="file-name">📄 ${esc(f.name || 'Document')}${isDownloaded(f) ? '<em class="file-done">✓ Downloaded</em>' : ''}${expiryText(f)}</span>
               <a class="result-btn" href="${esc(f.url)}" target="_blank" rel="noopener">View</a>
-              <a class="result-btn" href="${esc(downloadUrl(f.url))}" download>Download</a>
+              <a class="result-btn download-btn" data-file-id="${esc(fileId(f))}" href="${esc(downloadUrl(f.url))}" download>Download</a>
             </div>`).join('')}</div>`
         : '';
 
@@ -1518,7 +1547,7 @@
 
     /** Home page: notice that tells the customer files are waiting to be downloaded. */
     function updateFilesBanner() {
-      const total = allRequests.reduce((sum, r) => sum + getResults(r).length, 0);
+      const total = allRequests.reduce((sum, r) => sum + getResults(r).filter((f) => !isDownloaded(f)).length, 0);
       $('filesBanner').classList.toggle('show', total > 0);
       $('filesBannerText').textContent = '📥 You have ' + total + (total === 1 ? ' file' : ' files') +
         ' from LAXMAN TELECOM ready to download. They stay available for ' + RESULT_FILE_LIFETIME_DAYS + ' days only.';
@@ -1552,6 +1581,19 @@
       requestFilter = card.dataset.filter;
       renderRequestList();
       location.hash = '#/requests';
+    });
+    // When the customer taps Download, remember the file and refresh the lists
+    document.addEventListener('click', (e) => {
+      const button = e.target.closest('.download-btn');
+      if (!button) return;
+      markDownloaded(button.dataset.fileId);
+
+      // Wait a moment so the browser can start the download before the lists are redrawn
+      setTimeout(() => {
+        renderRequestList();
+        renderRecent();
+        updateFilesBanner();
+      }, 400);
     });
   </script>
 
