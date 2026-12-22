@@ -2,7 +2,7 @@
   "name": "Laxman Telecom",
   "short_name": "Laxman Telecom",
   "description": "Your Trusted Digital Service Center - Mobile Repair, Recharge, Aadhaar, PAN Card and more.",
-  "start_url": "index.html",
+  "start_url": "app.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
