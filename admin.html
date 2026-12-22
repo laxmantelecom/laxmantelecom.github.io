@@ -367,6 +367,21 @@
     .doc-link { display: inline-block; font-weight: 600; word-break: break-word; color: #b35f00; }
     .doc-link:hover { text-decoration: underline; }
     .doc-none { color: var(--muted); }
+
+    /* Send Notification form */
+    .page textarea,
+    .page select {
+      width: 100%;
+      padding: 12px 14px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+    }
+    .page textarea { resize: vertical; }
+    .page textarea:focus,
+    .page select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255, 138, 0, .15); }
     .doc-warn { margin: 6px 0; font-size: .8rem; font-weight: 700; color: #be123c; }
 
     /* Files the admin attaches for the customer (certificate, receipt, etc.) */
@@ -456,6 +471,7 @@
         <a href="#/requests" data-route="requests" title="Service Requests"><span class="ni">📋</span><span class="side-text">Service Requests</span><span class="badge" data-count="req" hidden>0</span></a>
         <a href="#/vendors" data-route="vendors" title="Supplier Accounts"><span class="ni">🤝</span><span class="side-text">Supplier Accounts</span></a>
         <a href="#/concerns" data-route="concerns" title="Payment Concerns"><span class="ni">⚠️</span><span class="side-text">Payment Concerns</span><span class="badge" data-count="conc" hidden>0</span></a>
+        <a href="#/notify" data-route="notify" title="Send Notification"><span class="ni">🔔</span><span class="side-text">Send Notification</span></a>
         <p class="side-label">Other dashboards</p>
         <a href="telecom_settlement_invoice_dashboard_print_enhanced_31.html" target="_blank" rel="noopener" title="Recharge Settlement"><span class="ni">🧾</span><span class="side-text">Recharge Settlement</span><span class="ext">↗</span></a>
         <a href="shop-ledger.html" target="_blank" rel="noopener" title="Daily Ledger"><span class="ni">📒</span><span class="side-text">Daily Ledger</span><span class="ext">↗</span></a>
@@ -494,6 +510,7 @@
             <a href="#/requests"><span class="ic">📋</span><span>Service Requests<small>Customer requests</small></span></a>
             <a href="#/vendors"><span class="ic">🤝</span><span>Supplier Accounts<small>Create or remove logins</small></span></a>
             <a href="#/concerns"><span class="ic">⚠️</span><span>Payment Concerns<small>Review supplier concerns</small></span></a>
+            <a href="#/notify"><span class="ic">🔔</span><span>Send Notification<small>Message your customers</small></span></a>
             <a href="#/settings"><span class="ic">⚙️</span><span>Account Settings<small>Password &amp; MPIN</small></span></a>
           </div>
         </section>
@@ -541,6 +558,38 @@
           <div class="dash-card orange" id="concernsSection">
             <p class="card-note">When a supplier raises a concern about an entry they marked Paid by mistake, it appears here for your review.</p>
         <div id="paymentConcernsList"><p class="empty">Loading...</p></div>
+          </div>
+        </section>
+
+        <!-- PAGE: Send notification -->
+        <section class="view" data-view="notify" hidden>
+          <div class="page-head"><h2>Send Notification</h2><p>Send a message to one customer or to all customers. It shows in their notification bell and as a phone/browser notification.</p></div>
+          <div class="error-msg" id="notifyErrorMsg"></div>
+          <div class="success-msg" id="notifySuccessMsg"></div>
+          <div class="dash-card orange">
+            <p class="card-note">Customers are also notified automatically when a request becomes In Progress or Done, and when you add a file for them.</p>
+            <form id="sendNotifForm">
+              <div class="form-group">
+                <label>Send to</label>
+                <select id="notifAudience">
+                  <option value="all">All customers</option>
+                  <option value="one">One customer</option>
+                </select>
+              </div>
+              <div class="form-group" id="notifUserGroup" style="display: none;">
+                <label>Customer</label>
+                <select id="notifUser"></select>
+              </div>
+              <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="notifTitle" required maxlength="80" placeholder="Example: Special offer this week">
+              </div>
+              <div class="form-group">
+                <label>Message</label>
+                <textarea id="notifBody" rows="3" required maxlength="300" placeholder="Write your message..."></textarea>
+              </div>
+              <button type="submit" class="auth-btn" id="sendNotifBtn">Send Notification</button>
+            </form>
           </div>
         </section>
 
@@ -657,7 +706,7 @@
        Navigation and session
        ========================================================== */
     /* Page-wise navigation (hash router) */
-    const VIEWS = ['home', 'requests', 'vendors', 'concerns', 'settings'];
+    const VIEWS = ['home', 'requests', 'vendors', 'concerns', 'notify', 'settings'];
 
     function renderRoute() {
       const hash = (location.hash || '').replace(/^#\/?/, '');
@@ -666,7 +715,7 @@
       document.querySelectorAll('.side-nav [data-route], .tabbar [data-route]').forEach((a) => {
         a.classList.toggle('active', a.dataset.route === route);
       });
-      ['settingsErrorMsg', 'settingsSuccessMsg', 'vendorErrorMsg', 'vendorSuccessMsg'].forEach((id) => { $(id).style.display = 'none'; });
+      ['settingsErrorMsg', 'settingsSuccessMsg', 'vendorErrorMsg', 'vendorSuccessMsg', 'notifyErrorMsg', 'notifySuccessMsg'].forEach((id) => { $(id).style.display = 'none'; });
       window.scrollTo(0, 0);
     }
     window.addEventListener('hashchange', renderRoute);
@@ -773,6 +822,7 @@
       loadAllRequests();
       loadVendorAccounts();
       loadPaymentConcerns();
+      loadNotifyUsers();
     }
 
     auth.onAuthStateChanged((user) => {
@@ -785,6 +835,94 @@
         showMpinLock(user.uid, startAdminPanel);
       } else {
         startAdminPanel();
+      }
+    });
+
+    /* ==========================================================
+       Notifications for customers
+       Each notification is saved under notifications/{customer uid}.
+       The customer's bell updates at once, and the Cloud Function sends the push.
+       ========================================================== */
+    function makeNotification(title, body) {
+      return {
+        title: String(title).slice(0, 80),
+        body: String(body).slice(0, 300),
+        read: false,
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      };
+    }
+
+    /** Sends one notification to one customer. Never throws (a failed notification must not break the admin's work). */
+    function notifyUser(uid, title, body) {
+      return db.ref('notifications/' + uid).push(makeNotification(title, body))
+        .catch((err) => console.warn('Notification not sent', err));
+    }
+
+    /** Message the customer gets when the status of their request changes. */
+    function announceStatus(uid, service, status) {
+      const name = service || 'your request';
+      if (status === 'In Progress') {
+        return notifyUser(uid, 'Request In Progress', 'We have started working on your request: ' + name + '.');
+      }
+      if (status === 'Done') {
+        return notifyUser(uid, 'Request Completed', 'Your request is completed: ' + name + '. Open My Requests to see your files.');
+      }
+      return Promise.resolve();
+    }
+
+    let notifyUsers = [];   // customers the admin can message
+
+    function loadNotifyUsers() {
+      return db.ref('users').once('value').then((snap) => {
+        const users = snap.val() || {};
+        notifyUsers = Object.entries(users)
+          .filter(([, u]) => (u.email || '').toLowerCase() !== String(ADMIN_EMAIL).toLowerCase())
+          .map(([uid, u]) => ({ uid, label: (u.name || '(no name)') + ' - ' + (u.phone || u.email || '') }))
+          .sort((a, b) => a.label.localeCompare(b.label));
+        $('notifUser').innerHTML = notifyUsers
+          .map((u) => `<option value="${esc(u.uid)}">${esc(u.label)}</option>`).join('');
+      }).catch((err) => console.warn('Could not load customers', err));
+    }
+
+    $('notifAudience').addEventListener('change', () => {
+      $('notifUserGroup').style.display = $('notifAudience').value === 'one' ? 'block' : 'none';
+    });
+
+    $('sendNotifForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = $('notifTitle').value.trim();
+      const body = $('notifBody').value.trim();
+      const sendBtn = $('sendNotifBtn');
+      if (!title || !body) return;
+
+      let targets;
+      if ($('notifAudience').value === 'one') {
+        const uid = $('notifUser').value;
+        if (!uid) { showMessage('notify', 'error', 'Please choose a customer.'); return; }
+        targets = [uid];
+      } else {
+        targets = notifyUsers.map((u) => u.uid);
+        if (!targets.length) { showMessage('notify', 'error', 'There are no customers yet.'); return; }
+        if (!confirm('Send this notification to all ' + targets.length + ' customers?')) return;
+      }
+
+      sendBtn.disabled = true;
+      try {
+        // One database update for everyone
+        const updates = {};
+        targets.forEach((uid) => {
+          const key = db.ref('notifications/' + uid).push().key;
+          updates['notifications/' + uid + '/' + key] = makeNotification(title, body);
+        });
+        await db.ref().update(updates);
+
+        showMessage('notify', 'success', 'Notification sent to ' + targets.length + (targets.length === 1 ? ' customer.' : ' customers.'));
+        $('sendNotifForm').reset();
+        $('notifUserGroup').style.display = 'none';
+      } catch (err) {
+        showMessage('notify', 'error', err.message);
+      } finally {
+        sendBtn.disabled = false;
       }
     });
 
@@ -1030,6 +1168,20 @@
      * (files attached for the customer are kept).
      */
     async function updateStatus(uid, reqId, status, selectEl) {
+      const requestRef = db.ref('requests/' + uid + '/' + reqId);
+      let before = null;
+      try { before = (await requestRef.once('value')).val(); } catch (err) { /* ignore */ }
+
+      await updateStatusCore(uid, reqId, status, selectEl);
+
+      // Tell the customer if the status really changed (the admin may have cancelled the change)
+      try {
+        const after = (await requestRef.once('value')).val() || {};
+        if (before && after.status !== before.status) await announceStatus(uid, after.service, after.status);
+      } catch (err) { /* ignore */ }
+    }
+
+    async function updateStatusCore(uid, reqId, status, selectEl) {
       // Only allow the known status values
       if (!REQUEST_STATUSES.includes(status)) return;
 
@@ -1121,6 +1273,9 @@
             uploadedAt: firebase.database.ServerValue.TIMESTAMP
           });
         }
+        await notifyUser(uid, 'New file from LAXMAN TELECOM',
+          files.length + (files.length === 1 ? ' file is' : ' files are') +
+          ' ready to download in My Requests. Please download within 7 days.');
       } catch (err) {
         alert('Upload failed: ' + err.message);
       }
