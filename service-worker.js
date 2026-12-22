@@ -1,8 +1,59 @@
-/* Laxman Telecom - Service Worker (v4)
-   Pehle ye JS/CSS files ko "cache-first" deta tha, isliye app purani file chalata rehta tha.
-   Ab: website ki apni files hamesha pehle network se (taaza), net na ho tabhi cache se. */
+/* Laxman Telecom - Service Worker (v5)
 
-const CACHE_NAME = 'laxman-telecom-cache-v4';
+   v4 se: website ki apni files hamesha pehle network se (taaza), net na ho tabhi cache se.
+   v5 me naya: Firebase Cloud Messaging (push notification) isi service worker me joda gaya hai,
+   kyunki ek scope par sirf ek hi service worker chal sakta hai. */
+
+importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+
+// Ye values public hoti hain (firebase-config.js wali hi), inhe chhupane ki zaroorat nahi.
+firebase.initializeApp({
+  apiKey: 'AIzaSyC2bhnG8gKF1bVfgtSWOimc3h-SR7bvIHw',
+  authDomain: 'laxman-telecom.firebaseapp.com',
+  projectId: 'laxman-telecom',
+  messagingSenderId: '1000712882598',
+  appId: '1:1000712882598:web:0b1356907831cf3181e767'
+});
+
+const messaging = firebase.messaging();
+
+/* Website band ho ya background me ho, tab ye chalta hai.
+   Hum "data-only" message bhejte hain, isliye notification yahin se dikhate hain
+   (isse notification do baar nahi dikhta). */
+messaging.onBackgroundMessage((payload) => {
+  const d = payload.data || {};
+  return self.registration.showNotification(d.title || 'LAXMAN TELECOM', {
+    body: d.body || '',
+    icon: '/pwa-icon-192.png',
+    badge: '/pwa-icon-192.png',
+    data: { url: d.url || '/dashboard.html#/notifications' }
+  });
+});
+
+/* Notification par click karne par dashboard khule */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(
+    (event.notification.data && event.notification.data.url) || '/dashboard.html#/notifications',
+    self.location.origin
+  ).href;
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.startsWith(self.location.origin) && 'focus' in c) {
+          return c.focus().then(() => (c.navigate ? c.navigate(target) : null)).catch(() => {});
+        }
+      }
+      return clients.openWindow(target);
+    })
+  );
+});
+
+/* ---------- Purana cache wala hissa (pehle jaisa hi) ---------- */
+
+const CACHE_NAME = 'laxman-telecom-cache-v5';
 
 const PRECACHE = [
   '/index.html',
