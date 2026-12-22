@@ -2,6 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+  // Opened as the installed app (APK / Home-screen icon)? Go straight to the app launcher.
+  (function () {
+    var asApp = window.matchMedia('(display-mode: standalone)').matches ||
+                window.navigator.standalone === true;
+    var ref = document.referrer || '';
+    var fresh = ref === '' || ref.indexOf('android-app://') === 0;
+    if (asApp && fresh) location.replace('app.html');
+  })();
+</script>
 <script src="app-splash.js"></script>
 <script>document.documentElement.className="js"</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -110,6 +120,9 @@
 }
 </script>
 <link rel="icon" href="laxman-telecom-icon-round.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -810,5 +823,11 @@ const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const
 render();watch();
 </script>
 
+<script>
+  // Keeps the app installable (PWA). Safe even if the service worker is already registered elsewhere.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('service-worker.js').catch(function () {}); });
+  }
+</script>
 </body>
 </html>
