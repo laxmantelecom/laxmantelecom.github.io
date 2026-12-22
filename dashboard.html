@@ -99,6 +99,14 @@
     .topbar b { flex: 1; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 1.02rem; }
     .topbar button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px; color: #fda4af; background: rgba(255, 255, 255, .1); cursor: pointer; }
 
+    /* Notification bell (phone top bar) and the Notifications page */
+    .topbar .bell { position: relative; color: #fff; font-size: 1.2rem; }
+    .topbar .bell .badge { position: absolute; top: 2px; right: 0; min-width: 17px; height: 17px; padding: 0 4px; font-size: .64rem; }
+    .notif-item { padding: 12px 14px; margin-bottom: 10px; background: var(--cream); border: 1px solid var(--line); border-radius: 14px; }
+    .notif-item.unread { background: #fff8ec; border-color: #ffd9a0; }
+    .notif-item strong { color: var(--ink); }
+    .notif-item small { display: block; margin-top: 4px; font-size: .78rem; color: var(--muted); }
+
     /* ==========================================================
        Page layout: one page (view) is shown at a time
        ========================================================== */
@@ -544,6 +552,7 @@
       <a href="#/requests" data-route="requests" title="My Requests"><span class="ni">📋</span><span class="side-text">My Requests</span><span class="badge" data-count="open" hidden>0</span></a>
       <p class="side-label">Account</p>
       <a href="#/profile" data-route="profile" title="Profile"><span class="ni">👤</span><span class="side-text">Profile</span></a>
+      <a href="#/notifications" data-route="notifications" title="Notifications"><span class="ni">🔔</span><span class="side-text">Notifications</span><span class="badge" data-count="notif" hidden>0</span></a>
       <a href="#/settings" data-route="settings" title="Settings"><span class="ni">⚙️</span><span class="side-text">Settings</span></a>
     </div>
     <div class="side-foot">
@@ -555,6 +564,7 @@
   <!-- ========== Top bar (phone) ========== -->
   <div class="topbar">
     <img src="laxman-telecom-icon-round.png" alt=""><b>LAXMAN TELECOM</b>
+    <button type="button" class="bell" onclick="location.hash='#/notifications'" aria-label="Notifications" title="Notifications">🔔<span class="badge" data-count="notif" hidden>0</span></button>
     <button type="button" data-logout aria-label="Logout" title="Logout"><svg class="ico" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
   </div>
 
@@ -728,6 +738,20 @@
       </div>
     </section>
 
+    <!-- ================= PAGE: Notifications ================= -->
+    <section class="view" data-view="notifications" hidden>
+      <div class="page-head"><h2>Notifications</h2><p>Updates about your requests and messages from LAXMAN TELECOM.</p></div>
+
+      <div class="card orange">
+        <div class="form-actions" style="margin-bottom: 14px;">
+          <button type="button" class="btn-light" id="enableNotifBtn">🔔 Enable notifications on this device</button>
+          <button type="button" class="btn-light" id="markAllReadBtn">Mark all as read</button>
+        </div>
+        <p class="note" id="notifStatus" style="margin-bottom: 12px;"></p>
+        <div id="notifList"><p class="empty">Loading...</p></div>
+      </div>
+    </section>
+
     <!-- ================= PAGE: Profile ================= -->
     <section class="view" data-view="profile" hidden>
       <div class="page-head"><h2>My Profile</h2><p>Your name, contact details and address.</p></div>
@@ -856,7 +880,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
   <script src="firebase-config.js"></script>
+  <script src="notifications.js"></script>
 
   <script>
     /* ==========================================================
@@ -906,7 +932,7 @@
        Page navigation (hash router): one page is shown at a time
        Pages: #/home  #/new  #/requests  #/profile  #/settings
        ========================================================== */
-    const VIEWS = ['home', 'new', 'requests', 'profile', 'settings'];
+    const VIEWS = ['home', 'new', 'requests', 'profile', 'settings', 'notifications'];
 
     // Older links (for example dashboard.html#newRequest from the website) still work
     const ROUTE_ALIASES = { newrequest: 'new', myrequests: 'requests', account: 'settings' };
@@ -964,7 +990,11 @@
     });
 
     function doLogout() {
-      auth.signOut().then(() => { window.location.href = 'customer-login.html'; });
+      // First remove this device's push token, so the next person on this phone does not get your notifications
+      Promise.resolve(window.laxmanNotif && window.laxmanNotif.forgetThisDevice())
+        .catch(() => {})
+        .then(() => auth.signOut())
+        .then(() => { window.location.href = 'customer-login.html'; });
     }
 
     /* ==========================================================
