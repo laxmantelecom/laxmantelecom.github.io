@@ -92,6 +92,41 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,1
 @media(max-width:400px){#recaptcha-container{transform:scale(.88);margin:12px -20px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* App mode: on when opened from the app launcher or as an installed app. The website stays unchanged. */
+(function () {
+  var app = /[?&]app=1/.test(location.search) ||
+    window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
+  try {
+    if (app) sessionStorage.setItem('ltApp', '1');
+    else app = sessionStorage.getItem('ltApp') === '1';
+  } catch (e) {}
+  if (app) document.documentElement.classList.add('app');
+})();
+</script>
+<style>
+/* ===== App theme (matches app.html) ===== */
+.app-top{display:none}
+html.app{--ink:#fff;--text:#fff;--mute:#b9bcc6;--line:#363a45;--cream:#1a1d24;background:#111318;color-scheme:dark}
+html.app body{background:radial-gradient(circle at 10% 0%,rgba(255,138,0,.28),transparent 45%) #111318;min-height:100dvh;padding:env(safe-area-inset-top) 20px 28px}
+html.app body::before,html.app .header,html.app .auth-wrapper h2::before{display:none}
+html.app .app-top{display:block;max-width:380px;margin:0 auto;padding-top:14px;text-align:center}
+.app-back{display:inline-block;float:left;padding:8px 14px;border:1px solid #363a45;border-radius:12px;background:#23262e;font-weight:700;font-size:.9rem}
+.app-tile{clear:both;width:96px;height:96px;margin:0 auto 12px;border-radius:26%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#123c7f,#061a42);box-shadow:0 12px 40px rgba(255,138,0,.22)}
+.app-tile svg{width:50%;height:auto}
+.app-name{display:block;font:800 1.35rem system-ui,sans-serif;color:#fff}
+html.app .auth-wrapper{width:100%;max-width:380px;margin:18px auto 0;padding:0;background:none;border:0;box-shadow:none}
+html.app .auth-wrapper h2{font:400 1rem system-ui,sans-serif;color:#b9bcc6;margin-bottom:16px}
+html.app .sub{display:none}
+html.app input{background:#23262e!important;color:#fff!important;border-color:#363a45;border-radius:14px;padding-top:15px;padding-bottom:15px}
+html.app input:focus{border-color:#ff8a00}
+html.app .auth-btn{border-radius:14px;padding:16px;font-size:17px;color:#111318}
+html.app .google-btn{background:#23262e;color:#fff;border:1px solid #363a45;border-radius:14px;padding:15px}
+html.app .tab-switch{background:#1a1d24;border-radius:14px}
+html.app .tab-switch button{border-radius:10px}
+html.app .tab-switch button.active{background:#ff8a00;color:#111318;box-shadow:none}
+html.app .forgot-row a,html.app .back-row a,html.app .auth-link a{color:#ffb347!important}
+</style>
 </head>
 <body>
 
@@ -124,6 +159,12 @@ function closeNav() {
   document.getElementById('navBackdrop').classList.remove('nav-open');
 }
 </script>
+
+<div class="app-top">
+  <a class="app-back" href="app.html">&larr; Back</a>
+  <div class="app-tile"><svg viewBox="391 358 243 287" aria-hidden="true"><rect data-b="1" x="391" y="565" width="45" height="80" rx="22.5" fill="#fff"/><rect data-b="2" x="457" y="516" width="45" height="129" rx="22.5" fill="#fff"/><rect data-b="3" x="523" y="467" width="45" height="178" rx="22.5" fill="#fff"/><rect data-b="4" x="589" y="420" width="45" height="225" rx="22.5" fill="#3bbdfa"/><circle cx="611.5" cy="376" r="18" fill="#3bbdfa"/></svg></div>
+  <span class="app-name">LAXMAN TELECOM</span>
+</div>
 
 <div class="auth-wrapper">
   <h2>Login</h2>
@@ -484,5 +525,11 @@ document.getElementById('verifyOtpBtn').addEventListener('click', function () {
 });
 </script>
 
+<script>
+/* Keep app mode on the sign-up page */
+if (document.documentElement.classList.contains('app')) {
+  document.querySelector('a[href="signup.html"]').href = 'signup.html?app=1';
+}
+</script>
 </body>
 </html>
