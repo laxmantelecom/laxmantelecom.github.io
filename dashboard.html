@@ -1486,10 +1486,20 @@
 
     function renderStats(requests) {
       const count = (status) => requests.filter((r) => (r.status || 'Pending') === status).length;
+      const bars = {
+        statPending: count('Pending'),
+        statProgress: count('In Progress'),
+        statDone: count('Done')
+      };
+
+      // The biggest count gets the tallest bar; equal counts get equal bars
+      const max = Math.max(1, ...Object.values(bars));
+
       $('statTotal').textContent = requests.length;
-      $('statPending').textContent = count('Pending');
-      $('statProgress').textContent = count('In Progress');
-      $('statDone').textContent = count('Done');
+      Object.entries(bars).forEach(([id, n]) => {
+        $(id).textContent = n;
+        $(id).style.setProperty('--h', (44 + (n / max) * 56) + 'px');   // 0 = 44px, highest = 100px
+      });
 
       // The red badge shows how many requests are still open
       setCount('open', requests.filter((r) => (r.status || 'Pending') !== 'Done').length);
@@ -1657,10 +1667,8 @@
   .app .stat:first-child { grid-column:1/-1; display:flex; align-items:baseline; gap:8px; text-align:left; }
   .app .stat .number { color:#fff; }
   .app .stat .name { color:#c3d2f0; }
-  .app .stat:not(:first-child) .number { display:flex; justify-content:center; align-items:flex-end; padding-bottom:8px; font-size:1.5rem; border-radius:12px; color:#08162f; background:#fff; }
-  .app .stat:nth-child(2) .number { height:52px; }
-  .app .stat:nth-child(3) .number { height:74px; }
-  .app .stat:nth-child(4) .number { height:96px; background:var(--blue); }
+  .app .stat:not(:first-child) .number { display:flex; justify-content:center; align-items:flex-end; height:var(--h,44px); transition:height .5s ease; padding-bottom:8px; font-size:1.5rem; border-radius:12px; color:#08162f; background:#fff; }
+  .app .stat:nth-child(4) .number { background:var(--blue); }
 
   /* Service shortcuts */
   .lt-services { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 8px; }
