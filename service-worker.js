@@ -1,8 +1,10 @@
-/* Laxman Telecom - Service Worker (v5)
+/* Laxman Telecom - Service Worker (v6)
 
    v4 se: website ki apni files hamesha pehle network se (taaza), net na ho tabhi cache se.
    v5 me naya: Firebase Cloud Messaging (push notification) isi service worker me joda gaya hai,
-   kyunki ek scope par sirf ek hi service worker chal sakta hai. */
+   kyunki ek scope par sirf ek hi service worker chal sakta hai.
+   v6 me naya: app.html (app launcher) aur manifest bhi saved rehte hain. Taaza file hamesha pehle network se,
+   cache sirf backup hai (net na ho tab). Naya version aate hi sab users me apne-aap lag jata hai. */
 
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
@@ -53,10 +55,13 @@ self.addEventListener('notificationclick', (event) => {
 
 /* ---------- Purana cache wala hissa (pehle jaisa hi) ---------- */
 
-const CACHE_NAME = 'laxman-telecom-cache-v5';
+const CACHE_NAME = 'laxman-telecom-cache-v6';
 
 const PRECACHE = [
   '/index.html',
+  '/app.html',
+  '/manifest.json',
+  '/pwa-icon-192.png',
   '/style.css',
   '/script.js',
   '/laxman-telecom-icon-round.png',
