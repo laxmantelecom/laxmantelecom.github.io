@@ -13,9 +13,19 @@
   .box{width:100%;max-width:380px;text-align:center}
   h1{margin:0 0 4px;font-size:26px;letter-spacing:.5px}
   p{margin:0 0 26px;color:#b9bcc6;font-size:15px}
-  .logo{width:84px;height:84px;border-radius:20px;margin-bottom:16px}
-  .btn{display:block;width:100%;padding:16px;margin-top:12px;border-radius:14px;border:0;font-size:17px;font-weight:700;text-decoration:none;color:#111318;background:linear-gradient(135deg,#ff8a00,#ffb347)}
-  .btn.alt{color:#fff;background:#23262e;border:1px solid #363a45}
+  .tile{position:relative;width:min(44vw,168px);aspect-ratio:1;margin:0 auto 22px;border-radius:26%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#123c7f,#061a42);box-shadow:0 12px 40px rgba(255,138,0,.22),0 0 0 1px rgba(255,255,255,.06) inset;animation:tilein .5s ease both}
+  @keyframes tilein{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+  .logo{width:50%;height:auto;overflow:visible}
+  .logo .b{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:grow .45s cubic-bezier(.34,1.56,.64,1) forwards}
+  .logo .b1{animation-delay:.25s}.logo .b2{animation-delay:.40s}.logo .b3{animation-delay:.55s}.logo .b4{animation-delay:.70s}
+  .logo .d{opacity:0;animation:drop .5s cubic-bezier(.34,1.56,.64,1) .95s forwards}
+  .logo .ring{fill:none;stroke:#3bbdfa;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center;animation:ring .8s ease-out 1.2s forwards}
+  @keyframes grow{to{transform:scaleY(1)}}
+  @keyframes drop{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}
+  @keyframes ring{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(4)}}
+  h1{animation:fade .5s 1.0s ease both}
+  #loading{animation:fade .5s 1.2s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   #choices{display:none}
   .spin{width:34px;height:34px;margin:0 auto;border:4px solid #363a45;border-top-color:#ff8a00;border-radius:50%;animation:s 0.8s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
@@ -23,7 +33,14 @@
 </head>
 <body>
 <div class="box">
-  <img class="logo" src="pwa-icon-192.png" alt="">
+  <div class="tile"><svg class="logo" viewBox="391 358 243 287" xmlns="http://www.w3.org/2000/svg" aria-label="Laxman Telecom">
+    <rect class="b b1" x="391" y="565" width="45" height="80" rx="22.5" fill="#fff"/>
+    <rect class="b b2" x="457" y="516" width="45" height="129" rx="22.5" fill="#fff"/>
+    <rect class="b b3" x="523" y="467" width="45" height="178" rx="22.5" fill="#fff"/>
+    <rect class="b b4" x="589" y="420" width="45" height="225" rx="22.5" fill="#3bbdfa"/>
+    <circle class="ring" cx="611.5" cy="376" r="18"/>
+    <circle class="d" cx="611.5" cy="376" r="18" fill="#3bbdfa"/>
+  </svg></div>
   <h1>LAXMAN TELECOM</h1>
   <div id="loading"><p>Loading…</p><div class="spin"></div></div>
   <div id="choices">
@@ -45,16 +62,19 @@
     document.getElementById('loading').style.display = 'none';
     document.getElementById('choices').style.display = 'block';
   }
+  var MIN_SPLASH_MS = 1500;   // logo animation ko poora dikhane ka minimum time (kam/zyada kar sakte hain)
+  var t0 = Date.now();
+  function go(fn) { setTimeout(fn, Math.max(0, MIN_SPLASH_MS - (Date.now() - t0))); }
   var done = false;
   auth.onAuthStateChanged(function (user) {
     if (done) return;
     done = true;
-    if (!user) { showChoices(); return; }
-    if (user.email === ADMIN_EMAIL) { location.replace('admin.html'); return; }
+    if (!user) { go(showChoices); return; }
+    if (user.email === ADMIN_EMAIL) { go(function () { location.replace('admin.html'); }); return; }
     db.ref('vendorAccounts/' + user.uid).once('value').then(function (snap) {
-      location.replace(snap.val() ? 'supplier.html' : 'dashboard.html');
+      go(function () { location.replace(snap.val() ? 'supplier.html' : 'dashboard.html'); });
     }).catch(function () {
-      location.replace('dashboard.html');
+      go(function () { location.replace('dashboard.html'); });
     });
   });
   // Safety net: if Firebase is slow/offline, show the login buttons after 8 seconds
