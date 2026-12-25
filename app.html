@@ -26,6 +26,10 @@
   h1{animation:fade .5s 1.0s ease both}
   #loading{animation:fade .5s 1.2s ease both}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .btn{display:block;width:100%;padding:16px;margin-top:12px;border-radius:14px;border:0;font-size:17px;font-weight:700;text-decoration:none;color:#111318;background:linear-gradient(135deg,#ff8a00,#ffb347)}
+  .btn.alt{color:#fff;background:#23262e;border:1px solid #363a45}
+  .spin{width:34px;height:34px;margin:0 auto;border:4px solid #363a45;border-top-color:#ff8a00;border-radius:50%;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
   #choices{display:none}
   .spin{width:34px;height:34px;margin:0 auto;border:4px solid #363a45;border-top-color:#ff8a00;border-radius:50%;animation:s 0.8s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
