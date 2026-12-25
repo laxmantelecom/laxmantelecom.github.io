@@ -1699,6 +1699,16 @@
   .app .tabbar [data-route=profile] { order:4; }
   .app .tabbar [data-route=settings] { order:5; }
   .app .tabbar [data-route=new] .ni { display:grid; place-items:center; width:56px; height:56px; margin-top:-32px; color:#111318; background:linear-gradient(135deg,var(--o),var(--o2)); border:4px solid var(--bg); border-radius:50%; box-sizing:content-box; }
+  /* Same look as the login-choice screen */
+  .app body { background:radial-gradient(circle 620px at 8% 0,rgba(255,138,0,.34),rgba(255,138,0,.08) 55%,transparent 100%) no-repeat,#121318; }
+  .app .topbar { position:relative; background:transparent; height:72px; padding:0 16px; }
+  .app .topbar img { width:40px; height:40px; border-radius:12px; }
+  .app .topbar button { background:#23252f; border:1px solid #363944; border-radius:14px; }
+  .app .hero-actions { display:block; margin-top:16px; }
+  .app .hero .cta-btn { display:flex; justify-content:center; width:100%; padding:16px; font-size:1.05rem; border-radius:16px; }
+  .app .stats { box-shadow:0 14px 40px -12px rgba(255,138,0,.35); }
+  .app .lt-services i { background:#23252f; border-radius:16px; }
+  .app .auth-btn { border-radius:16px; padding:16px; }
   `;
 
   var style = document.createElement('style');
