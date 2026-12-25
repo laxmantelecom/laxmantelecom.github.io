@@ -1627,5 +1627,123 @@
     });
   </script>
 
+  <!-- App-only design -->
+  <script>
+/* LAXMAN TELECOM: app-only dashboard design.
+   Runs only inside the app. The normal website stays as it is. */
+(function () {
+  try { if (/[?&]app=1/.test(location.search)) sessionStorage.setItem('ltApp', '1'); } catch (e) {}
+  var flag = false;
+  try { flag = sessionStorage.getItem('ltApp') === '1'; } catch (e) {}
+  if (!(flag || /; wv\)/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches)) return;
+
+  var css = `
+  .app { --bg:#121318; --s:#1f212a; --b:#343743; --t:#f2f3f7; --m:#a9adba; --o:#ff8a00; --o2:#ffb040; --blue:#38bdf8; color-scheme:dark; }
+  .app body { background:radial-gradient(circle at 0 0,rgba(255,138,0,.22),transparent 320px) var(--bg); color:var(--t); }
+  .app h1,.app h2,.app h3,.app .request-top strong,.app .notif-item strong,.app .profile-row strong,.app .consent-box>strong { color:var(--t); }
+  .app .topbar { background:rgba(18,19,24,.94); height:62px; }
+  .app .page { padding:12px 16px 120px; }
+  .app .view { gap:18px; }
+  .app .card { background:var(--s); border-color:var(--b); border-radius:16px; box-shadow:none; padding:18px 16px; animation:none; }
+  .app .card::before { display:none; }
+
+  /* Home: plain greeting, no banner */
+  .app .hero { background:none; padding:6px 0 0; border-radius:0; }
+  .app .hero .eyebrow,.app .hero .lead,.app .hero-actions { display:none; }
+  .app .hero h2 { margin:0; font-size:1.6rem; }
+
+  /* Request status drawn as signal bars, like the app logo */
+  .app .stats { grid-template-columns:repeat(3,1fr); align-items:end; gap:10px; padding:16px; background:linear-gradient(145deg,#153a7a,#091c45); border-radius:22px; }
+  .app .stat.card { background:none; border:0; padding:0; text-align:center; transform:none; }
+  .app .stat .chip { display:none; }
+  .app .stat:first-child { grid-column:1/-1; display:flex; align-items:baseline; gap:8px; text-align:left; }
+  .app .stat .number { color:#fff; }
+  .app .stat .name { color:#c3d2f0; }
+  .app .stat:not(:first-child) .number { display:flex; justify-content:center; align-items:flex-end; padding-bottom:8px; font-size:1.5rem; border-radius:12px; color:#08162f; background:#fff; }
+  .app .stat:nth-child(2) .number { height:52px; }
+  .app .stat:nth-child(3) .number { height:74px; }
+  .app .stat:nth-child(4) .number { height:96px; background:var(--blue); }
+
+  /* Service shortcuts */
+  .lt-services { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 8px; }
+  .lt-services h3 { grid-column:1/-1; font-size:1.1rem; }
+  .lt-services button { display:flex; flex-direction:column; align-items:center; gap:6px; background:none; border:0; color:var(--m); font:600 .74rem Figtree,sans-serif; }
+  .lt-services i { display:grid; place-items:center; width:58px; height:58px; font-style:normal; font-size:1.5rem; background:var(--s); border:1px solid var(--b); border-radius:20px; }
+
+  .app .view[data-view=home]>.card { background:none; border:0; padding:0; }
+  .app .view[data-view=home] .quick a:first-child { display:none; }
+  .app .quick a,.app .request-item,.app .notif-item,.app .file-item,.app .consent-box,.app .result-box { background:var(--s); border-color:var(--b); color:var(--t); box-shadow:none; }
+  .app .notif-item.unread { border-color:var(--o); }
+  .app .request-message,.app .consent-box ol { color:var(--t); }
+  .app .result-box { background:#14291f; }
+  .app .result-box>strong,.app .file-done { color:#86efac; }
+  .app .section-row a,.app .help-link,.app .request-doc,.app .consent-box summary { color:var(--o2); }
+  .app .profile-row { border-color:var(--b); }
+  .app input[type=text],.app input[type=email],.app input[type=password],.app input[type=file],.app select,.app textarea { background:#16181f; border-color:var(--b); color:var(--t); }
+  .app .btn-light,.app .filters button,.app input[type=file]::file-selector-button { background:var(--s); border-color:var(--b); color:var(--t); }
+  .app .filters { flex-wrap:nowrap; overflow-x:auto; }
+  .app .filters button { white-space:nowrap; }
+  .app .filters button[aria-pressed=true] { background:var(--o); border-color:var(--o); color:#111318; }
+  .app .auth-btn { border-radius:14px; }
+  .app .mpin-card { background:var(--s); }
+  .app .mpin-title { color:var(--t); }
+
+  /* Floating bottom bar with a raised New button */
+  .app .tabbar { left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); padding:8px; background:#23252f; border:1px solid var(--b); border-radius:24px; }
+  .app .tabbar a { color:var(--m); gap:3px; }
+  .app .tabbar a.active { background:none; color:var(--o2); }
+  .app .tabbar svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .app .tabbar [data-route=home] { order:1; }
+  .app .tabbar [data-route=requests] { order:2; }
+  .app .tabbar [data-route=new] { order:3; }
+  .app .tabbar [data-route=profile] { order:4; }
+  .app .tabbar [data-route=settings] { order:5; }
+  .app .tabbar [data-route=new] .ni { display:grid; place-items:center; width:56px; height:56px; margin-top:-32px; color:#111318; background:linear-gradient(135deg,var(--o),var(--o2)); border:4px solid var(--bg); border-radius:50%; box-sizing:content-box; }
+  `;
+
+  var style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+  document.documentElement.classList.add('app');
+  var theme = document.querySelector('meta[name=theme-color]');
+  if (theme) theme.content = '#121318';
+
+  /* Service shortcuts: open the request form with the service already chosen */
+  var box = document.createElement('div');
+  box.className = 'lt-services';
+  box.innerHTML = '<h3>What do you need today?</h3>' + [
+    ['📱', 'Recharge', 'Mobile & WiFi Recharge'],
+    ['📶', 'New SIM', 'New SIM Activation'],
+    ['💡', 'Light bill', 'Electricity Bill'],
+    ['🛠️', 'Repair', 'Mobile Repair'],
+    ['🪪', 'PAN card', 'PAN Card Services'],
+    ['🗳️', 'Voter ID', 'Voter ID Services'],
+    ['🏦', 'Bank a/c', 'Bank Account Opening'],
+    ['➕', 'All', '']
+  ].map(function (s) {
+    return '<button type="button" data-service="' + s[2] + '"><i>' + s[0] + '</i>' + s[1] + '</button>';
+  }).join('');
+  document.querySelector('.stats').after(box);
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    document.getElementById('reqService').value = b.dataset.service;
+    location.hash = '#/new';
+  });
+
+  /* Line icons for the bottom bar */
+  var icons = {
+    home: 'M3 11l9-8 9 8M5 10v10h14V10',
+    requests: 'M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0',
+    new: 'M12 5v14M5 12h14',
+    profile: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6',
+    settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'
+  };
+  document.querySelectorAll('.tabbar [data-route]').forEach(function (a) {
+    a.querySelector('.ni').innerHTML = '<svg viewBox="0 0 24 24"><path d="' + icons[a.dataset.route] + '"/></svg>';
+  });
+})();
+  </script>
+
 </body>
 </html>
