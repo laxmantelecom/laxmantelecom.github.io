@@ -517,44 +517,6 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
-<script>
-/* App mode: on when opened from the app launcher or as an installed app. The website stays unchanged. */
-(function () {
-  var app = /[?&]app=1/.test(location.search) ||
-    window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
-  try {
-    if (app) sessionStorage.setItem('ltApp', '1');
-    else app = sessionStorage.getItem('ltApp') === '1';
-  } catch (e) {}
-  if (app) document.documentElement.classList.add('app');
-})();
-</script>
-<style>
-/* ===== App theme: dark look used only inside the app ===== */
-html.app{background:#111318;color-scheme:dark}
-html.app body{background:#111318;color:#fff}
-html.app .page{--ink:#fff;--text:#e6e8ee;--muted:#b9bcc6;--line:#363a45;--cream:#23262e}
-html.app .topbar{background:#111318;border-bottom:1px solid #262a33;height:calc(60px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
-html.app .topbar img{border-radius:26%}
-html.app .hero{background:linear-gradient(135deg,#123c7f,#061a42);border-radius:20px}
-html.app .hero h2{color:#fff}
-html.app .card,html.app .quick a{background:#1a1d24;border-color:#2d313c;border-radius:18px;box-shadow:none}
-html.app .card::before{display:none}
-html.app .quick a[href^="index.html"]{display:none}
-html.app .cta-btn,html.app .auth-btn{color:#111318;border-radius:14px}
-html.app .cta-btn.ghost{color:#fff}
-html.app .page input,html.app .page select,html.app .page textarea{background:#23262e;color:#fff;border-color:#363a45}
-html.app .btn-light,html.app .filters button,html.app .file-remove,html.app input[type=file]::file-selector-button{background:#23262e;color:#fff;border-color:#363a45}
-html.app .filters button[aria-pressed=true]{background:#ff8a00;color:#111318;border-color:#ff8a00}
-html.app .consent-box,html.app .notif-item.unread{background:#2b2317;border-color:#6b4a18}
-html.app .consent-box ol{color:#e6e8ee}
-html.app .section-row a,html.app .help-link,html.app .request-doc,html.app .consent-box summary{color:#ffb347}
-html.app .tabbar{background:#1a1d24;border-color:#2d313c;box-shadow:none}
-html.app .tabbar a{color:#b9bcc6}
-html.app .tabbar a.active{color:#ffb347;background:rgba(255,138,0,.16)}
-html.app .mpin-card{--ink:#fff;--muted:#b9bcc6;background:#1a1d24}
-html.app #mpinInput{background:#23262e;color:#fff;border-color:#363a45}
-</style>
 </head>
 
 <body>
