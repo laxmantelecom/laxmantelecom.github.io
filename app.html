@@ -49,9 +49,9 @@
   <div id="loading"><p>Loading…</p><div class="spin"></div></div>
   <div id="choices">
     <p>Login to continue</p>
-    <a class="btn" href="customer-login.html">Customer Login</a>
-    <a class="btn alt" href="supplier-login.html">Supplier Login</a>
-    <a class="btn alt" href="admin-login.html">Admin Login</a>
+    <a class="btn" href="customer-login.html?app=1">Customer Login</a>
+    <a class="btn alt" href="supplier-login.html?app=1">Supplier Login</a>
+    <a class="btn alt" href="admin-login.html?app=1">Admin Login</a>
   </div>
 </div>
 
@@ -66,7 +66,7 @@
     document.getElementById('loading').style.display = 'none';
     document.getElementById('choices').style.display = 'block';
   }
-  var MIN_SPLASH_MS = 1500;   // logo animation ko poora dikhane ka minimum time (kam/zyada kar sakte hain)
+  var MIN_SPLASH_MS = 1500;   // Minimum splash time so the logo animation can finish
   var t0 = Date.now();
   function go(fn) { setTimeout(fn, Math.max(0, MIN_SPLASH_MS - (Date.now() - t0))); }
   var done = false;
