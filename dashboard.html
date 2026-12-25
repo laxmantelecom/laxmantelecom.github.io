@@ -1649,13 +1649,11 @@
 
   /* Home: plain greeting, no banner */
   .app .hero { background:none; padding:6px 0 0; border-radius:0; }
-  .app .hero .eyebrow,.app .hero .lead,.app .hero-actions { display:none; }
   .app .hero h2 { margin:0; font-size:1.6rem; }
 
   /* Request status drawn as signal bars, like the app logo */
   .app .stats { grid-template-columns:repeat(3,1fr); align-items:end; gap:10px; padding:16px; background:linear-gradient(145deg,#153a7a,#091c45); border-radius:22px; }
   .app .stat.card { background:none; border:0; padding:0; text-align:center; transform:none; }
-  .app .stat .chip { display:none; }
   .app .stat:first-child { grid-column:1/-1; display:flex; align-items:baseline; gap:8px; text-align:left; }
   .app .stat .number { color:#fff; }
   .app .stat .name { color:#c3d2f0; }
@@ -1671,7 +1669,6 @@
   .lt-services i { display:grid; place-items:center; width:58px; height:58px; font-style:normal; font-size:1.5rem; background:var(--s); border:1px solid var(--b); border-radius:20px; }
 
   .app .view[data-view=home]>.card { background:none; border:0; padding:0; }
-  .app .view[data-view=home] .quick a:first-child { display:none; }
   .app .quick a,.app .request-item,.app .notif-item,.app .file-item,.app .consent-box,.app .result-box { background:var(--s); border-color:var(--b); color:var(--t); box-shadow:none; }
   .app .notif-item.unread { border-color:var(--o); }
   .app .request-message,.app .consent-box ol { color:var(--t); }
@@ -1704,12 +1701,14 @@
   .app .topbar { position:relative; background:transparent; height:72px; padding:0 16px; }
   .app .topbar img { width:40px; height:40px; border-radius:12px; }
   .app .topbar button { background:#23252f; border:1px solid #363944; border-radius:14px; }
-  .app .hero-actions { display:none; }
-  .app .hero .cta-btn { display:flex; justify-content:center; width:100%; padding:16px; font-size:1.05rem; border-radius:16px; }
   .app .stats { box-shadow:0 14px 40px -12px rgba(255,138,0,.35); }
   .app .lt-services i { background:#23252f; border-radius:16px; }
   .app .auth-btn { border-radius:16px; padding:16px; }
   `;
+
+  /* Remove the parts the app does not use (the website keeps them) */
+  document.querySelectorAll('.hero .eyebrow, .hero .lead, .hero-actions, .stat .chip, .quick a[href^="index.html"]')
+    .forEach(function (el) { el.remove(); });
 
   var style = document.createElement('style');
   style.textContent = css;
