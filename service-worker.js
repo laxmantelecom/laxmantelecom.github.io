@@ -24,6 +24,7 @@ const messaging = firebase.messaging();
    Hum "data-only" message bhejte hain, isliye notification yahin se dikhate hain
    (isse notification do baar nahi dikhta). */
 messaging.onBackgroundMessage((payload) => {
+  if (payload.notification) return; // Firebase ise khud dikhata hai
   const d = payload.data || {};
   return self.registration.showNotification(d.title || 'LAXMAN TELECOM', {
     body: d.body || '',
