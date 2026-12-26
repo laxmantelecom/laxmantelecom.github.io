@@ -29,7 +29,7 @@ messaging.onBackgroundMessage((payload) => {
   return self.registration.showNotification(d.title || 'LAXMAN TELECOM', {
     body: d.body || '',
     icon: '/pwa-icon-192.png',
-    badge: '/badge.png',
+    badge: '/pwa-icon-192.png',
     data: { url: d.url || '/dashboard.html#/notifications' }
   });
 });
