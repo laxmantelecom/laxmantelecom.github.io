@@ -448,22 +448,45 @@
 })();
 </script>
 <style>
-/* ===== App theme: dark look used only inside the app ===== */
-html.app{background:#111318;color-scheme:dark}
-html.app body{--ink:#fff;--text:#e6e8ee;--muted:#b9bcc6;--mute:#b9bcc6;--line:#363a45;--cream:#23262e;background:#111318;color:var(--text)}
-html.app .sidebar,html.app .topbar{background:#111318}
+/* ===== App theme: same look as the customer app ===== */
+html.app{color-scheme:dark;background:#121318}
+html.app body{--ink:#f2f3f7;--text:#f2f3f7;--muted:#a9adba;--mute:#a9adba;--line:#343743;--cream:#1f212a;color:#f2f3f7;background:radial-gradient(circle 620px at 8% 0,rgba(255,138,0,.34),rgba(255,138,0,.08) 55%,transparent 100%) no-repeat,#121318}
+html.app .sidebar,html.app #mpinLockOverlay{background:#121318}
+html.app .topbar{position:relative;background:transparent;height:72px;padding:0 16px}
+html.app .topbar img{width:40px;height:40px;border-radius:12px}
+html.app .topbar button{background:#23252f;border:1px solid #363944;border-radius:14px}
 html.app a[href^="index.html"]{display:none}
-html.app .stat,html.app .quick a,html.app .dash-card,html.app .vcard,html.app .mpin-card,html.app .mp-card,html.app .birthday-card,html.app .bulk,html.app .table-wrap,html.app .vendor-table-wrap{background:#1a1d24;color:#e6e8ee;border-color:#2d313c;box-shadow:none}
-html.app input[type=text],html.app input[type=email],html.app input[type=password],html.app input[type=date],html.app input[type=number],html.app input[type=tel],html.app input[type=search],html.app select,html.app textarea{background:#23262e!important;color:#fff!important;border-color:#363a45}
-html.app .btn-ghost,html.app .result-remove{background:#23262e;color:#fff;border-color:#363a45}
-html.app .admin-table td,html.app .admin-table tbody tr:nth-child(even) td,html.app .vendor-table td,html.app .vendor-table tbody tr:nth-child(even) td{background:#1a1d24;color:#e6e8ee;border-color:#2d313c}
-html.app .admin-table th,html.app .vendor-table th{background:#123c7f;color:#fff}
-html.app .quick a.dark{background:#123c7f;border-color:#123c7f}
+html.app .page{padding:8px 16px 130px}
+html.app .dash-card,html.app .vcard,html.app .stat,html.app .bulk,html.app .table-wrap,html.app .vendor-table-wrap,html.app .quick a,html.app .mpin-card,html.app .mp-card,html.app .birthday-card{background:#1f212a;color:#f2f3f7;border-color:#343743;border-radius:16px;box-shadow:none}
+html.app .dash-card::before,html.app .vcard::before,html.app .stat::before{display:none}
+html.app input:not([type=checkbox]):not([type=radio]),html.app select,html.app textarea{background:#16181f!important;color:#f2f3f7!important;border-color:#343743}
+html.app .btn-ghost,html.app .result-remove{background:#23252f;color:#f2f3f7;border-color:#343743}
+html.app .admin-table td,html.app .admin-table tbody tr:nth-child(even) td,html.app .vendor-table td,html.app .vendor-table tbody tr:nth-child(even) td{background:#1f212a;color:#f2f3f7;border-color:#343743}
+html.app .admin-table th,html.app .vendor-table th{background:#153a7a;color:#fff}
 html.app .btn-warn,html.app .auth-btn,html.app .side-nav a.active{color:#111318}
-html.app .tabbar,html.app body.logged-in .tabbar{background:#1a1d24;border-color:#2d313c;box-shadow:none}
-html.app .tabbar a{color:#b9bcc6}
-html.app .tabbar a.active{color:#ffb347}
-html.app code{background:#23262e}
+html.app code{background:#23252f}
+@media (max-width:900px){
+html.app .tabbar,html.app body.logged-in .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px;background:#23252f;border:1px solid #343743;border-radius:24px;box-shadow:none}
+html.app .tabbar a{color:#a9adba;gap:3px}
+html.app .tabbar a.active{background:none;color:#ffb040}
+html.app .tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.app .tabbar .mid{order:3}
+html.app .tabbar .mid .ni{display:grid;place-items:center;width:56px;height:56px;margin-top:-32px;color:#111318;background:linear-gradient(135deg,#ff8a00,#ffb040);border:4px solid #121318;border-radius:50%;box-sizing:content-box}
+}
+
+html.app .hero{background:none;padding:6px 0 0;border-radius:0}
+html.app .hero h2{margin:0;font-size:1.6rem;color:#f2f3f7}
+html.app .hero p{display:none}
+html.app .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;background:linear-gradient(145deg,#153a7a,#091c45);border-radius:22px;box-shadow:0 14px 40px -12px rgba(255,138,0,.35)}
+html.app .stats .stat{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:8px;padding:0;background:none;border:0;text-align:center}
+html.app .stats small{color:#c3d2f0;font-size:.72rem;text-transform:none;letter-spacing:0}
+html.app .stats b{padding:18px 0;margin:0;border-radius:12px;background:#fff;color:#08162f}
+html.app .stats .s3 b{background:#38bdf8}
+html.app .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
+html.app .quick a,html.app .quick a.dark{flex-direction:column;justify-content:flex-start;gap:6px;padding:0;background:none;border:0;text-align:center;font-size:.72rem;color:#a9adba;transform:none}
+html.app .quick .ic{display:grid;place-items:center;width:58px;height:58px;font-size:1.5rem;background:#23252f;border:1px solid #343743;border-radius:16px}
+html.app .quick small{display:none}
+@media (max-width:900px){html.app .tabbar [data-route=home]{order:1}html.app .tabbar [data-route=vendors]{order:2}html.app .tabbar [data-route=concerns]{order:4}html.app .tabbar [data-route=settings]{order:5}}
 </style>
 </head>
 
@@ -1541,5 +1564,16 @@ html.app code{background:#23262e}
     });
   </script>
 
+<script>
+/* App only: line icons and a raised middle button on the bottom bar */
+if (document.documentElement.classList.contains('app')) {
+  var icons = {"home": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 11l9-8 9 8M5 10v10h14V10\"/></svg>", "requests": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01\"/></svg>", "vendors": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"4\"/><path d=\"M2 21a7 7 0 0114 0M17 4a4 4 0 010 8M22 21a7 7 0 00-4-6\"/></svg>", "concerns": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3l10 18H2zM12 10v5M12 18h.01\"/></svg>", "settings": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4\"/></svg>"};
+  Object.keys(icons).forEach(function (route) {
+    var icon = document.querySelector('.tabbar [data-route="' + route + '"] .ni');
+    if (icon) icon.innerHTML = icons[route];
+  });
+  document.querySelector('.tabbar [data-route="requests"]').classList.add('mid');
+}
+</script>
 </body>
 </html>
