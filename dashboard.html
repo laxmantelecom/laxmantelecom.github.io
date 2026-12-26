@@ -1081,7 +1081,16 @@
       }
     }
 
-    auth.onAuthStateChanged((user) => {
+    /* Preview on the home page (dashboard.html?demo=1): sample data only, no login */
+    if (/[?&]demo=1/.test(location.search)) {
+      window.addEventListener('load', () => {
+        allRequests = [{ service: 'PAN Card Services', status: 'Done', createdAt: Date.now() }];
+        renderStats(allRequests);
+        renderRequestList();
+        renderRecent();
+        $('greeting').textContent = getGreeting('');
+      });
+    } else auth.onAuthStateChanged((user) => {
       if (!user) {
         window.location.href = 'customer-login.html';
         return;
@@ -1645,7 +1654,7 @@
   try { if (/[?&]app=1/.test(location.search)) sessionStorage.setItem('ltApp', '1'); } catch (e) {}
   var flag = false;
   try { flag = sessionStorage.getItem('ltApp') === '1'; } catch (e) {}
-  if (!(flag || /; wv\)/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches)) return;
+  if (!(flag || /; wv\)/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || /[?&]demo=1/.test(location.search))) return;
 
   var css = `
   .app { --bg:#121318; --s:#1f212a; --b:#343743; --t:#f2f3f7; --m:#a9adba; --o:#ff8a00; --o2:#ffb040; --blue:#38bdf8; color-scheme:dark; }
