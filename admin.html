@@ -477,11 +477,11 @@ html.app .tabbar .mid .ni{display:grid;place-items:center;width:56px;height:56px
 html.app .hero{background:none;padding:6px 0 0;border-radius:0}
 html.app .hero h2{margin:0;font-size:1.6rem;color:#f2f3f7}
 html.app .hero p{display:none}
-html.app .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;background:linear-gradient(145deg,#153a7a,#091c45);border-radius:22px;box-shadow:0 14px 40px -12px rgba(255,138,0,.35)}
-html.app .stats .stat{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:8px;padding:0;background:none;border:0;text-align:center}
-html.app .stats small{color:#c3d2f0;font-size:.72rem;text-transform:none;letter-spacing:0}
-html.app .stats b{padding:18px 0;margin:0;border-radius:12px;background:#fff;color:#08162f}
-html.app .stats .s3 b{background:#38bdf8}
+html.app .stats{display:block;padding:4px 18px;background:linear-gradient(145deg,#153a7a,#091c45);border-radius:22px;box-shadow:0 14px 40px -12px rgba(255,138,0,.35)}
+html.app .stats .stat{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:14px 0;background:none;border:0;border-radius:0;transform:none}
+html.app .stats .stat+.stat{border-top:1px solid rgba(255,255,255,.14)}
+html.app .stats small{margin:0;color:#e3ebff;font-size:.95rem;font-weight:600;text-transform:none;letter-spacing:0}
+html.app .stats b{margin:0;min-width:48px;padding:4px 10px;text-align:center;font-size:1.4rem;border-radius:12px;color:#fff;background:rgba(255,255,255,.14)}
 html.app .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
 html.app .quick a,html.app .quick a.dark{flex-direction:column;justify-content:flex-start;gap:6px;padding:0;background:none;border:0;text-align:center;font-size:.72rem;color:#a9adba;transform:none}
 html.app .quick .ic{display:grid;place-items:center;width:58px;height:58px;font-size:1.5rem;background:#23252f;border:1px solid #343743;border-radius:16px}
@@ -1575,25 +1575,5 @@ if (document.documentElement.classList.contains('app')) {
   document.querySelector('.tabbar [data-route="requests"]').classList.add('mid');
 }
 </script>
-<script>
-/* App only: draw each home count as a bar, taller for a bigger number */
-if (document.documentElement.classList.contains('app')) {
-  var bars = Array.prototype.slice.call(document.querySelectorAll('.stats b'));
-  var drawBars = function () {
-    var values = bars.map(function (b) { return parseInt(b.textContent, 10) || 0; });
-    var max = Math.max.apply(null, values.concat(1));
-    bars.forEach(function (b, i) { b.style.height = (48 + Math.round(64 * values[i] / max)) + 'px'; });
-  };
-  bars.forEach(function (b) {
-    new MutationObserver(drawBars).observe(b, { childList: true, characterData: true, subtree: true });
-  });
-  drawBars();
-}
-</script>
-<style>
-html.app .stats{align-items:end}
-html.app .stats small{min-height:3.9em;line-height:1.3}
-html.app .stats b{display:flex;align-items:flex-end;justify-content:center;padding:0 0 10px;transition:height .5s ease}
-</style>
 </body>
 </html>
