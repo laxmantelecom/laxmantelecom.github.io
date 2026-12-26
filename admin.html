@@ -1575,5 +1575,25 @@ if (document.documentElement.classList.contains('app')) {
   document.querySelector('.tabbar [data-route="requests"]').classList.add('mid');
 }
 </script>
+<script>
+/* App only: draw each home count as a bar, taller for a bigger number */
+if (document.documentElement.classList.contains('app')) {
+  var bars = Array.prototype.slice.call(document.querySelectorAll('.stats b'));
+  var drawBars = function () {
+    var values = bars.map(function (b) { return parseInt(b.textContent, 10) || 0; });
+    var max = Math.max.apply(null, values.concat(1));
+    bars.forEach(function (b, i) { b.style.height = (48 + Math.round(64 * values[i] / max)) + 'px'; });
+  };
+  bars.forEach(function (b) {
+    new MutationObserver(drawBars).observe(b, { childList: true, characterData: true, subtree: true });
+  });
+  drawBars();
+}
+</script>
+<style>
+html.app .stats{align-items:end}
+html.app .stats small{min-height:3.9em;line-height:1.3}
+html.app .stats b{display:flex;align-items:flex-end;justify-content:center;padding:0 0 10px;transition:height .5s ease}
+</style>
 </body>
 </html>
