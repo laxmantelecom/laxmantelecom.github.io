@@ -894,7 +894,7 @@ html.app .quick small{display:none}
     /* ==========================================================
        Notifications for customers
        Each notification is saved under notifications/{customer uid}.
-       The customer's bell updates at once, and the Cloud Function sends the push.
+       The customer's bell updates at once, and the Cloudflare Worker sends the push.
        ========================================================== */
     function makeNotification(title, body) {
       return {
@@ -905,9 +905,31 @@ html.app .quick small{display:none}
       };
     }
 
+    /* Phone par popup bhejne wala Cloudflare Worker (apna URL yahan daalo) */
+    const PUSH_WORKER_URL = 'https://laxman-push.laxmantelecom-help.workers.dev';
+
+    async function sendPush(uids, title, body) {
+      const idToken = await auth.currentUser.getIdToken();
+      let cursor = '';
+      let sent = 0;
+      do {
+        const res = await fetch(PUSH_WORKER_URL, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + idToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uids, title, body, cursor })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Push failed');
+        sent += data.sent;
+        cursor = data.cursor;
+      } while (cursor);
+      return sent;
+    }
+
     /** Sends one notification to one customer. Never throws (a failed notification must not break the admin's work). */
     function notifyUser(uid, title, body) {
       return db.ref('notifications/' + uid).push(makeNotification(title, body))
+        .then(() => sendPush([uid], title, body))
         .catch((err) => console.warn('Notification not sent', err));
     }
 
@@ -969,7 +991,13 @@ html.app .quick small{display:none}
         });
         await db.ref().update(updates);
 
-        showMessage('notify', 'success', 'Notification sent to ' + targets.length + (targets.length === 1 ? ' customer.' : ' customers.'));
+        const saved = 'Saved for ' + targets.length + (targets.length === 1 ? ' customer.' : ' customers.');
+        try {
+          const sent = await sendPush(targets, title, body);
+          showMessage('notify', 'success', saved + ' Popup sent to ' + sent + (sent === 1 ? ' device.' : ' devices.'));
+        } catch (pushErr) {
+          showMessage('notify', 'error', saved + ' But popup failed: ' + pushErr.message);
+        }
         $('sendNotifForm').reset();
         $('notifUserGroup').style.display = 'none';
       } catch (err) {
