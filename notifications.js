@@ -11,6 +11,9 @@
   var db = firebase.database();
   var uid = null;
   var items = [];
+  var filter = 'all';     // 'all' ya 'unread'
+  var known = null;       // pehle se dikhe hue message (naya message pehchanne ke liye)
+  var busy = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -24,49 +27,102 @@
       !!firebase.messaging && firebase.messaging.isSupported();
   }
 
+  /* Customer ne is device par khud band kiya hai? */
+  function isOff() {
+    try { return localStorage.getItem('notifOff') === '1'; } catch (e) { return false; }
+  }
+
+  function setOff(off) {
+    try {
+      if (off) localStorage.setItem('notifOff', '1');
+      else localStorage.removeItem('notifOff');
+    } catch (e) { /* ignore */ }
+  }
+
+  function isOn() {
+    return pushSupported() && Notification.permission === 'granted' && !isOff();
+  }
+
   function updateButton() {
     var btn = $('enableNotifBtn');
     if (!btn) return;
-    if (pushSupported() && Notification.permission === 'granted') {
-      btn.textContent = '✅ Notifications are ON for this device';
-    } else {
-      btn.textContent = '🔔 Enable notifications on this device';
-    }
+    btn.disabled = busy;
+    btn.textContent = busy ? 'Please wait...'
+      : isOn() ? '🔕 Turn off on this device'
+      : '🔔 Turn on notifications';
+    if (isOn()) status('✅ Notifications are ON for this device.');
   }
 
   /* ---------- Bell: list + unread count (real-time) ---------- */
+
+  function timeAgo(ms) {
+    if (!ms) return '';
+    var min = Math.floor((Date.now() - ms) / 60000);
+    if (min < 1) return 'Just now';
+    if (min < 60) return min + ' min ago';
+    if (min < 1440) return Math.floor(min / 60) + ' hr ago';
+    return new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  }
+
+  function make(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  }
+
+  function unreadCount() {
+    return items.filter(function (n) { return !n.read; }).length;
+  }
 
   function render() {
     var list = $('notifList');
     if (!list) return;
     list.innerHTML = '';
+    var unread = unreadCount();
 
-    if (!items.length) {
-      var p = document.createElement('p');
-      p.className = 'empty';
-      p.textContent = 'No notifications yet.';
-      list.appendChild(p);
+    var all = $('notifFilterAll');
+    var un = $('notifFilterUnread');
+    if (all && un) {
+      all.textContent = 'All (' + items.length + ')';
+      un.textContent = 'Unread (' + unread + ')';
+      all.setAttribute('aria-pressed', filter === 'all');
+      un.setAttribute('aria-pressed', filter === 'unread');
+    }
+    if ($('markAllReadBtn')) $('markAllReadBtn').disabled = !unread;
+    if ($('clearNotifBtn')) $('clearNotifBtn').disabled = !items.length;
+
+    var visible = items.filter(function (n) { return filter === 'all' || !n.read; });
+    if (!visible.length) {
+      list.appendChild(make('p', 'empty', filter === 'unread' ? '🎉 You have read everything.' : 'No notifications yet.'));
       return;
     }
 
-    items.forEach(function (n) {
-      var row = document.createElement('div');
-      row.className = 'notif-item' + (n.read ? '' : ' unread');
-
-      var t = document.createElement('strong');
-      t.textContent = n.title || 'LAXMAN TELECOM';
-
-      var b = document.createElement('div');
-      b.textContent = n.body || '';
-
-      var m = document.createElement('small');
-      m.textContent = n.createdAt ? new Date(n.createdAt).toLocaleString('en-IN') : '';
-
-      row.appendChild(t);
-      row.appendChild(b);
-      row.appendChild(m);
+    visible.forEach(function (n) {
+      var row = make('div', 'notif-item' + (n.read ? '' : ' unread'));
+      row.dataset.id = n.id;
+      var del = make('button', 'notif-del', '✕');
+      del.type = 'button';
+      del.setAttribute('aria-label', 'Delete notification');
+      row.appendChild(del);
+      row.appendChild(make('strong', '', (n.read ? '' : '🟠 ') + (n.title || 'LAXMAN TELECOM')));
+      row.appendChild(make('div', '', n.body || ''));
+      row.appendChild(make('small', '', timeAgo(n.createdAt) + (n.read ? '' : ' • Tap to mark as read')));
       list.appendChild(row);
     });
+  }
+
+  /* Website khuli ho tab naya message aane par upar chhota popup */
+  function toast(n) {
+    var old = document.querySelector('.notif-toast');
+    if (old) old.remove();
+    var box = make('div', 'notif-toast');
+    box.setAttribute('role', 'status');
+    box.appendChild(make('strong', '', '🔔 ' + (n.title || 'LAXMAN TELECOM')));
+    box.appendChild(make('div', '', n.body || ''));
+    box.onclick = function () { location.hash = '#/notifications'; box.remove(); };
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 6000);
   }
 
   function startListening() {
@@ -79,17 +135,40 @@
           items.push(v);
         });
         items.reverse(); // newest first
-        var unread = items.filter(function (n) { return !n.read; }).length;
-        if (typeof setCount === 'function') setCount('notif', unread);
+
+        var fresh = known && items.filter(function (n) { return !known[n.id] && !n.read; })[0];
+        known = known || {};
+        items.forEach(function (n) { known[n.id] = true; });
+        if (fresh) toast(fresh);
+
+        if (typeof setCount === 'function') setCount('notif', unreadCount());
         render();
-      });
+      }, function () { status('Could not load notifications. Please check your internet.'); });
+  }
+
+  function failed() { status('Could not update. Please try again.'); }
+
+  function markRead(id) {
+    var n = items.filter(function (x) { return x.id === id; })[0];
+    if (uid && n && !n.read) db.ref('notifications/' + uid + '/' + id + '/read').set(true).catch(failed);
   }
 
   function markAllRead() {
     if (!uid) return;
     var updates = {};
     items.forEach(function (n) { if (!n.read) updates[n.id + '/read'] = true; });
-    if (Object.keys(updates).length) db.ref('notifications/' + uid).update(updates);
+    if (Object.keys(updates).length) db.ref('notifications/' + uid).update(updates).catch(failed);
+  }
+
+  function remove(id) {
+    if (uid) db.ref('notifications/' + uid + '/' + id).remove().catch(failed);
+  }
+
+  function clearAll() {
+    if (!uid || !items.length || !confirm('Delete all notifications?')) return;
+    var updates = {};
+    items.forEach(function (n) { updates[n.id] = null; });
+    db.ref('notifications/' + uid).update(updates).catch(failed);
   }
 
   /* ---------- Push: permission + token ---------- */
@@ -121,32 +200,57 @@
         return;
       }
 
+      busy = true;
+      updateButton();
       var permission = await Notification.requestPermission();
       if (permission !== 'granted') {
         status('Notifications are blocked. Allow them from the browser or site settings.');
-        updateButton();
         return;
       }
 
       await registerToken();
-      status('Notifications are ON for this device.');
-      updateButton();
+      setOff(false);
     } catch (err) {
       console.error('enableNotifications failed', err);
       status('Could not enable notifications. Please try again.');
+    } finally {
+      busy = false;
+      updateButton();
+    }
+  }
+
+  async function disableNotifications() {
+    busy = true;
+    updateButton();
+    try {
+      // Token taaza lekar database se hatao, tab hi popup sach me band hota hai
+      var token = await registerToken();
+      await db.ref('fcmTokens/' + uid + '/' + token).remove();
+      setOff(true);
+      try { await firebase.messaging().deleteToken(); } catch (e) { /* ignore */ }
+      try { localStorage.removeItem('fcmToken'); } catch (e) { /* ignore */ }
+      status('🔕 Popups are OFF for this device. Messages will still appear here.');
+    } catch (err) {
+      console.warn('disableNotifications failed', err);
+      status('Could not turn off. Please check your internet and try again.');
+    } finally {
+      busy = false;
+      updateButton();
     }
   }
 
   /* Pehle se permission mili hui hai to chup-chaap token taaza kar do (token badalte rehte hain) */
   function silentSync() {
     if (!pushSupported()) return;
-    if (Notification.permission === 'granted') {
-      registerToken().then(function () {
-        status('Notifications are ON for this device.');
-        updateButton();
-      }).catch(function (err) { console.warn('Token sync failed', err); });
+    if (isOn()) {
+      registerToken().catch(function (err) {
+        console.warn('Token sync failed', err);
+        status('Could not refresh notifications. Please reload the page.');
+      });
     } else if (Notification.permission === 'denied') {
       status('Notifications are blocked for this site in your browser settings.');
+    } else if (isOff()) {
+      status('🔕 Popups are OFF for this device.');
     }
     updateButton();
   }
@@ -169,16 +273,61 @@
 
   /* ---------- Wiring ---------- */
 
+  /* Naye buttons aur design yahin se jud jaate hain (dashboard.html badalne ki zaroorat nahi) */
+  function buildControls() {
+    var style = make('style', '', [
+      '.notif-item{position:relative;padding-right:48px;cursor:pointer}',
+      '.notif-del{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:inherit;opacity:.55;cursor:pointer}',
+      '.notif-del:hover{opacity:1;background:rgba(190,18,60,.15)}',
+      '#notifList+*,.notif-filters{margin-bottom:12px}',
+      '.notif-filters{display:flex;gap:8px}',
+      '.notif-filters button[aria-pressed=true]{border-color:#ff8a00;background:#ff8a00;color:#111318}',
+      '#markAllReadBtn:disabled,#clearNotifBtn:disabled{opacity:.45;cursor:default;transform:none}',
+      '.notif-toast{position:fixed;z-index:9000;top:16px;left:50%;transform:translateX(-50%);width:min(92vw,380px);padding:14px 16px;border-radius:16px;background:#111318;color:#fff;border:1px solid #ff8a00;box-shadow:0 16px 40px rgba(0,0,0,.35);cursor:pointer}'
+    ].join(''));
+    document.head.appendChild(style);
+
+    var markBtn = $('markAllReadBtn');
+    var list = $('notifList');
+    if (!markBtn || !list) return;
+
+    var clear = make('button', 'btn-light', '🗑️ Clear all');
+    clear.type = 'button';
+    clear.id = 'clearNotifBtn';
+    markBtn.parentNode.appendChild(clear);
+
+    var bar = make('div', 'notif-filters');
+    [['all', 'notifFilterAll'], ['unread', 'notifFilterUnread']].forEach(function (f) {
+      var b = make('button', 'btn-light');
+      b.type = 'button';
+      b.id = f[1];
+      b.onclick = function () { filter = f[0]; render(); };
+      bar.appendChild(b);
+    });
+    list.parentNode.insertBefore(bar, list);
+  }
+
+  buildControls();
+
   firebase.auth().onAuthStateChanged(function (user) {
-    if (!user) return;
+    if (!user || uid) return;
     uid = user.uid;
     startListening();
     silentSync();
   });
 
   document.addEventListener('click', function (e) {
-    if (e.target.closest('#enableNotifBtn')) enableNotifications();
+    if (e.target.closest('#enableNotifBtn') && !busy) {
+      if (isOn() && uid) disableNotifications();
+      else enableNotifications();
+    }
     if (e.target.closest('#markAllReadBtn')) markAllRead();
+    if (e.target.closest('#clearNotifBtn')) clearAll();
+
+    var row = e.target.closest('.notif-item');
+    if (!row) return;
+    if (e.target.closest('.notif-del')) remove(row.dataset.id);
+    else markRead(row.dataset.id);
   });
 
   window.laxmanNotif = { enable: enableNotifications, forgetThisDevice: forgetThisDevice };
