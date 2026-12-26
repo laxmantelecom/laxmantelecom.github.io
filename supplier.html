@@ -153,6 +153,36 @@ body.side-collapsed .side-nav{padding-top:10px;border-top:1px solid rgba(255,255
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* App mode: on when opened from the app launcher or as an installed app. The website stays unchanged. */
+(function () {
+  var app = /[?&]app=1/.test(location.search) ||
+    window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
+  try {
+    if (app) sessionStorage.setItem('ltApp', '1');
+    else app = sessionStorage.getItem('ltApp') === '1';
+  } catch (e) {}
+  if (app) document.documentElement.classList.add('app');
+})();
+</script>
+<style>
+/* ===== App theme: dark look used only inside the app ===== */
+html.app{background:#111318;color-scheme:dark}
+html.app body{--ink:#fff;--text:#e6e8ee;--muted:#b9bcc6;--mute:#b9bcc6;--line:#363a45;--cream:#23262e;background:#111318;color:var(--text)}
+html.app .sidebar,html.app .topbar{background:#111318}
+html.app a[href^="index.html"]{display:none}
+html.app .stat,html.app .quick a,html.app .dash-card,html.app .vcard,html.app .mpin-card,html.app .mp-card,html.app .birthday-card,html.app .bulk,html.app .table-wrap,html.app .vendor-table-wrap{background:#1a1d24;color:#e6e8ee;border-color:#2d313c;box-shadow:none}
+html.app input[type=text],html.app input[type=email],html.app input[type=password],html.app input[type=date],html.app input[type=number],html.app input[type=tel],html.app input[type=search],html.app select,html.app textarea{background:#23262e!important;color:#fff!important;border-color:#363a45}
+html.app .btn-ghost,html.app .result-remove{background:#23262e;color:#fff;border-color:#363a45}
+html.app .admin-table td,html.app .admin-table tbody tr:nth-child(even) td,html.app .vendor-table td,html.app .vendor-table tbody tr:nth-child(even) td{background:#1a1d24;color:#e6e8ee;border-color:#2d313c}
+html.app .admin-table th,html.app .vendor-table th{background:#123c7f;color:#fff}
+html.app .quick a.dark{background:#123c7f;border-color:#123c7f}
+html.app .btn-warn,html.app .auth-btn,html.app .side-nav a.active{color:#111318}
+html.app .tabbar,html.app body.logged-in .tabbar{background:#1a1d24;border-color:#2d313c;box-shadow:none}
+html.app .tabbar a{color:#b9bcc6}
+html.app .tabbar a.active{color:#ffb347}
+html.app code{background:#23262e}
+</style>
 </head>
 <body>
 
