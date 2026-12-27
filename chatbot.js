@@ -68,8 +68,10 @@ style.textContent = `
 .lt-form input{flex:1;min-width:0;padding:11px 14px;border:1.5px solid #e9e1d3;border-radius:12px;font:inherit;background:#fff;color:#111318}
 .lt-form button{border:0;border-radius:12px;padding:0 16px;background:#111318;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .lt-form button:disabled{opacity:.5}
-@media(max-width:900px){body:has(.tabbar) .lt-open{bottom:calc(110px + env(safe-area-inset-bottom))}}
-@media print{.lt-open,.lt-chat{display:none!important}}`;
+.lt-tip{position:fixed;right:86px;bottom:97px;z-index:45;max-width:min(230px,calc(100vw - 100px));padding:10px 14px;border:1px solid #e9e1d3;border-radius:16px 16px 4px 16px;background:#fbf7f0;color:#2c2f38;font:600 14px/1.4 Figtree,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.lt-tip[hidden]{display:none}
+@media(max-width:900px){body:has(.tabbar) .lt-open{bottom:calc(110px + env(safe-area-inset-bottom))}body:has(.tabbar) .lt-tip{bottom:calc(119px + env(safe-area-inset-bottom))}}
+@media print{.lt-open,.lt-chat,.lt-tip{display:none!important}}`;
 document.head.appendChild(style);
 
 const open = document.createElement('button');
@@ -87,6 +89,25 @@ box.innerHTML = `<div class="lt-head"><span>🤖 Laxman Telecom Assistant</span>
 <form class="lt-form"><input aria-label="Your question" placeholder="Type your question..." maxlength="600" required><button>Send</button></form>`;
 // Do not show the button inside the homepage app preview (iframe)
 if (window.top === window) document.body.append(open, box);
+
+/* ===== Small greeting bubble beside the icon, shown once per visit ===== */
+const tip = document.createElement('button');
+tip.type = 'button';
+tip.className = 'lt-tip';
+tip.hidden = true;
+tip.textContent = '👋 Need help? Ask me here.';
+tip.onclick = () => open.click();
+let tipSeen = false;
+try { tipSeen = sessionStorage.getItem('ltTipSeen') === '1'; } catch { /* storage blocked */ }
+if (window.top === window && !tipSeen) {
+  document.body.append(tip);
+  setTimeout(() => {
+    if (!box.hidden) return;
+    tip.hidden = false;
+    try { sessionStorage.setItem('ltTipSeen', '1'); } catch { /* storage blocked */ }
+    setTimeout(() => { tip.hidden = true; }, 8000);
+  }, 2000);
+}
 
 const log = box.querySelector('.lt-log');
 const form = box.querySelector('form');
@@ -224,6 +245,7 @@ form.addEventListener('submit', async (e) => {
 });
 
 open.onclick = () => {
+  tip.hidden = true;
   box.hidden = false;
   open.hidden = true;
   if (!log.children.length) add('Hello! 👋 How can I help you? Ask about our services, timings or address.');
