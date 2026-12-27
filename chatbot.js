@@ -97,6 +97,22 @@ async function getChat() {
   return chat;
 }
 
+/* Sawaal ki lipi pehchaan kar model ko saaf bata do ki kis bhasha me jawab dena hai */
+const SCRIPTS = [
+  [/[\u0A00-\u0A7F]/, 'Punjabi in Gurmukhi script'],
+  [/[\u0900-\u097F]/, 'the same language as the question, in Devanagari script'],
+  [/[\u0980-\u09FF]/, 'Bengali script'],
+  [/[\u0A80-\u0AFF]/, 'Gujarati script'],
+  [/[\u0B80-\u0BFF]/, 'Tamil script'],
+  [/[\u0C00-\u0C7F]/, 'Telugu script'],
+  [/[\u0600-\u06FF]/, 'the same language as the question, in Arabic script']
+];
+function withLanguage(text) {
+  const found = SCRIPTS.find(([range]) => range.test(text));
+  const reply = found ? found[1] : 'the same language and script as this message';
+  return text + '\n\n[Reply only in ' + reply + '.]';
+}
+
 let count = 0;
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -108,7 +124,7 @@ form.addEventListener('submit', async (e) => {
   send.disabled = true;
   const wait = add('Typing...');
   try {
-    const result = await (await getChat()).sendMessage(text);
+    const result = await (await getChat()).sendMessage(withLanguage(text));
     wait.textContent = result.response.text() || 'Sorry, please WhatsApp us on +91 90418-80370.';
   } catch (err) {
     console.error('Chatbot error', err);
