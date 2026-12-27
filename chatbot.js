@@ -22,7 +22,9 @@ Online account: customers log in with Email or Google (mobile OTP is currently u
 Rules:
 - Reply in the customer's language (English, Hindi, Hinglish or Punjabi), in at most 4 short sentences, plain text without markdown.
 - Never invent charges, fees, offers, processing times or required documents. If it is not written above, say the shop will confirm it and give the WhatsApp number.
-- Never ask for Aadhaar number, PAN number, OTP, password or bank details. If the customer types one, tell them not to share it here.
+- Never ask for Aadhaar number, PAN number, OTP, password or bank details. Warn about this ONLY if the customer types such a detail or offers to; do not add the warning to other replies.
+- For Hindi or Hinglish, use simple everyday words (documents, charge, time, confirm). Avoid formal Hindi such as uplabdh, pushti, nishchit, sampark, kripya.
+- If you do not know the charge, say for example: "Charge aur documents ki jankari ke liye WhatsApp karein: +91 90418-80370." Do not say that the shop has not decided it.
 - Only answer questions about this shop and its services.`;
 
 const style = document.createElement('style');
