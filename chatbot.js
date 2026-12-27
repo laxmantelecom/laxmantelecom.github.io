@@ -83,7 +83,7 @@ box.className = 'lt-chat';
 box.hidden = true;
 box.innerHTML = `<div class="lt-head"><span>🤖 Laxman Telecom Assistant</span><button type="button" aria-label="Close chat">✕</button></div>
 <div class="lt-log" aria-live="polite"></div>
-<div class="lt-note">AI can make mistakes. Do not share Aadhaar, OTP or bank details. <a href="${WA}" target="_blank" rel="noopener">WhatsApp us</a></div>
+<div class="lt-note"><b>Do not type Aadhaar, PAN, OTP, password or bank details.</b> Chat is processed by Google AI and can make mistakes. <a href="legal.html#privacy" target="_blank">Privacy</a> · <a href="${WA}" target="_blank" rel="noopener">WhatsApp us</a></div>
 <form class="lt-form"><input aria-label="Your question" placeholder="Type your question..." maxlength="600" required><button>Send</button></form>`;
 // Do not show the button inside the homepage app preview (iframe)
 if (window.top === window) document.body.append(open, box);
@@ -185,12 +185,29 @@ function hidePrivate(text) {
     .replace(/\p{Nd}(?:[\s().-]*\p{Nd}){3,}/gu, '[hidden]');
 }
 
+/* ===== Stop private details before they leave the customer's device ===== */
+function hasSecret(text) {
+  const rest = text.replace(/\+91[\s-]?\d{5}[\s-]?\d{5}/g, ''); // a phone number with +91 is not a secret
+  return [
+    /[A-Za-z]{5}\s?\p{Nd}{4}\s?[A-Za-z](?![A-Za-z])/u,                 // PAN
+    /\p{Nd}(?:[\s-]?\p{Nd}){10,}/u,                                    // Aadhaar, card or account number
+    /\b(?:otp|cvv|m-?pin|upi\s*pin|atm\s*pin)\b\D{0,15}\p{Nd}{3,8}/iu,   // OTP or PIN, word first
+    /\p{Nd}{3,8}\D{0,15}\b(?:otp|cvv)\b/iu,                               // OTP, number first
+    /(?:pass\s?word|passcode)\s*(?:is\b|hai\b|:|=)\s*(?!(?:not|wrong|incorrect|expired|galat|nahi)\b)\S+/i
+  ].some((pattern) => pattern.test(rest));
+}
+
 let count = 0;
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = input.value.trim();
   if (!text || send.disabled) return;
   input.value = '';
+  if (hasSecret(text)) {
+    add('(Message not sent: it had private details)', true);
+    add('For your safety this message was not sent to the AI. Please never type Aadhaar, PAN, OTP, password or bank details here. Ask your question again without them.');
+    return;
+  }
   add(text, true);
   if (++count > 20) { add('For more help please WhatsApp us on +91 90418-80370.'); return; }
   send.disabled = true;
