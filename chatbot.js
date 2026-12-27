@@ -19,6 +19,13 @@ Timings (India time): Monday to Saturday 3 PM to 10 PM. Sunday 8 AM to 1 PM and 
 Services: mobile repair (hardware, display, software flashing, unlocking); mobile and WiFi recharge; new SIM, SIM porting and lost SIM swap (Airtel, Jio, Vi); new WiFi and WiFi + TV connection; mobile accessories; AEPS and ATM cash withdrawal, balance enquiry, mini statement, money transfer; electricity bill payment; bank account opening (Airtel Payments Bank: instant; Kotak Mahindra and Indian Overseas Bank: 1-2 days); PAN card; PAN-Aadhaar link; passport; voter ID; Punjab smart ration card; birth, residence and caste certificates; Ayushman Bharat; PM-KISAN; e-Shram and labour card; MSME Udyam; printing, photocopy, lamination, passport photo, online forms; Gmail and account services; resume building; redeem codes.
 Online account: customers log in with Email or Google (mobile OTP is currently unavailable), send a request, upload up to 5 documents and track status (Pending, In Progress, Done). Uploaded documents are deleted when the work is done. Files sent to customers stay 7 days only.
 
+Pages of the website (help with the page the customer is on):
+Home: services, timings, app download. login-select / customer-login / signup: log in or create a customer account with Email or Google; "Forgot password" help is on the login page if shown, otherwise the shop can help.
+dashboard (My Account): Home, New Request, My Requests, Profile, Notifications (turn popups on or off, read, delete), Settings (password, login email, MPIN quick unlock).
+supplier-login / supplier portal: suppliers see their own settlement statement and raise payment concerns. Admin pages, Daily Ledger and Recharge Settlement are only for the shop owner.
+legal: Privacy Policy and Terms of Use.
+You cannot see the customer's account, requests, files or anything typed on the page.
+
 Rules:
 - Reply in the same language and script as the customer's latest message, whatever that language is (English, Hindi, Hinglish, Punjabi, Bhojpuri, Bengali, Tamil, Urdu or any other). If they ask you to switch language, switch.
 - Use simple everyday words, at most 4 short sentences, plain text without markdown. For Hindi or Hinglish say documents, charge, time, confirm, not formal Hindi words.
@@ -43,7 +50,9 @@ style.textContent = `
 .lt-form{display:flex;gap:8px;padding:10px;border-top:1px solid #e9e1d3}
 .lt-form input{flex:1;min-width:0;padding:11px 14px;border:1.5px solid #e9e1d3;border-radius:12px;font:inherit;background:#fff;color:#111318}
 .lt-form button{border:0;border-radius:12px;padding:0 16px;background:#111318;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-.lt-form button:disabled{opacity:.5}`;
+.lt-form button:disabled{opacity:.5}
+@media(max-width:900px){body:has(.tabbar) .lt-open{bottom:calc(110px + env(safe-area-inset-bottom))}}
+@media print{.lt-open,.lt-chat{display:none!important}}`;
 document.head.appendChild(style);
 
 const open = document.createElement('button');
@@ -59,7 +68,8 @@ box.innerHTML = `<div class="lt-head"><span>🤖 Laxman Telecom Assistant</span>
 <div class="lt-log" aria-live="polite"></div>
 <div class="lt-note">AI can make mistakes. Do not share Aadhaar, OTP or bank details. <a href="${WA}" target="_blank" rel="noopener">WhatsApp us</a></div>
 <form class="lt-form"><input aria-label="Your question" placeholder="Type your question..." maxlength="300" required><button>Send</button></form>`;
-document.body.append(open, box);
+// Homepage ke app preview (iframe) ke andar button nahi dikhana
+if (window.top === window) document.body.append(open, box);
 
 const log = box.querySelector('.lt-log');
 const form = box.querySelector('form');
@@ -107,10 +117,15 @@ const SCRIPTS = [
   [/[\u0C00-\u0C7F]/, 'Telugu script'],
   [/[\u0600-\u06FF]/, 'the same language as the question, in Arabic script']
 ];
+/* Sirf page ka naam bhejte hain, page ka data nahi */
+function pageName() {
+  const view = location.pathname.endsWith('dashboard.html') ? location.hash.replace(/[^a-z]/gi, '') : '';
+  return document.title.split('|')[0].trim() + (view ? ' (' + view + ' section)' : '');
+}
 function withLanguage(text) {
   const found = SCRIPTS.find(([range]) => range.test(text));
   const reply = found ? found[1] : 'the same language and script as this message';
-  return text + '\n\n[Reply only in ' + reply + '.]';
+  return text + '\n\n[Customer is on the page: ' + pageName() + '. Reply only in ' + reply + '.]';
 }
 
 let count = 0;
