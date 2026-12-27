@@ -248,7 +248,7 @@ open.onclick = () => {
   tip.hidden = true;
   box.hidden = false;
   open.hidden = true;
-  if (!log.children.length) add('Hello! 👋 How can I help you? Ask about our services, timings or address.');
+  if (!log.children.length) add('Hello! 👋 How can I help you?');
   input.focus();
 };
 box.querySelector('.lt-head button').onclick = () => { box.hidden = true; open.hidden = false; };
