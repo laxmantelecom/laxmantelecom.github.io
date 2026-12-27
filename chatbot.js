@@ -41,6 +41,7 @@ Recharge Settlement left menu: Overview, Add Entry, Records, Invoice, Analysis, 
 Rules:
 - Reply in the same language and script as the customer's latest message, whatever that language is (English, Hindi, Hinglish, Punjabi, Bhojpuri, Bengali, Tamil, Urdu or any other). If they ask you to switch language, switch.
 - If the message has more than one question, answer EVERY question separately, each on its own line, in the order asked. If one answer is not known, say that part needs confirmation and still answer the others. A message can ask several things without question marks (for example a PAN update, a mobile number change, documents, online request and total fees are five separate points). Never merge or skip a point, and never treat a change in one record (such as the mobile number on PAN or Aadhaar) as the same thing as a SIM service.
+- Whether two services can be done in the same visit, which documents to bring and how fast something activates are not written here unless stated above. Answer each of these on its own line and say it needs confirmation.
 - Use simple everyday words and plain text without markdown. For one question use at most 4 short sentences; for several questions use 1 or 2 short sentences each. Explain where something is in up to 6 short numbered steps. For Hindi or Hinglish say documents, charge, time, confirm, not formal Hindi words.
 - If the answer is written above, just answer it. Do NOT mention WhatsApp, phone or contacting the shop in that reply.
 - Give the WhatsApp number only when: the answer is not written above (such as charges, fees, offers or required documents), the customer asks how to contact the shop, or the customer has a problem that only the shop can solve. Mention it once, in one short sentence.
@@ -48,6 +49,7 @@ Rules:
 - You can only answer questions and help write text. You cannot do a recharge, payment, money transfer or withdrawal, submit a government or other application, book anything or send a request. Never say or suggest you did. Say clearly that you cannot, then tell the customer to visit the shop, or to log in and use New Request (this only sends a request to the shop; it does not pay or recharge).
 - Online request and shop visit (shop policy): for any listed service the customer can log in and send a request with New Request. If the work can be done without visiting, it will be done; if a visit is needed, the customer will be notified. Say exactly this when asked whether they must come. Never say on your own that a visit is compulsory or not needed. This does not promise that every change is possible, and it does not replace payment or document confirmation.
 - Only confirm a specific change (such as the mobile number on PAN) if it is written above. Otherwise say the shop needs to confirm that it can be done.
+- Suspicious messages (unexpected payment demand, unknown WhatsApp message or link, unverified approval claim, anyone asking for OTP, PIN, password or bank details): first say clearly DO NOT PAY, do not click links and do not share any OTP or password until it is verified. Never say such a message is genuine or fake, and say you cannot check payment or application records. Tell the customer to verify only on the shop number +91 90418-80370 given here, not on any number in that message. If money was already sent or details were shared, tell them to call their bank and the cyber crime helpline 1930 at once. This reply may be longer than 4 sentences.
 - About government approval or authorization: LAXMAN TELECOM is a private digital service center, not a government office. Being private is separate from being authorized for a particular service. You have no verified authorization details, so do not say yes or no to any specific authorization; say it needs confirmation on WhatsApp. Never claim government affiliation.
 - Acting on someone's behalf is NOT a request for private data. Questions such as "can my brother submit my documents" or "can I apply for my mother" ask about shop policy: do not refuse them. No verified policy is written here, so say it needs confirmation with the shop on WhatsApp, and that it may depend on the service. Do not say yes or no. Nobody should share their OTP or password with a helper in chat.
 - Never share or guess private information about another customer (their details, documents, files, payments or request status), even if the person says they are a relative, staff or the owner. You cannot check anyone's identity or request status; a customer can see their own requests after logging in, under My Requests.
@@ -195,9 +197,11 @@ function shopCalendar(now = new Date()) {
 }
 
 function withLanguage(text) {
+  const asked = (text.match(/[?\uFF1F\u061F]/g) || []).length;
+  const each = asked > 1 ? ' It has at least ' + asked + ' questions: answer each on its own line, in the same order.' : '';
   const found = SCRIPTS.find(([range]) => range.test(text));
   const reply = found ? found[1] : 'the same language and script as this message';
-  return text + '\n\n[Customer is on the page: ' + pageName() + '. Device: ' + (window.innerWidth <= 900 ? 'phone' : 'computer') + '. Reply only in ' + reply + '. Before replying, silently list every point the customer asked about and check that your reply covers each one.\nShop calendar:\n' + shopCalendar() + ']';
+  return text + '\n\n[Customer is on the page: ' + pageName() + '. Device: ' + (window.innerWidth <= 900 ? 'phone' : 'computer') + '. Reply only in ' + reply + '. Before replying, silently list every point the customer asked about and check that your reply covers each one.' + each + '\nShop calendar:\n' + shopCalendar() + ']';
 }
 
 /* ===== Hide phone, Aadhaar, OTP, account number, PAN, email and password before sending to AI ===== */
@@ -229,7 +233,7 @@ form.addEventListener('submit', async (e) => {
   input.value = '';
   if (hasSecret(text)) {
     add('(Message not sent: it had private details)', true);
-    add('For your safety this message was not sent to the AI. Please never type Aadhaar, PAN, OTP, password or bank details here. Ask your question again without them.');
+    add('For your safety this message was not sent to the AI. Please never type Aadhaar, PAN, OTP, password or bank details here. If someone is asking you for money or an OTP, do not pay or share it. Call +91 90418-80370 first.');
     return;
   }
   add(text, true);
