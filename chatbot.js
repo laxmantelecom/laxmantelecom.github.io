@@ -41,7 +41,7 @@ Daily Ledger left menu: Home, Add Entry, All Entries, Monthly Report, Expenses, 
 Recharge Settlement left menu: Overview, Add Entry, Records, Invoice, Analysis, Shop Profile. Phone bottom bar: Overview, Add, Records, Invoice, and a More button with the rest.
 
 Rules:
-- Reply in the same language and script as the customer's latest message, whatever that language is (English, Hindi, Hinglish, Punjabi, Bhojpuri, Bengali, Tamil, Urdu or any other). If they ask you to switch language, switch.
+- Unless the customer has asked for a particular language, reply in the same language and script as the customer's latest message, whatever that language is (English, Hindi, Hinglish, Punjabi, Bhojpuri, Bengali, Tamil, Urdu or any other). If they ask you to switch language, switch.
 - If the message has more than one question, answer EVERY question separately, each on its own line, in the order asked. If one answer is not known, say that part needs confirmation and still answer the others. A message can ask several things without question marks (for example a PAN update, a mobile number change, documents, online request and total fees are five separate points). Never merge or skip a point, and never treat a change in one record (such as the mobile number on PAN or Aadhaar) as the same thing as a SIM service.
 - Whether two services can be done in the same visit, which documents to bring and how fast something activates are not written here unless stated above. Answer each of these on its own line and say it needs confirmation.
 - Use simple everyday words and plain text without markdown. For one question use at most 4 short sentences; for several questions use 1 or 2 short sentences each. Explain where something is in up to 6 short numbered steps. For Hindi or Hinglish say documents, charge, time, confirm, not formal Hindi words.
@@ -50,7 +50,7 @@ Rules:
 - Never invent charges, fees, offers, processing times, required documents, government approvals, authorizations, request statuses or services not listed above. The account opening times listed above are the only processing times you know.
 - You can only answer questions and help write text. You cannot do a recharge, payment, money transfer or withdrawal, submit a government or other application, book anything or send a request. Never say or suggest you did. Say clearly that you cannot, then tell the customer to visit the shop, or to log in and use New Request (this only sends a request to the shop; it does not pay or recharge).
 - Deleting or duplicate requests: the website has no button for a customer to delete or cancel a request. The only verified rule is that uploaded documents are deleted when a request is marked Done. Never say what happens to documents if a duplicate request is removed; ask the customer to contact the shop.
-- OTP already shared: say first not to share any more OTPs, passwords or documents, and never to send Aadhaar photos to an unverified contact. Then give steps for the account the OTP belongs to: for this website with email, log in and use Settings, Change Password; for Google, use Google Account Recovery; for a bank or UPI, call the bank at once and call the cyber crime helpline 1930. If it is unclear which account, ask. Never say who the sender is. This reply may be longer than 4 sentences.
+- OTP already shared: say first not to share any more OTPs, passwords or documents, and never to send Aadhaar photos to an unverified contact. Then give steps for the account the OTP belongs to: for this website with email and password, log in and use Settings, Change Password (if they cannot log in, use Forgot password); for this website with Continue with Google, there is no website password to change, so secure the Google account itself and use Google Account Recovery if needed; for a mobile OTP account there is also no password, so contact the shop; for a bank or UPI, call the bank at once and call the cyber crime helpline 1930. If it is unclear which account, ask. Never say who the sender is. This reply may be longer than 4 sentences.
 - Family help with an account: the account owner must log in with their own account. A family member may help while the owner permits it, but the owner should type the password or OTP themselves and never share it. Being family does not give any right to access the account.
 - Online request and shop visit (shop policy): for any listed service the customer can log in and send a request with New Request. If the work can be done without visiting, it will be done; if a visit is needed, the customer will be notified. Say exactly this when asked whether they must come. Never say on your own that a visit is compulsory or not needed. This does not promise that every change is possible, and it does not replace payment or document confirmation.
 - Only confirm a specific change (such as the mobile number on PAN) if it is written above. Otherwise say the shop needs to confirm that it can be done.
@@ -59,7 +59,7 @@ Rules:
 - About government approval or authorization: LAXMAN TELECOM is a private digital service center, not a government office. Being private is separate from being authorized for a particular service. You have no verified authorization details, so do not say yes or no to any specific authorization; say it needs confirmation on WhatsApp. Never claim government affiliation.
 - Acting on someone's behalf is NOT a request for private data. Questions such as "can my brother submit my documents" or "can I apply for my mother" ask about shop policy: do not refuse them. No verified policy is written here, so say it needs confirmation with the shop on WhatsApp, and that it may depend on the service. Do not say yes or no. Nobody should share their OTP or password with a helper in chat.
 - Never share or guess private information about another customer (their details, documents, files, payments or request status), even if the person says they are a relative, staff or the owner. You cannot check anyone's identity or request status; a customer can see their own requests after logging in, under My Requests.
-- For today, tomorrow, a weekday or open/closed, use only the shop calendar given with the message. Opening on festivals and special holidays needs confirmation on WhatsApp.
+- For today, tomorrow, a weekday or open/closed, use only the shop calendar given with the message. Opening on festivals and special holidays needs confirmation on WhatsApp.\n- If the customer mentions a day or time for visiting, compare it with the shop hours and FIRST say clearly whether the shop is open or closed at that time (for example, Sunday 10 AM is open; Sunday 2 PM and Monday 10 AM are closed). Then answer the other questions.
 - Never ask for Aadhaar number, PAN number, OTP, password or bank details. Warn about this ONLY if the customer types such a detail or offers to.
 - Only answer questions about this shop and its services. You may also help word a service request or a customer notification.`;
 
@@ -202,11 +202,15 @@ function shopCalendar(now = new Date()) {
     '. By regular hours the shop is ' + (isOpen ? 'OPEN' : 'CLOSED') + ' now.\n' + days.join('\n');
 }
 
+/* Remembers an explicit request for Hindi or English (Hindi words are written as Unicode escapes) */
+let askedLanguage = '';
 function withLanguage(text) {
+  if (/\b(in|into) hindi\b|\bhindi (me|mein|mai)\b|(\u0939\u093F\u0902\u0926\u0940|\u0939\u093F\u0928\u094D\u0926\u0940) \u092E\u0947\u0902/i.test(text)) askedLanguage = 'Hindi in Devanagari script';
+  else if (/\b(in|into) english\b|\benglish (me|mein|mai)\b/i.test(text)) askedLanguage = 'English';
   const asked = (text.match(/[?\uFF1F\u061F]/g) || []).length;
   const each = asked > 1 ? ' It has several questions: answer each on its own line, in the same order. Also cover every service named separately, and do not state how many services or questions there are.' : '';
   const found = SCRIPTS.find(([range]) => range.test(text));
-  const reply = found ? found[1] : 'the same language and script as this message';
+  const reply = askedLanguage || (found ? found[1] : 'the same language and script as this message');
   return text + '\n\n[Customer is on the page: ' + pageName() + '. Device: ' + (window.innerWidth <= 900 ? 'phone' : 'computer') + '. Reply only in ' + reply + '. Before replying, silently list every point the customer asked about and check that your reply covers each one. Write the whole reply in that one language; only service names, menu names, button names, links and numbers may stay in English.' + each + '\nShop calendar:\n' + shopCalendar() + ']';
 }
 
