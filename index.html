@@ -96,6 +96,8 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
+    {"@type": "Question","name": "Is there a chat assistant on this website?",
+     "acceptedAnswer": {"@type": "Answer","text": "Yes. The LAXMAN TELECOM website has an AI chat assistant. Tap the robot icon at the bottom right to ask about services, timings, address or how to use your account. It can make mistakes, so do not share private details."}},
     {"@type": "Question","name": "Where is LAXMAN TELECOM located in Ludhiana?",
      "acceptedAnswer": {"@type": "Answer","text": "LAXMAN TELECOM is at 7, Street No. 1, Puneet Nagar, Ludhiana, Punjab - 141008. You can call or WhatsApp us on +91 90418-80370."}},
     {"@type": "Question","name": "What are the shop timings?",
@@ -399,6 +401,7 @@ footer .copy{border-top:1px solid rgba(255,255,255,.08);text-align:center;paddin
   .js .rv{opacity:1;transform:none}.hero h1 span{opacity:1;transform:none}
   .logo-anim .b{transform:none}.logo-anim .d{opacity:1}h2::after{width:64px}
 }
+.grid .card.extra{display:none}
 </style>
 <style>
 /* App download: hidden inside the installed app */
@@ -452,7 +455,7 @@ footer .copy{border-top:1px solid rgba(255,255,255,.08);text-align:center;paddin
     <div class="blob a"></div><div class="blob b"></div>
     <div class="wrap">
       <div>
-        <div class="status" id="st"><i></i><span id="stt">Checking shop status...</span></div>
+        <div class="status" id="st"><i></i><span id="stt">Mon-Sat 3-10 PM · Sunday 8 AM-1 PM, 3-10 PM</span></div>
         <h1><span style="--d:.1s">One stop</span><span style="--d:.25s"><em>digital service</em> center</span><span style="--d:.4s">in Ludhiana</span></h1>
         <div class="rot">Let us take care of your <b id="rot">Recharge</b></div>
         <p class="lead">Mobile repair, recharge, banking, PAN, passport and government forms. All under one roof at Puneet Nagar.</p>
@@ -649,6 +652,8 @@ footer .copy{border-top:1px solid rgba(255,255,255,.08);text-align:center;paddin
           <p>Monday to Saturday: 3:00 PM to 10:00 PM. Sunday: 8:00 AM to 1:00 PM and 3:00 PM to 10:00 PM.</p></details>
         <details><summary>Which services do you offer?</summary>
           <p>Mobile repair, recharge, new SIM and porting, banking and AEPS, electricity bill, PAN card, passport, voter ID, ration card, certificates, government schemes, printing and resume building. See the full list in <a href="#services">Our Services</a>.</p></details>
+        <details><summary>Is there a chat assistant on this website?</summary>
+          <p>Yes. The LAXMAN TELECOM website has an AI chat assistant. Tap the robot icon at the bottom right to ask about services, timings, address or how to use your account. It can make mistakes, so do not share private details.</p></details>
         <details><summary>Is LAXMAN TELECOM a government office?</summary>
           <p>No. We are a private digital service center. Government services are applied for on the official portals on your behalf.</p></details>
         <details><summary>How can I send a service request online?</summary>
@@ -797,8 +802,8 @@ function render(){
   let r=S.filter(s=>(!cat||s[3]===cat)&&(!q||(s[1]+" "+s[2]).toLowerCase().includes(q)));
   /* Collapsed view: only top services, until the visitor searches, picks a category or presses "View all" */
   const collapsed=!showAll&&!cat&&!q;
-  if(collapsed)r=r.filter(s=>TOP.includes(s[1]));
-  $("list").innerHTML=r.map((s,i)=>`<div class="card rv" style="--d:${(i%3)*.08}s;--c1:${P[s[3]][0]};--c2:${P[s[3]][1]}"><i class="num" aria-hidden="true">${String(i+1).padStart(2,"0")}</i><div class="ic" aria-hidden="true">${s[0]}</div><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p><div class="acts"><a class="apply" href="dashboard.html#newRequest" data-service="${esc(s[1])}">🚀 Apply Online</a><a href="https://wa.me/919041880370?text=${encodeURIComponent("Hello, I want to enquire about: "+s[1])}" target="_blank" rel="noopener">💬 Enquire</a></div></div>`).join("");
+  let shown=0; /* numbering counts visible cards only */
+  $("list").innerHTML=r.map((s,i)=>{const extra=collapsed&&!TOP.includes(s[1]),n=extra?0:shown++;return `<div class="card rv${extra?" extra":""}" style="--d:${(n%3)*.08}s;--c1:${P[s[3]][0]};--c2:${P[s[3]][1]}"><i class="num" aria-hidden="true">${String(n+1).padStart(2,"0")}</i><div class="ic" aria-hidden="true">${s[0]}</div><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p><div class="acts"><a class="apply" href="dashboard.html#newRequest" data-service="${esc(s[1])}">🚀 Apply Online</a><a href="https://wa.me/919041880370?text=${encodeURIComponent("Hello, I want to enquire about: "+s[1])}" target="_blank" rel="noopener">💬 Enquire</a></div></div>`}).join("");
   $("empty").style.display=r.length?"none":"block";
   $("more").style.display=collapsed?"inline-flex":"none";
   watch();
