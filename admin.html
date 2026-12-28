@@ -621,6 +621,7 @@ html.app .quick small{display:none}
           <div class="success-msg" id="notifySuccessMsg"></div>
           <div class="dash-card orange">
             <p class="card-note">Customers are also notified automatically when a request becomes In Progress or Done, and when you add a file for them.</p>
+            <p><a href="shop-ledger.html#/notify">📬 Notification status: delivered / read</a></p>
             <form id="sendNotifForm">
               <div class="form-group">
                 <label>Send to</label>
@@ -896,8 +897,10 @@ html.app .quick small{display:none}
        Each notification is saved under notifications/{customer uid}.
        The customer's bell updates at once, and the Cloudflare Worker sends the push.
        ========================================================== */
-    function makeNotification(title, body) {
+    function makeNotification(title, body, uid) {
+      const u = notifyUsers.find((x) => x.uid === uid);
       return {
+        ...(u ? { customerName: u.label.slice(0, 100) } : {}),
         title: String(title).slice(0, 80),
         body: String(body).slice(0, 300),
         read: false,
@@ -928,7 +931,7 @@ html.app .quick small{display:none}
 
     /** Sends one notification to one customer. Never throws (a failed notification must not break the admin's work). */
     function notifyUser(uid, title, body) {
-      return db.ref('notifications/' + uid).push(makeNotification(title, body))
+      return db.ref('notifications/' + uid).push(makeNotification(title, body, uid))
         .then(() => sendPush([uid], title, body))
         .catch((err) => console.warn('Notification not sent', err));
     }
@@ -987,7 +990,7 @@ html.app .quick small{display:none}
         const updates = {};
         targets.forEach((uid) => {
           const key = db.ref('notifications/' + uid).push().key;
-          updates['notifications/' + uid + '/' + key] = makeNotification(title, body);
+          updates['notifications/' + uid + '/' + key] = makeNotification(title, body, uid);
         });
         await db.ref().update(updates);
 
