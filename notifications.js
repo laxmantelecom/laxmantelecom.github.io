@@ -125,6 +125,18 @@
     setTimeout(function () { box.remove(); }, 6000);
   }
 
+  var seenSent = {};
+  function markDelivered(list) {
+    list.forEach(function (n) {
+      if (n.deliveredAt || seenSent[n.id]) return;
+      seenSent[n.id] = true;
+      setTimeout(function () {
+        db.ref('notifications/' + uid + '/' + n.id + '/deliveredAt')
+          .set(firebase.database.ServerValue.TIMESTAMP).catch(function () {});
+      }, 0);
+    });
+  }
+
   function startListening() {
     db.ref('notifications/' + uid).orderByChild('createdAt').limitToLast(30)
       .on('value', function (snap) {
@@ -135,6 +147,7 @@
           items.push(v);
         });
         items.reverse(); // newest first
+        markDelivered(items);
 
         var fresh = known && items.filter(function (n) { return !known[n.id] && !n.read; })[0];
         known = known || {};
@@ -150,13 +163,16 @@
 
   function markRead(id) {
     var n = items.filter(function (x) { return x.id === id; })[0];
-    if (uid && n && !n.read) db.ref('notifications/' + uid + '/' + id + '/read').set(true).catch(failed);
+    if (uid && n && !n.read) db.ref('notifications/' + uid + '/' + id).update(n.readAt ? { read: true } : { read: true, readAt: firebase.database.ServerValue.TIMESTAMP }).catch(failed);
   }
 
   function markAllRead() {
     if (!uid) return;
     var updates = {};
-    items.forEach(function (n) { if (!n.read) updates[n.id + '/read'] = true; });
+    items.forEach(function (n) { if (n.read) return;
+      updates[n.id + '/read'] = true;
+      if (!n.readAt) updates[n.id + '/readAt'] = firebase.database.ServerValue.TIMESTAMP;
+    });
     if (Object.keys(updates).length) db.ref('notifications/' + uid).update(updates).catch(failed);
   }
 
