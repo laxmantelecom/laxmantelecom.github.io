@@ -300,7 +300,8 @@
         <p class="side-label admin-only">Money</p>
         <a href="#/report" data-view="report" class="admin-only" title="Monthly Report"><span class="ni">📊</span><span class="side-text">Monthly Report</span></a>
         <a href="#/expenses" data-view="expenses" class="admin-only" title="Expenses"><span class="ni">💸</span><span class="side-text">Expenses</span></a>
-        <a href="#/credit" data-view="credit" class="admin-only" title="Credit"><span class="ni">📒</span><span class="side-text">Credit</span></a>
+        <a href="#/credit" data-view="credit" title="Credit"><span class="ni">📒</span><span class="side-text">Credit</span></a>
+        <a href="#/notify" data-view="notify" title="Notifications"><span class="ni">🔔</span><span class="side-text">Notification Status</span></a>
         <p class="side-label admin-only">Setup</p>
         <a href="#/services" data-view="services" class="admin-only" title="Services & Prices"><span class="ni">🏷️</span><span class="side-text">Services &amp; Prices</span></a>
         <a href="#/settings" data-view="settings" class="admin-only" title="Settings"><span class="ni">⚙️</span><span class="side-text">Settings</span></a>
@@ -499,9 +500,18 @@
             <p class="card-note">Any entry saved with payment mode "Credit" appears here automatically. Tap "Mark Received" when the customer pays.</p>
             <div id="udhaarList"><p class="empty">Loading...</p></div>
           </div>
+          <div class="dash-card violet admin-only">
+            <h2>Daily Work Record</h2>
+            <input type="date" id="workDate">
+            <div id="workList"></div>
+          </div>
         </section>
 
         <!-- ================= SERVICES & PRICES ================= -->
+        <section class="view" id="view-notify" hidden>
+          <div class="dash-card teal"><h2>Notification Status (latest 100)</h2><div id="notifyList"><p class="empty">Loading...</p></div></div>
+        </section>
+
         <section class="view" id="view-services" hidden>
           <div class="dash-card indigo">
             <div class="card-top"><div class="card-title"><span class="chip">🏷️</span><h2>Your Services</h2></div></div>
@@ -586,7 +596,8 @@
       <a href="#/home" data-view="home" class="admin-only"><span class="ni">🏠</span>Home</a>
       <a href="#/add" data-view="add"><span class="ni">➕</span>Add</a>
       <a href="#/report" data-view="report" class="admin-only"><span class="ni">📊</span>Report</a>
-      <a href="#/credit" data-view="credit" class="admin-only"><span class="ni">📒</span>Credit</a>
+      <a href="#/credit" data-view="credit"><span class="ni">📒</span>Credit</a>
+      <a href="#/notify" data-view="notify"><span class="ni">🔔</span>Seen</a>
       <a href="#/more" data-view="more" data-group="more" class="admin-only"><span class="ni">☰</span>More</a>
       <button type="button" class="staff-only" data-logout><span class="ni"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></span>Logout</button>
     </nav>
@@ -710,11 +721,12 @@
       settings: ['Settings', 'Daily target, recharge sync and staff access'],
       more:     ['More', 'Everything else in one place']
     };
+    VIEW_INFO.notify = ['Notification Status', 'Delivered and read'];
     const MORE_GROUP = ['more', 'entries', 'expenses', 'services', 'settings'];
 
     function currentView() {
       const wanted = location.hash.replace(/^#\/?/, '');
-      const allowed = state.role === 'staff' ? ['add'] : Object.keys(VIEW_INFO);
+      const allowed = state.role === 'staff' ? ['add', 'credit', 'notify'] : Object.keys(VIEW_INFO);
       return allowed.includes(wanted) ? wanted : (state.role === 'staff' ? 'add' : 'home');
     }
 
@@ -725,6 +737,7 @@
       const v = currentView();
       if (location.hash !== '#/' + v) history.replaceState(null, '', '#/' + v);
 
+      if (v === 'notify') watchNotify();
       document.querySelectorAll('.view').forEach((el) => { el.hidden = el.id !== 'view-' + v; });
       document.querySelectorAll('[data-view]').forEach((a) => {
         const on = a.dataset.view === v || (a.dataset.group === 'more' && MORE_GROUP.includes(v));
@@ -843,6 +856,9 @@
       });
 
       watchMonth(currentMonth);
+      db.ref(ROOT + '/udhaar').on('value', (snap) => { state.udhaar = snap.val() || {}; renderAll(); });
+      $('workDate').value = todayKey;
+      $('workDate').onchange = () => { if ($('workDate').value) watchMonth(monthOf($('workDate').value)); renderWork(); };
 
       if (state.role === 'admin') {
         db.ref(ROOT + '/settings').on('value', (snap) => {
@@ -851,7 +867,6 @@
           renderAll();
         });
         db.ref(ROOT + '/recurring').on('value', (snap) => { state.recurring = snap.val() || {}; renderAll(); });
-        db.ref(ROOT + '/udhaar').on('value', (snap) => { state.udhaar = snap.val() || {}; renderAll(); });
         db.ref(ROOT + '/staff').on('value', (snap) => { state.staff = snap.val() || {}; renderStaff(); });
         watchMonth(state.month);
         startRechargeWatch();
@@ -1116,7 +1131,7 @@
         date, service: svc.name, type: svc.type, amount, discount,
         income: calc.income, cost: calc.cost, profit: calc.profit,
         mode, customer, mobile, note: $('eNote').value.trim(),
-        createdAt: old ? old.createdAt : Date.now(),
+        createdAt: old ? old.createdAt : firebase.database.ServerValue.TIMESTAMP,
         by: old ? old.by : state.user.uid,
         byName: old ? old.byName : (state.user.email || '')
       };
@@ -1128,6 +1143,7 @@
       if (mode === 'Credit') {
         const prev = state.udhaar[id];
         updates['udhaar/' + id] = {
+          ...(prev || { by: state.user.uid, byName: state.user.email || '', createdAt: firebase.database.ServerValue.TIMESTAMP }),
           customer, mobile, amount: calc.customerPays, date, note: doc.note, service: svc.name,
           status: prev ? prev.status : 'Pending',
           receivedAt: prev && prev.receivedAt ? prev.receivedAt : null
@@ -1474,33 +1490,94 @@
        Credit
        ========================================================== */
     function renderUdhaar() {
-      if (state.role !== 'admin') return;
+      const admin = state.role === 'admin';
       const list = Object.entries(state.udhaar).map(([id, u]) => ({ id, ...u }));
+      const left = (u) => Math.max(0, Math.round((num(u.amount) - num(u.paidAmount)) * 100) / 100);
       const pending = list.filter((u) => u.status !== 'Received').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       const received = list.filter((u) => u.status === 'Received').sort((a, b) => (b.receivedAt || 0) - (a.receivedAt || 0)).slice(0, 15);
-      const totalPending = pending.reduce((s, u) => s + num(u.amount), 0);
-      $('udhaarTotal').textContent = 'Pending: ' + money(totalPending);
-      $('homeCredit').textContent = pending.length ? money(totalPending) + ' pending' : 'All clear';
+      const total = pending.reduce((t, u) => t + left(u), 0);
+      $('udhaarTotal').textContent = 'Pending: ' + money(total);
+      $('homeCredit').textContent = pending.length ? money(total) + ' pending' : 'All clear';
 
       const row = (u, done) => `<tr>
-        <td>${esc(u.customer)}</td><td>${esc(u.mobile) || '-'}</td><td>${esc(u.service) || '-'}</td>
-        <td>${fmtDate(u.date)}</td><td class="num">${money(u.amount)}</td>
+        <td>${esc(u.customer)}</td><td>${esc(u.mobile) || '-'}</td><td>${esc(u.service) || '-'}</td><td>${fmtDate(u.date)}</td>
+        <td class="num">${money(u.amount)}</td><td class="num">${money(done ? 0 : left(u))}</td>
         <td class="actions">${done
-          ? `<span class="tag received">Received ${u.receivedAt ? fmtDate(dateStr(new Date(u.receivedAt))) : ''}</span> <button class="btn btn-small btn-ghost" data-act="udhaar-undo" data-id="${esc(u.id)}">Undo</button>`
-          : `<button class="btn btn-small btn-good" data-act="udhaar-paid" data-id="${esc(u.id)}">Mark Received</button>
-             <button class="btn btn-small btn-danger" data-act="udhaar-del" data-id="${esc(u.id)}">Delete</button>`}</td></tr>`;
-      const heads = ['Customer', 'Mobile', 'Service', 'Date', { label: 'Amount', num: true }, 'Action'];
+          ? `<span class="tag received">Received</span>${admin ? ` <button class="btn btn-small btn-ghost" data-act="udhaar-undo" data-id="${esc(u.id)}">Undo</button>` : ''}`
+          : `<button class="btn btn-small btn-good" data-act="udhaar-paid" data-id="${esc(u.id)}">Take Payment</button>${admin ? ` <button class="btn btn-small btn-danger" data-act="udhaar-del" data-id="${esc(u.id)}">Delete</button>` : ''}`}</td></tr>`;
+      const heads = ['Customer', 'Mobile', 'Service', 'Date', { label: 'Amount', num: true }, { label: 'Balance', num: true }, 'Action'];
 
       $('udhaarList').innerHTML =
         (pending.length ? buildTable(heads, pending.map((u) => row(u, false)).join('')) : '<p class="empty">No pending credit. 🎉</p>') +
         (received.length ? `<h3 class="section-heading">Recently Received</h3>${buildTable(heads, received.map((u) => row(u, true)).join(''))}` : '');
+      renderWork();
     }
 
     async function markUdhaar(id, received) {
+      const u = state.udhaar[id];
+      if (!u) return;
       try {
-        await db.ref(ROOT + '/udhaar/' + id).update({ status: received ? 'Received' : 'Pending', receivedAt: received ? Date.now() : null });
-        toast(received ? 'Marked as received' : 'Moved back to pending');
+        if (!received) {
+          if (!confirm('Undo? All payments recorded for this credit will be removed.')) return;
+          await db.ref(ROOT + '/udhaar/' + id).update({ status: 'Pending', receivedAt: null, receivedBy: null, paidAmount: null, payments: null, lastPaymentId: null });
+          return;
+        }
+        const paid = num(u.paidAmount);
+        const due = Math.round((num(u.amount) - paid) * 100) / 100;
+        const input = prompt(u.customer + ': balance ' + money(due) + '. Amount received now?', due);
+        if (input === null) return;
+        const amt = Number(input);
+        if (!(amt > 0 && amt <= due)) { toast('Enter an amount from 1 to ' + due); return; }
+        const payId = db.ref().push().key;
+        const now = firebase.database.ServerValue.TIMESTAMP;
+        const updates = {
+          ['payments/' + payId]: { amount: amt, by: state.user.uid, byName: state.user.email || '', at: now },
+          lastPaymentId: payId,
+          paidAmount: paid + amt
+        };
+        if (amt === due) Object.assign(updates, { status: 'Received', receivedAt: now, receivedBy: state.user.uid });
+        await db.ref(ROOT + '/udhaar/' + id).update(updates);
+        toast('Payment saved');
       } catch (err) { toast(err.message); }
+    }
+
+    function renderWork() {
+      if (state.role !== 'admin') return;
+      const day = $('workDate').value;
+      const on = (ms) => ms && dateStr(new Date(ms)) === day;
+      const rows = [];
+      Object.values(state.entries).forEach((month) => Object.values(month || {}).forEach((e) => {
+        if (on(e.createdAt)) rows.push([e.createdAt, e.byName, 'Entry: ' + e.service + (e.mode === 'Credit' ? ' (Credit, ' + e.customer + ')' : ''), e.amount]);
+      }));
+      Object.values(state.udhaar).forEach((u) => Object.values(u.payments || {}).forEach((p) => {
+        if (on(p.at)) rows.push([p.at, p.byName, 'Credit payment: ' + u.customer, p.amount]);
+      }));
+      rows.sort((a, b) => b[0] - a[0]);
+      $('workList').innerHTML = rows.length
+        ? buildTable(['Time', 'Who', 'Work', { label: 'Amount', num: true }], rows.map((r) =>
+            `<tr><td>${new Date(r[0]).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="num">${money(r[3])}</td></tr>`).join(''))
+        : '<p class="empty">No work recorded on this date.</p>';
+    }
+
+    let notifyWatched = false;
+    async function watchNotify() {
+      if (notifyWatched) return;
+      notifyWatched = true;
+      let users = {};
+      if (state.role === 'admin') {
+        try { users = (await db.ref('users').once('value')).val() || {}; } catch (err) { /* names optional */ }
+      }
+      const time = (ms) => ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+      db.ref('notifications').on('value', (snap) => {
+        const all = [];
+        Object.entries(snap.val() || {}).forEach(([uid, items]) => Object.values(items).forEach((n) =>
+          all.push({ ...n, who: n.customerName || (users[uid] || {}).name || '-' })));
+        all.sort((a, b) => b.createdAt - a.createdAt);
+        $('notifyList').innerHTML = all.length
+          ? buildTable(['Customer', 'Message', 'Sent', 'Delivered', 'Read'], all.slice(0, 100).map((n) =>
+              `<tr><td>${esc(n.who)}</td><td>${esc(n.title)}</td><td>${time(n.createdAt)}</td><td>${n.deliveredAt || n.read ? '✅ ' + time(n.deliveredAt) : 'Not yet'}</td><td>${n.read ? '✅ ' + time(n.readAt) : 'No'}</td></tr>`).join(''))
+          : '<p class="empty">No notifications yet.</p>';
+      }, (err) => { $('notifyList').textContent = err.message; });
     }
 
     async function deleteUdhaar(id) {
