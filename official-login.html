@@ -253,30 +253,57 @@ document.getElementById('toggleAdminPassword').addEventListener('click', functio
 // ---------- ROLE BASED LOGIN ----------
 let loginInProgress = false;
 
-// Which dashboard does this account belong to? null = none
+// All dashboards this account can open (customer-only accounts are not let in here)
 function findHome(user) {
-  if (isAdmin(user)) return Promise.resolve('admin.html');
-  const db = firebase.database();
-  return db.ref('vendorAccounts/' + user.uid).once('value').then((v) => {
-    if (v.exists()) return 'supplier.html';
-    return db.ref('shopLedger/staff/' + user.uid).once('value').then((s) => s.exists() ? 'shop-ledger.html' : null);
+  return getRoles(user).then((roles) => {
+    if (!roles.admin && !roles.staff && !roles.supplier) return [];
+    return Object.keys(ROLE_HOMES).filter((k) => roles[k]).map((k) => ROLE_HOMES[k][0]);
   });
 }
 
+function goTo(user, home, fresh) {
+  if (fresh && home === 'supplier.html') {
+    try { sessionStorage.setItem('supplierFreshLogin', user.uid); } catch (err) { /* storage blocked */ }
+  }
+  window.location.href = home;
+}
+
+function showRolePicker(user, homes, fresh) {
+  const section = document.getElementById('loginSection');
+  const labels = {};
+  Object.values(ROLE_HOMES).forEach(([file, label]) => { labels[file] = label + ' Dashboard'; });
+  section.innerHTML = '<p class="sub">आप किस रूप में खोलना चाहते हैं?</p>';
+  homes.forEach((home) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'auth-btn';
+    button.style.marginBottom = '12px';
+    button.textContent = labels[home];
+    button.addEventListener('click', () => goTo(user, home, fresh));
+    section.appendChild(button);
+  });
+  const out = document.createElement('p');
+  out.className = 'back-row';
+  out.innerHTML = '<a href="#">Logout</a>';
+  out.addEventListener('click', (e) => { e.preventDefault(); auth.signOut().then(() => window.location.reload()); });
+  section.appendChild(out);
+}
+
 function openHome(user, fresh) {
-  return findHome(user).then((home) => {
-    if (!home) {
+  return findHome(user).then((homes) => {
+    if (!homes.length) {
       return auth.signOut().then(() => {
         showError('This account is not registered here. Customers, please use Customer Login.');
         loginInProgress = false;
         setButtonsDisabled(false);
       });
     }
-    if (fresh && home === 'supplier.html') {
-      try { sessionStorage.setItem('supplierFreshLogin', user.uid); } catch (err) { /* storage blocked */ }
+    if (homes.length === 1) {
+      showSuccess('Login successful! Redirecting...');
+      goTo(user, homes[0], fresh);
+    } else {
+      showRolePicker(user, homes, fresh);
     }
-    showSuccess('Login successful! Redirecting...');
-    window.location.href = home;
   });
 }
 
@@ -308,7 +335,10 @@ document.getElementById('googleBtn').addEventListener('click', function () {
 // Already signed in: go straight to the right dashboard (customers stay on this page)
 auth.onAuthStateChanged((user) => {
   if (!user || loginInProgress) return;
-  findHome(user).then((home) => { if (home) window.location.href = home; }).catch(() => {});
+  findHome(user).then((homes) => {
+    if (homes.length === 1) goTo(user, homes[0], false);
+    else if (homes.length) showRolePicker(user, homes, false);
+  }).catch(() => {});
 });
 
 // ---------- FORGOT PASSWORD ----------
