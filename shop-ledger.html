@@ -823,7 +823,7 @@
       if (!user) { window.location.href = 'official-login.html'; return; }
 
       let role = null;
-      if (user.email === ADMIN_EMAIL) {
+      if ((await getRoles(user)).admin) {
         role = 'admin';
       } else {
         try {
