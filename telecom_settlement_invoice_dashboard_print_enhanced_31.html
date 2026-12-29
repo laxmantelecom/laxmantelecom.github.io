@@ -2077,12 +2077,14 @@
     }
 
     auth.onAuthStateChanged((user) => {
-      if (!user || user.email !== ADMIN_EMAIL) {
-        adminAuthStatus.textContent = 'Not logged in - redirecting to login...';
-        window.location.href = 'login.html';
-        return;
-      }
-      unlockDashboard();
+      (user ? getRoles(user) : Promise.resolve({})).then((roles) => {
+        if (!roles.admin) {
+          adminAuthStatus.textContent = 'Not logged in - redirecting to login...';
+          window.location.href = 'official-login.html';
+          return;
+        }
+        unlockDashboard();
+      });
     });
   </script>
 <script type="module" src="chatbot.js"></script>
