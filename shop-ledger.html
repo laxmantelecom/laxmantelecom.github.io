@@ -775,7 +775,7 @@
     document.addEventListener('click', (e) => {
       if (!e.target.closest('[data-logout]')) return;
       e.preventDefault();
-      auth.signOut().then(() => { window.location.href = 'login.html'; });
+      auth.signOut().then(() => { window.location.href = 'official-login.html'; });
     });
 
     /* ==========================================================
@@ -820,7 +820,7 @@
        Start-up: admin, or staff added by the admin
        ========================================================== */
     auth.onAuthStateChanged(async (user) => {
-      if (!user) { window.location.href = 'login.html'; return; }
+      if (!user) { window.location.href = 'official-login.html'; return; }
 
       let role = null;
       if (user.email === ADMIN_EMAIL) {
@@ -831,7 +831,7 @@
           if (snap.exists()) role = 'staff';
         } catch (err) { /* not staff */ }
       }
-      if (!role) { window.location.href = 'login.html'; return; }
+      if (!role) { window.location.href = 'official-login.html'; return; }
 
       state.user = user;
       state.role = role;
