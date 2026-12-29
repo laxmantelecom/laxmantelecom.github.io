@@ -73,11 +73,9 @@
     if (done) return;
     done = true;
     if (!user) { go(showChoices); return; }
-    if (user.email === ADMIN_EMAIL) { go(function () { location.replace('admin.html'); }); return; }
-    db.ref('vendorAccounts/' + user.uid).once('value').then(function (snap) {
-      go(function () { location.replace(snap.val() ? 'supplier.html' : 'dashboard.html'); });
-    }).catch(function () {
-      go(function () { location.replace('dashboard.html'); });
+    getRoles(user).then(function (roles) {
+      var key = ['admin', 'supplier', 'staff'].find(function (k) { return roles[k]; }) || 'customer';
+      go(function () { location.replace(ROLE_HOMES[key][0]); });
     });
   });
   // Safety net: if Firebase is slow/offline, show the login buttons after 8 seconds
