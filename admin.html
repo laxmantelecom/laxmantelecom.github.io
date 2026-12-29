@@ -578,15 +578,15 @@ html.app .quick small{display:none}
 
         <!-- PAGE: Supplier accounts -->
         <section class="view" data-view="vendors" hidden>
-          <div class="page-head"><h2>Users &amp; Roles</h2><p>एक ही जगह से लॉगिन बनाएँ और रोल चुनें।</p></div>
+          <div class="page-head"><h2>Users &amp; Roles</h2><p>Create logins and assign roles from one place.</p></div>
           <div class="dash-card teal" id="vendorSection">
-            <p class="card-note">नीचे एक या कई रोल चुनें। Supplier के लिए नाम वही रखें जो Recharge Settlement Dashboard में है।</p>
+            <p class="card-note">Select one or more roles. For suppliers, the name must match the one used in the Recharge Settlement Dashboard.</p>
         <div class="error-msg" id="vendorErrorMsg"></div>
         <div class="success-msg" id="vendorSuccessMsg"></div>
         <form id="addVendorForm">
           <div class="form-group">
             <label>Name</label>
-            <input type="text" id="newVendorName" required placeholder="Example: Ankit Gupta">
+            <input type="text" id="newVendorName" required placeholder="Enter full name">
           </div>
           <div class="form-group">
             <label>Email (login)</label>
@@ -598,17 +598,17 @@ html.app .quick small{display:none}
           </div>
           <div class="form-group">
             <label>Role</label>
-            <label><input type="checkbox" id="roleAll"> All (सभी)</label>
+            <label><input type="checkbox" id="roleAll"> All roles</label>
             <label><input type="checkbox" id="roleCustomer" data-new="customer"> Individual / Customer</label>
             <label><input type="checkbox" id="roleStaff" data-new="staff"> Staff</label>
             <label><input type="checkbox" id="roleSupplier" data-new="supplier"> Supplier</label>
             <label><input type="checkbox" id="roleAdmin" data-new="admin"> Admin</label>
-            <label>Phone (customer के लिए, optional)</label>
+            <label>Phone (optional, for customers)</label>
             <input type="tel" id="newUserPhone">
           </div>
           <button type="submit" class="auth-btn" id="addVendorBtn">Create Login</button>
         </form>
-        <input type="search" id="userSearch" placeholder="नाम, email या phone खोजें" style="margin-top:24px;width:100%;padding:10px;">
+        <input type="search" id="userSearch" placeholder="Search by name, email or phone" style="margin-top:24px;width:100%;padding:10px;">
         <div id="vendorAccountsList" style="margin-top: 24px;"><p class="empty">Loading accounts...</p></div>
           </div>
         </section>
@@ -1516,7 +1516,7 @@ html.app .quick small{display:none}
        Supplier accounts
        ========================================================== */
 
-    /** Turns "Ankit Gupta" into "ankit-gupta" for use as a database key. */
+    /** Turns "Sample Supplier" into "sample-supplier" for use as a database key. */
     function sanitizeVendorKey(vendorName) {
       return (vendorName || 'vendor')
         .trim()
@@ -1597,11 +1597,11 @@ html.app .quick small{display:none}
       let task = null;
       if (e.target.checked) {
         let name = p.name || '';
-        if (role === 'supplier') name = (prompt('Supplier का सही नाम (Settlement Dashboard जैसा):', name) || '').trim();
+        if (role === 'supplier') name = (prompt('Enter the supplier name exactly as used in the Settlement Dashboard:', name) || '').trim();
         const ok = (role !== 'supplier' || name) &&
-          confirm(label + ' को ' + role + ' access दें? Customer अपना नाम खुद लिख सकता है, इसलिए पहले पहचान पक्की करें।');
+          confirm('Grant ' + role + ' access to ' + label + '? Customers can edit their own name, so please verify their identity first.');
         if (ok) task = db.ref(path).set(roleData(role, name, p.email || '', p.phone));
-      } else if (confirm(label + ' का ' + role + ' access हटाएँ?')) {
+      } else if (confirm('Remove ' + role + ' access for ' + label + '?')) {
         task = db.ref(path).remove();
       }
       if (!task) { renderTeam(); return; }
@@ -1617,7 +1617,7 @@ html.app .quick small{display:none}
       const phone = $('newUserPhone').value.trim();
       const roles = [...document.querySelectorAll('[data-new]:checked')].map((box) => box.dataset.new);
       if (!roles.length) {
-        showMessage('vendor', 'error', 'कम से कम एक Role चुनें।');
+        showMessage('vendor', 'error', 'Please select at least one role.');
         return;
       }
       const addBtn = $('addVendorBtn');
@@ -1648,7 +1648,7 @@ html.app .quick small{display:none}
         $('addVendorForm').reset();
       } catch (err) {
         const wrong = err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential';
-        showMessage('vendor', 'error', wrong ? 'यह email पहले से है। उसका पुराना password डालें।' : err.message);
+        showMessage('vendor', 'error', wrong ? 'This email is already registered. Please enter its existing password.' : err.message);
       } finally {
         await secondaryAuth.signOut();
         addBtn.disabled = false;
