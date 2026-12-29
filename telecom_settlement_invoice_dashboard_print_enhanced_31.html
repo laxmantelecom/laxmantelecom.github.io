@@ -793,7 +793,7 @@
                 </select>
               </div>
               <div class="form-group"><label for="entryAmount">Recharge Amount (₹)</label><input id="entryAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter amount" /></div>
-              <div class="form-group"><label for="entryVendor">Supplier / Vendor</label><input id="entryVendor" type="text" placeholder="Example: Ankit" /></div>
+              <div class="form-group"><label for="entryVendor">Supplier / Vendor</label><input id="entryVendor" type="text" placeholder="Enter supplier name" /></div>
               <div class="form-group"><label for="entryCommission">Commission %</label><input id="entryCommission" type="number" min="0" max="100" step="any" inputmode="decimal" value="3" placeholder="Enter commission percent" /></div>
             </div>
 
@@ -905,7 +905,7 @@
           <div class="card hide-while-printing">
             <h4>Invoice filters</h4>
             <div class="form-grid">
-              <div class="form-group"><label for="reportVendor">Vendor Name</label><input id="reportVendor" type="text" value="Ankit Gupta" placeholder="Enter vendor name for invoice/report" /></div>
+              <div class="form-group"><label for="reportVendor">Vendor Name</label><input id="reportVendor" type="text" value="" placeholder="Enter vendor name for invoice/report" /></div>
               <div class="form-group"><label for="reportFromDate">From Date</label><input id="reportFromDate" type="date" /></div>
               <div class="form-group"><label for="reportToDate">To Date</label><input id="reportToDate" type="date" /></div>
               <div class="form-group"><label for="reportOperator">Operator Filter</label>
@@ -983,7 +983,7 @@
         <div class="invoice-meta-grid">
           <div class="invoice-meta-item">
             <div class="inv-label">Supplier / Vendor</div>
-            <div class="inv-value" id="invoiceVendor">Ankit Gupta</div>
+            <div class="inv-value" id="invoiceVendor">Vendor</div>
           </div>
           <div class="invoice-meta-item">
             <div class="inv-label">Operator</div>
@@ -1059,7 +1059,7 @@
                 <img class="inv-sign-img" id="invoiceSignImg" alt="Signature">
               </div>
               <div class="inv-sign-line">Authorised Signatory</div>
-              <div class="inv-sign-name" id="invoiceSignName">Vikash Kumar Gupta</div>
+              <div class="inv-sign-name" id="invoiceSignName">Authorised Signatory</div>
               <div class="inv-sign-shop">for LAXMAN TELECOM</div>
               <div class="inv-sign-stamp" id="invoiceStamp">Generated on --</div>
             </div>
@@ -1098,7 +1098,7 @@
               <div class="form-group"><label for="shopPhone">Phone</label><input id="shopPhone" type="text" value="+91 9041880370" placeholder="Enter phone" /></div>
               <div class="form-group wide"><label for="shopAddress">Shop Address</label><input id="shopAddress" type="text" value="Puneet Nagar, Ludhiana, Punjab 141008" placeholder="Enter address" /></div>
               <div class="form-group"><label for="shopEmail">Email</label><input id="shopEmail" type="text" value="laxmantelecom.help@gmail.com" placeholder="Enter email" /></div>
-              <div class="form-group"><label for="shopSignatory">Authorised Signatory (name on invoice)</label><input id="shopSignatory" type="text" value="Vikash Kumar Gupta" placeholder="Enter signatory name" /></div>
+              <div class="form-group"><label for="shopSignatory">Authorised Signatory (name on invoice)</label><input id="shopSignatory" type="text" value="" placeholder="Enter signatory name" /></div>
             </div>
             <div class="button-row">
               <button class="btn-primary" id="saveProfileBtn">Save Profile</button>
@@ -1327,7 +1327,7 @@
       shopAddress.value = profile.shopAddress || '';
       shopPhone.value = profile.shopPhone || '';
       shopEmail.value = profile.shopEmail || '';
-      shopSignatory.value = profile.shopSignatory || 'Vikash Kumar Gupta';
+      shopSignatory.value = profile.shopSignatory || '';
       updateProfileTitle();
     }
 
@@ -1396,7 +1396,7 @@
       entryMobile.value = '';
       entryOperator.value = 'Jio';
       entryAmount.value = '';
-      entryVendor.value = reportVendor.value.trim() || 'Ankit Gupta';
+      entryVendor.value = reportVendor.value.trim() || '';
       entryCommission.value = '3';
       entryPaymentStatus.value = 'PAID';
       entryPaidAmount.value = '0';
@@ -1772,7 +1772,7 @@
       statusBadge.textContent = paymentStatusText;
       statusBadge.className = 'inv-badge ' + paymentStatusText.toLowerCase();
       stampInvoice();
-      document.getElementById('invoiceSignName').textContent = shopSignatory.value.trim() || 'Vikash Kumar Gupta';
+      document.getElementById('invoiceSignName').textContent = shopSignatory.value.trim() || 'Authorised Signatory';
       document.getElementById('invoicePurposeText').textContent =
         `Statement Purpose: Settlement of ${operatorText.toLowerCase()} recharge entries procured from ${vendorName} on behalf of ${shopName.value.trim() || 'the shop'}, with commission earned deducted from the gross recharge value.`;
 
