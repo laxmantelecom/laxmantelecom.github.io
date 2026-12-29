@@ -522,7 +522,7 @@ html.app .quick small{display:none}
         <a href="#/home" data-route="home" title="Home"><span class="ni">🏠</span><span class="side-text">Home</span></a>
         <p class="side-label">Manage</p>
         <a href="#/requests" data-route="requests" title="Service Requests"><span class="ni">📋</span><span class="side-text">Service Requests</span><span class="badge" data-count="req" hidden>0</span></a>
-        <a href="#/vendors" data-route="vendors" title="Supplier Accounts"><span class="ni">🤝</span><span class="side-text">Supplier Accounts</span></a>
+        <a href="#/vendors" data-route="vendors" title="Users &amp; Roles"><span class="ni">🤝</span><span class="side-text">Users &amp; Roles</span></a>
         <a href="#/concerns" data-route="concerns" title="Payment Concerns"><span class="ni">⚠️</span><span class="side-text">Payment Concerns</span><span class="badge" data-count="conc" hidden>0</span></a>
         <a href="#/notify" data-route="notify" title="Send Notification"><span class="ni">🔔</span><span class="side-text">Send Notification</span></a>
         <p class="side-label">Other dashboards</p>
@@ -561,7 +561,7 @@ html.app .quick small{display:none}
           <h3 class="h-sub">Manage</h3>
           <div class="quick">
             <a href="#/requests"><span class="ic">📋</span><span>Service Requests<small>Customer requests</small></span></a>
-            <a href="#/vendors"><span class="ic">🤝</span><span>Supplier Accounts<small>Create or remove logins</small></span></a>
+            <a href="#/vendors"><span class="ic">🤝</span><span>Users &amp; Roles<small>Create or remove logins</small></span></a>
             <a href="#/concerns"><span class="ic">⚠️</span><span>Payment Concerns<small>Review supplier concerns</small></span></a>
             <a href="#/notify"><span class="ic">🔔</span><span>Send Notification<small>Message your customers</small></span></a>
             <a href="#/settings"><span class="ic">⚙️</span><span>Account Settings<small>Password &amp; MPIN</small></span></a>
@@ -578,30 +578,38 @@ html.app .quick small{display:none}
 
         <!-- PAGE: Supplier accounts -->
         <section class="view" data-view="vendors" hidden>
-          <div class="page-head"><h2>Supplier Accounts</h2><p>Create logins for suppliers and manage their access.</p></div>
+          <div class="page-head"><h2>Users &amp; Roles</h2><p>एक ही जगह से लॉगिन बनाएँ और रोल चुनें।</p></div>
           <div class="dash-card teal" id="vendorSection">
-            <p class="card-note">
-          Create a login for a supplier (for example Ankit Gupta) so they can view their own recharge settlement statement at <code>vendor.html</code>.
-          The Supplier Name must exactly match the supplier name used in the Recharge Settlement Dashboard.
-        </p>
+            <p class="card-note">नीचे एक या कई रोल चुनें। Supplier के लिए नाम वही रखें जो Recharge Settlement Dashboard में है।</p>
         <div class="error-msg" id="vendorErrorMsg"></div>
         <div class="success-msg" id="vendorSuccessMsg"></div>
         <form id="addVendorForm">
           <div class="form-group">
-            <label>Supplier Name (must match exactly)</label>
+            <label>Name</label>
             <input type="text" id="newVendorName" required placeholder="Example: Ankit Gupta">
           </div>
           <div class="form-group">
-            <label>Supplier Email (their login)</label>
-            <input type="email" id="newVendorEmail" required placeholder="vendor@example.com">
+            <label>Email (login)</label>
+            <input type="email" id="newVendorEmail" required placeholder="name@example.com">
           </div>
           <div class="form-group">
-            <label>Supplier Password</label>
+            <label>Password</label>
             <input type="text" id="newVendorPassword" required minlength="6" placeholder="At least 6 characters">
           </div>
-          <button type="submit" class="auth-btn" id="addVendorBtn">Create Supplier Login</button>
+          <div class="form-group">
+            <label>Role</label>
+            <label><input type="checkbox" id="roleAll"> All (सभी)</label>
+            <label><input type="checkbox" id="roleCustomer" data-new="customer"> Individual / Customer</label>
+            <label><input type="checkbox" id="roleStaff" data-new="staff"> Staff</label>
+            <label><input type="checkbox" id="roleSupplier" data-new="supplier"> Supplier</label>
+            <label><input type="checkbox" id="roleAdmin" data-new="admin"> Admin</label>
+            <label>Phone (customer के लिए, optional)</label>
+            <input type="tel" id="newUserPhone">
+          </div>
+          <button type="submit" class="auth-btn" id="addVendorBtn">Create Login</button>
         </form>
-        <div id="vendorAccountsList" style="margin-top: 24px;"><p class="empty">Loading supplier accounts...</p></div>
+        <input type="search" id="userSearch" placeholder="नाम, email या phone खोजें" style="margin-top:24px;width:100%;padding:10px;">
+        <div id="vendorAccountsList" style="margin-top: 24px;"><p class="empty">Loading accounts...</p></div>
           </div>
         </section>
 
@@ -880,16 +888,22 @@ html.app .quick small{display:none}
     }
 
     auth.onAuthStateChanged((user) => {
-      if (!isAdmin(user)) {
+      if (!user) {
         window.location.href = ADMIN_LOGIN_PAGE;
         return;
       }
 
-      if (localStorage.getItem(getMpinKey(user.uid))) {
-        showMpinLock(user.uid, startAdminPanel);
-      } else {
-        startAdminPanel();
-      }
+      getRoles(user).then((roles) => {
+        if (!roles.admin) {
+          window.location.href = ADMIN_LOGIN_PAGE;
+          return;
+        }
+        if (localStorage.getItem(getMpinKey(user.uid))) {
+          showMpinLock(user.uid, startAdminPanel);
+        } else {
+          startAdminPanel();
+        }
+      });
     });
 
     /* ==========================================================
@@ -1511,87 +1525,134 @@ html.app .quick small{display:none}
         .replace(/^-+|-+$/g, '') || 'vendor';
     }
 
+    const ROLE_PATHS = { customer: 'users/', staff: 'shopLedger/staff/', supplier: 'vendorAccounts/', admin: 'admins/' };
+    const ROLE_KEYS = Object.keys(ROLE_PATHS);
+    const team = { customer: {}, staff: {}, supplier: {}, admin: {} };
+
+    function roleData(role, name, email, phone) {
+      if (role === 'supplier') return { name, email, vendorKey: sanitizeVendorKey(name) };
+      if (role === 'customer') return { name, email, phone: phone || '', createdAt: firebase.database.ServerValue.TIMESTAMP };
+      return { name, email };
+    }
+
     function loadVendorAccounts() {
-      db.ref('vendorAccounts').on('value', (snap) => {
-        const entries = Object.entries(snap.val() || {});
-
-        setCount('vend', entries.length);
-        if (!entries.length) {
-          $('vendorAccountsList').innerHTML = '<p class="empty">No supplier accounts yet.</p>';
-          return;
-        }
-
-        const body = entries.map(([uid, vendor]) => `<tr>
-          <td>${esc(vendor.name)}</td>
-          <td>${esc(vendor.email)}</td>
-          <td><button class="btn btn-small btn-danger" data-uid="${esc(uid)}"
-                onclick="removeVendorAccount(this.dataset.uid)">Remove Access</button></td>
-        </tr>`).join('');
-
-        $('vendorAccountsList').innerHTML = buildTable(['Supplier Name', 'Email', 'Action'], body);
+      // Only the owner can give or remove the Admin role (the database rules enforce this)
+      if (!isOwner(auth.currentUser)) $('roleAdmin').closest('label').style.display = 'none';
+      ROLE_KEYS.forEach((role) => {
+        const ref = db.ref(ROLE_PATHS[role].slice(0, -1));
+        ref.off('value');
+        ref.on('value', (snap) => {
+          team[role] = snap.val() || {};
+          if (role === 'supplier') setCount('vend', Object.keys(team.supplier).length);
+          renderTeam();
+        }, (err) => showMessage('vendor', 'error', err.message));
       });
     }
 
-    function removeVendorAccount(uid) {
-      const message = "Remove this supplier's access? They will no longer be able to log in to view their statement " +
-        '(their login itself is not deleted, only their access).';
-      if (!confirm(message)) return;
-
-      db.ref('vendorAccounts/' + uid).remove()
-        .then(() => showMessage('vendor', 'success', 'Supplier access removed.'))
-        .catch((err) => showMessage('vendor', 'error', err.message));
+    // Records written by an admin are trusted more than the customer's own profile
+    function personOf(uid) {
+      return team.admin[uid] || team.supplier[uid] || team.staff[uid] || team.customer[uid] || {};
     }
 
-    $('addVendorForm').addEventListener('submit', (e) => {
+    function renderTeam() {
+      const term = $('userSearch').value.trim().toLowerCase();
+      const uids = [...new Set(ROLE_KEYS.flatMap((role) => Object.keys(team[role])))].filter((uid) => {
+        const p = personOf(uid);
+        if ((p.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase()) return false;
+        const phone = (team.customer[uid] || {}).phone || '';
+        return (String(p.name || '') + ' ' + (p.email || '') + ' ' + phone).toLowerCase().includes(term);
+      });
+      if (!uids.length) {
+        $('vendorAccountsList').innerHTML = '<p class="empty">No accounts found.</p>';
+        return;
+      }
+      const owner = isOwner(auth.currentUser);
+      const box = (uid, role) => {
+        const on = !!team[role][uid];
+        // Customer profile is never removed from here: it holds the customer's data
+        const locked = (role === 'customer' && on) || (role === 'admin' && !owner);
+        return `<td><input type="checkbox" data-uid="${esc(uid)}" data-role="${role}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''}></td>`;
+      };
+      const body = uids.map((uid) => {
+        const p = personOf(uid);
+        return `<tr><td>${esc(p.name || '(no name)')}</td><td>${esc(p.email || p.phone || '')}</td>${ROLE_KEYS.map((role) => box(uid, role)).join('')}</tr>`;
+      }).join('');
+      $('vendorAccountsList').innerHTML = buildTable(['Name', 'Email / Phone', 'Customer', 'Staff', 'Supplier', 'Admin'], body);
+    }
+
+    $('userSearch').addEventListener('input', renderTeam);
+
+    $('roleAll').addEventListener('change', (e) => {
+      document.querySelectorAll('[data-new]').forEach((box) => {
+        if (box.dataset.new !== 'admin' || isOwner(auth.currentUser)) box.checked = e.target.checked;
+      });
+    });
+
+    $('vendorAccountsList').addEventListener('change', (e) => {
+      const { uid, role } = e.target.dataset;
+      if (!uid) return;
+      const p = personOf(uid);
+      const label = (p.name || '(no name)') + ' (' + (p.email || p.phone || uid) + ')';
+      const path = ROLE_PATHS[role] + uid;
+      let task = null;
+      if (e.target.checked) {
+        let name = p.name || '';
+        if (role === 'supplier') name = (prompt('Supplier का सही नाम (Settlement Dashboard जैसा):', name) || '').trim();
+        const ok = (role !== 'supplier' || name) &&
+          confirm(label + ' को ' + role + ' access दें? Customer अपना नाम खुद लिख सकता है, इसलिए पहले पहचान पक्की करें।');
+        if (ok) task = db.ref(path).set(roleData(role, name, p.email || '', p.phone));
+      } else if (confirm(label + ' का ' + role + ' access हटाएँ?')) {
+        task = db.ref(path).remove();
+      }
+      if (!task) { renderTeam(); return; }
+      task.then(() => showMessage('vendor', 'success', 'Role updated.'))
+        .catch((err) => { showMessage('vendor', 'error', err.message); renderTeam(); });
+    });
+
+    $('addVendorForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = $('newVendorName').value.trim();
       const email = $('newVendorEmail').value.trim();
       const password = $('newVendorPassword').value;
+      const phone = $('newUserPhone').value.trim();
+      const roles = [...document.querySelectorAll('[data-new]:checked')].map((box) => box.dataset.new);
+      if (!roles.length) {
+        showMessage('vendor', 'error', 'कम से कम एक Role चुनें।');
+        return;
+      }
       const addBtn = $('addVendorBtn');
       addBtn.disabled = true;
 
-      // A second Firebase app is used so that creating the supplier login does not
-      // sign the admin out of their own session.
+      // A second Firebase app keeps the admin signed in while the login is created.
       const secondaryApp = firebase.apps.find((a) => a.name === 'Secondary')
         || firebase.initializeApp(firebaseConfig, 'Secondary');
       const secondaryAuth = secondaryApp.auth();
-      const vendorKey = sanitizeVendorKey(name);
 
-      function grantAccess(uid) {
-        return db.ref('vendorAccounts/' + uid).set({ name, email, vendorKey })
-          .then(() => secondaryAuth.signOut());
-      }
-
-      secondaryAuth.createUserWithEmailAndPassword(email, password)
-        .then((cred) => grantAccess(cred.user.uid))
-        .then(() => {
-          showMessage('vendor', 'success', 'Supplier login created for ' + name + '. Share this email and password with them along with the vendor.html link.');
-          $('addVendorForm').reset();
-          addBtn.disabled = false;
-        })
-        .catch((err) => {
-          if (err.code !== 'auth/email-already-in-use') {
-            showMessage('vendor', 'error', err.message);
-            addBtn.disabled = false;
-            return;
-          }
-
-          // The email already has a login (for example access was removed earlier).
-          // Restore access to that same account if the password entered matches.
-          secondaryAuth.signInWithEmailAndPassword(email, password)
-            .then((cred) => grantAccess(cred.user.uid))
-            .then(() => {
-              showMessage('vendor', 'success', 'Access restored for ' + name + ' using their existing login.');
-              $('addVendorForm').reset();
-            })
-            .catch((signInErr) => {
-              const wrongPassword = signInErr.code === 'auth/wrong-password' || signInErr.code === 'auth/invalid-credential';
-              showMessage('vendor', 'error', wrongPassword
-                ? 'This email already has a login, but the password entered here does not match their original password. Enter their original password to restore access, or use a different email.'
-                : signInErr.message);
-            })
-            .finally(() => { addBtn.disabled = false; });
+      try {
+        let cred;
+        try {
+          cred = await secondaryAuth.createUserWithEmailAndPassword(email, password);
+        } catch (err) {
+          if (err.code !== 'auth/email-already-in-use') throw err;
+          // Existing login: the original password is needed to find the account.
+          cred = await secondaryAuth.signInWithEmailAndPassword(email, password);
+        }
+        const uid = cred.user.uid;
+        const updates = {};
+        roles.forEach((role) => {
+          if (role === 'customer' && team.customer[uid]) return; // keep the existing profile
+          updates[ROLE_PATHS[role] + uid] = roleData(role, name, email, phone);
         });
+        if (Object.keys(updates).length) await db.ref().update(updates);
+        showMessage('vendor', 'success', 'Login ready for ' + name + ' (' + roles.join(' + ') + ').');
+        $('addVendorForm').reset();
+      } catch (err) {
+        const wrong = err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential';
+        showMessage('vendor', 'error', wrong ? 'यह email पहले से है। उसका पुराना password डालें।' : err.message);
+      } finally {
+        await secondaryAuth.signOut();
+        addBtn.disabled = false;
+      }
     });
   </script>
 
