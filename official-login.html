@@ -272,7 +272,7 @@ function showRolePicker(user, homes, fresh) {
   const section = document.getElementById('loginSection');
   const labels = {};
   Object.values(ROLE_HOMES).forEach(([file, label]) => { labels[file] = label + ' Dashboard'; });
-  section.innerHTML = '<p class="sub">आप किस रूप में खोलना चाहते हैं?</p>';
+  section.innerHTML = '<p class="sub">Choose the dashboard you want to open.</p>';
   homes.forEach((home) => {
     const button = document.createElement('button');
     button.type = 'button';
