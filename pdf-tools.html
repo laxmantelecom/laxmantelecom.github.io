@@ -446,7 +446,7 @@ const LANGS = { en: 'English', hi: 'Hindi', bn: 'Bengali', mr: 'Marathi', ta: 'T
 // Drop-down settings shown beside a tool: [element id, label, [value, text] pairs]
 const LAYOUT = ['layout', 'Layout', [['one', 'One image per page'], ['two', 'Two per A4 page (ID front and back)']]];
 const CHOICES = {
-  idcard: [['arrange', 'Layout', [['side', 'Front left, back right (top)'], ['stack', 'Front on top, back below']]],
+  idcard: [['arrange', 'Layout', [['side', 'Left and right (both at the top)'], ['stack', 'Up and down']]],
     ['cardSize', 'Print size', [['1', 'Actual card size'], ['1.6', 'Large']]],
     ['look', 'Look', [['clear', 'Clear colour'], ['colour', 'Original colour'], ['copy', 'Black and white photocopy']]]],
   images: [LAYOUT], scan: [LAYOUT],
@@ -709,31 +709,82 @@ $('tool').onchange = () => {
 
 // ---------- ID card: find the card, let the corners be adjusted, then straighten ----------
 
-// Guesses the four corners (as fractions) by comparing pixels with the background colour
-function findCorners(data, w, h) {
+// Finds the card corners: largest shape, its tilt angle, then a straight line fitted to each side
+function findCorners(data, w, h, limit = 60) {
   const edge = [];
   for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x);
   for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1);
   const bg = [0, 1, 2].map((c) => edge.map((i) => data[i * 4 + c]).sort((a, b) => a - b)[edge.length >> 1]);
-  const card = new Uint8Array(w * h).map((_, i) => (Math.abs(data[i * 4] - bg[0]) + Math.abs(data[i * 4 + 1] - bg[1]) + Math.abs(data[i * 4 + 2] - bg[2]) > 60 ? 1 : 0));
+  const near = (i) => [i % w ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w];
+  const card = new Uint8Array(w * h).map((_, i) => (Math.abs(data[i * 4] - bg[0]) + Math.abs(data[i * 4 + 1] - bg[1]) + Math.abs(data[i * 4 + 2] - bg[2]) > limit ? 1 : 0));
+  // Fill holes (pale areas inside the card): whatever cannot be reached from the border is card
+  const outside = new Uint8Array(w * h);
+  const queue = edge.filter((i) => !card[i]);
+  queue.forEach((i) => { outside[i] = 1; });
+  for (let n = 0; n < queue.length; n++) {
+    near(queue[n]).forEach((j) => { if (j >= 0 && j < w * h && !card[j] && !outside[j]) { outside[j] = 1; queue.push(j); } });
+  }
+  card.forEach((_, i) => { card[i] = outside[i] ? 0 : 1; });
+  const inside = card.slice();
   let best = [];
   for (let start = 0; start < w * h; start++) {
     if (!card[start]) continue;
     const group = [start];
     card[start] = 0;
     for (let n = 0; n < group.length; n++) {
-      const i = group[n];
-      [i % w ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w].forEach((j) => {
-        if (card[j]) { card[j] = 0; group.push(j); }
-      });
+      near(group[n]).forEach((j) => { if (card[j]) { card[j] = 0; group.push(j); } });
     }
     if (group.length > best.length) best = group;
   }
-  if (best.length < w * h * 0.08) return [[0, 0], [1, 0], [1, 1], [0, 1]];
-  const points = best.map((i) => [i % w, Math.floor(i / w)]);
-  const far = (score) => points.reduce((a, b) => (score(b) > score(a) ? b : a));
-  return [far(([x, y]) => -x - y), far(([x, y]) => x - y), far(([x, y]) => x + y), far(([x, y]) => y - x)]
-    .map(([x, y]) => [x / (w - 1), y / (h - 1)]);
+  const whole = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  if (best.length < w * h * 0.08) return whole;
+  const outline = best.filter((i) => near(i).some((j) => !inside[j])).map((i) => [i % w, Math.floor(i / w)]);
+
+  // Tilt of the card: the angle at which its surrounding box is smallest
+  const turn = ([x, y], a) => [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)];
+  let tilt = 0, smallest = Infinity;
+  for (let degree = -45; degree <= 45; degree += 0.5) {
+    const a = degree * Math.PI / 180;
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    outline.forEach((point) => {
+      const [u, v] = turn(point, a);
+      left = Math.min(left, u); right = Math.max(right, u); top = Math.min(top, v); bottom = Math.max(bottom, v);
+    });
+    const area = (right - left) * (bottom - top);
+    if (area < smallest) { smallest = area; tilt = a; }
+  }
+  const points = outline.map((point) => turn(point, tilt));
+
+  // One side of the card as a line: side = slope * along + offset (outliers such as fingers are dropped)
+  const side = (axis, pick) => {
+    const along = 1 - axis;
+    const values = points.map((p) => p[along]);
+    const low = Math.min(...values), size = Math.max(...values) - low;
+    const outer = new Map();
+    points.forEach((p) => {
+      const t = Math.round(p[along]);
+      if (t < low + size * 0.1 || t > low + size * 0.9) return;
+      outer.set(t, outer.has(t) ? pick(outer.get(t), p[axis]) : p[axis]);
+    });
+    let used = [...outer], slope = 0, offset = 0;
+    for (let round = 0; round < 5; round++) {
+      const n = used.length;
+      const mt = used.reduce((s, p) => s + p[0], 0) / n, mv = used.reduce((s, p) => s + p[1], 0) / n;
+      slope = used.reduce((s, p) => s + (p[0] - mt) * (p[1] - mv), 0) / (used.reduce((s, p) => s + (p[0] - mt) ** 2, 0) || 1);
+      offset = mv - slope * mt;
+      const errors = [...outer].map(([t, v]) => Math.abs(v - slope * t - offset)).sort((a, b) => a - b);
+      const allowed = Math.max(1, errors[errors.length >> 1] * 2);
+      used = [...outer].filter(([t, v]) => Math.abs(v - slope * t - offset) <= allowed);
+    }
+    return { slope, offset };
+  };
+  const top = side(1, Math.min), bottom = side(1, Math.max), left = side(0, Math.min), right = side(0, Math.max);
+  const meet = (row, column) => {
+    const u = (column.slope * row.offset + column.offset) / (1 - column.slope * row.slope);
+    const [x, y] = turn([u, row.slope * u + row.offset], -tilt);
+    return [Math.min(1, Math.max(0, x / (w - 1))), Math.min(1, Math.max(0, y / (h - 1)))];
+  };
+  return [meet(top, left), meet(top, right), meet(bottom, right), meet(bottom, left)];
 }
 
 // Returns a function that maps a point of the flat card (0 to 1) into the photo
@@ -785,15 +836,17 @@ async function prepare(file) {
   };
   const photo = make(2200);
   let small;
+  let limit = 120; // edge strength for the AI mask
   try {
     $('status').textContent = 'AI is finding the card (the first time takes longer)...';
     small = await aiMask(make(1024));
     $('status').textContent = '';
   } catch (e) {
     small = make(300);
+    limit = 60; // colour difference from the background
     $('status').textContent = 'AI could not start. Simple detection used, please check the dots.';
   }
-  const corners = findCorners(small.getContext('2d').getImageData(0, 0, small.width, small.height).data, small.width, small.height);
+  const corners = findCorners(small.getContext('2d').getImageData(0, 0, small.width, small.height).data, small.width, small.height, limit);
   file.card = { photo, corners, flip: false };
   return file.card;
 }
@@ -895,12 +948,21 @@ async function cardsToPdf() {
   const columns = side ? 2 : 1;
   const rows = Math.ceil(files.length / columns);
   // Keep the chosen size unless it would not fit on the page
-  const scale = Math.min(Number(choice('cardSize', '1')), (555 - 16 * (columns - 1)) / (242.6 * columns), (782 - 24 * rows) / (153 * rows));
+  const scale = Math.min(Number(choice('cardSize', '1')), (523 - 20 * (columns - 1)) / (242.6 * columns), (720 - 24 * rows) / (153 * rows));
   const width = 242.6 * scale, height = 153 * scale;
-  const start = (595 - width * columns - 16 * (columns - 1)) / 2;
   for (const [i, file] of files.entries()) {
     const image = await doc.embedJpg(await (await toJpg(await flatten(file), 0.95)).arrayBuffer());
-    page.drawImage(image, { x: start + (i % columns) * (width + 16), y: 802 - height - Math.floor(i / columns) * (height + 24), width, height });
+    let x, top;
+    if (side) {
+      // Left and right: front at the top left, back at the top right
+      x = i % 2 ? 595 - 36 - width : 36;
+      top = 792 - Math.floor(i / 2) * (height + 24);
+    } else {
+      // Up and down: centred, front in the upper half and back in the lower half
+      x = (595 - width) / 2;
+      top = files.length > 2 ? 792 - i * (height + 24) : [722, 405][i];
+    }
+    page.drawImage(image, { x, y: top - height, width, height });
   }
   return doc;
 }
