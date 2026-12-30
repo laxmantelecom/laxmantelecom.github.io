@@ -63,6 +63,13 @@
   aside h1{font-size:28px;margin:18px 0}
   @media(max-width:780px){#work{grid-template-columns:1fr} aside,header{position:static} .menu{top:auto}}
   footer{background:var(--ink);color:#aab0bf;margin-top:30px}
+  .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .pills button{border-radius:99px;padding:11px 22px;font-weight:600}
+  .pills button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .card{position:relative}
+  .new{position:absolute;top:14px;right:14px;background:#e0f2ff;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700}
+  #extra select,#extra input,#extra button,#result button{width:100%;margin-top:10px}
+  #result{white-space:pre-wrap;line-height:1.6;max-height:420px;overflow:auto}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
@@ -94,8 +101,8 @@
     <option value="text">PDF to Text</option>
     <option value="word">PDF to Word (text only)</option>
     <option value="ocr">OCR scanned PDF to Text</option>
-  </select><label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol></div>
-<aside><button id="back">← All tools</button><h1 id="title"></h1><input id="option" hidden><label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label><button id="run">Process &amp; Download</button><p id="status" role="status"></p></aside>
+  </select><label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol><div id="result"></div></div>
+<aside><button id="back">← All tools</button><h1 id="title"></h1><input id="option" hidden><label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label><div id="extra"></div><button id="run">Process &amp; Download</button><p id="status" role="status"></p></aside>
 </div>
 </main>
 <footer>© LAXMAN TELECOM, Puneet Nagar, Ludhiana. Your files are processed on this device and are not uploaded.</footer>
@@ -221,12 +228,14 @@ const GROUPS = [
   ['Organize PDF', '#ee6c4d', ['merge|Merge PDF|M+|Combine files in any order', 'organize|Organize Pages|OR|Sort, rotate and delete pages', 'split|Split PDF|SP|One file for every page', 'extract|Extract Pages|EX|Keep selected pages', 'remove|Remove Pages|RM|Delete unwanted pages', 'scan|Scan to PDF|SC|Capture with your camera']],
   ['Optimize PDF', '#6fae45', ['compress|Compress PDF|CO|Shrink scanned documents', 'repair|Repair PDF|RP|Rebuild a damaged file', 'ocr|OCR PDF|OCR|Read text from scans']],
   ['Convert to PDF', '#e0a100', ['images|JPG to PDF|JPG|Photos into one document', 'fromword|Word to PDF|W|DOCX to PDF', 'fromexcel|Excel to PDF|X|Spreadsheets to PDF', 'fromhtml|HTML to PDF|H|Saved web page file to PDF']],
-  ['Convert from PDF', '#3f6fc4', ['jpg|PDF to JPG|JPG|Every page as an image', 'word|PDF to Word|W|Editable text document', 'toppt|PDF to PowerPoint|P|Each page as a slide', 'toexcel|PDF to Excel|X|Text rows into a sheet', 'text|PDF to Text|TXT|Plain text export', 'markdown|PDF to Markdown|MD|Text in Markdown form']],
+  ['Convert from PDF', '#3f6fc4', ['jpg|PDF to JPG|JPG|Every page as an image', 'word|PDF to Word|W|Editable text document', 'toppt|PDF to PowerPoint|P|Each page as a slide', 'toexcel|PDF to Excel|X|Text rows into a sheet', 'text|PDF to Text|TXT|Plain text export']],
   ['Edit PDF', '#a2588c', ['rotate|Rotate PDF|R|Turn pages', 'number|Page Numbers|12|Number every page', 'watermark|Add Watermark|WM|Stamp text across pages', 'crop|Crop PDF|CR|Trim the margins', 'gray|Black and White|BW|Remove colour']],
+  ['Workflows', '#e5533d', ['workflow|Create a Workflow|WF|Run several steps in one click']],
+  ['PDF Intelligence', '#7353e0', ['summarize|AI Summarizer|AI|Key points from a document', 'translate|Translate PDF|TR|Translate into another language', 'markdown|PDF to Markdown|MD|Text in Markdown form']],
   ['PDF Security', '#35618e', ['unlock|Unlock PDF|UL|Remove a password you know', 'stamp|Sign PDF|SG|Add a signature image']]
 ];
 HINTS.unlock = 'Current password of the PDF';
-const ICONS = {merge: 'combine', organize: 'layout-grid', split: 'scissors', extract: 'file-output', remove: 'file-x', scan: 'scan-line', compress: 'minimize-2', repair: 'wrench', ocr: 'scan-text', images: 'image', fromword: 'file-text', fromexcel: 'sheet', fromhtml: 'code', jpg: 'file-image', word: 'file-type', toppt: 'presentation', toexcel: 'table', text: 'align-left', markdown: 'hash', rotate: 'rotate-cw', number: 'list-ordered', watermark: 'stamp', crop: 'crop', gray: 'contrast', unlock: 'lock-open', stamp: 'pen-tool'};
+const ICONS = {workflow: 'workflow', summarize: 'sparkles', translate: 'languages', merge: 'combine', organize: 'layout-grid', split: 'scissors', extract: 'file-output', remove: 'file-x', scan: 'scan-line', compress: 'minimize-2', repair: 'wrench', ocr: 'scan-text', images: 'image', fromword: 'file-text', fromexcel: 'sheet', fromhtml: 'code', jpg: 'file-image', word: 'file-type', toppt: 'presentation', toexcel: 'table', text: 'align-left', markdown: 'hash', rotate: 'rotate-cw', number: 'list-ordered', watermark: 'stamp', crop: 'crop', gray: 'contrast', unlock: 'lock-open', stamp: 'pen-tool'};
 const icon = (id, colour) => `<span class="icon" style="background:${colour}"><i data-lucide="${ICONS[id]}"></i></span>`;
 const ACCEPT = { images: '.jpg,.jpeg,.png,.webp', scan: 'image/*', fromword: '.docx', fromexcel: '.xlsx,.xls,.csv', fromhtml: '.html,.htm' };
 const accepted = () => ACCEPT[$('tool').value] || '.pdf';
@@ -234,13 +243,14 @@ const accepted = () => ACCEPT[$('tool').value] || '.pdf';
 function show(id, name) {
   $('tool').replaceChildren(new Option(name, id));
   $('title').textContent = $('run').textContent = name;
-  $('home').hidden = $('hero').hidden = true;
+  $('home').hidden = $('hero').hidden = document.querySelector('.pills').hidden = true;
   $('work').hidden = false;
   $('files').accept = accepted();
   if (id === 'scan') $('files').setAttribute('capture', 'environment');
   else $('files').removeAttribute('capture');
   files = [];
   $('tool').onchange();
+  renderExtra(id);
   scrollTo(0, 0);
 }
 
@@ -303,10 +313,33 @@ dropdown('All PDF Tools', GROUPS);
 $('nav').insertAdjacentHTML('beforeend', '<a class="login" href="admin.html">Admin Panel</a>');
 document.addEventListener('click', (e) => { if (!e.target.closest('nav')) closeMenus(); });
 $('brand').onclick = () => $('back').onclick();
+document.querySelectorAll('#home .card').forEach((card) => {
+  if (/Workflow|Summarizer|Translate|Markdown/.test(card.textContent)) card.insertAdjacentHTML('beforeend', '<em class="new">New</em>');
+});
+const pills = document.createElement('div');
+pills.className = 'pills';
+['All', 'Workflows', 'Organize PDF', 'Optimize PDF', 'Convert', 'Edit PDF', 'PDF Security', 'PDF Intelligence'].forEach((label) => {
+  const b = document.createElement('button');
+  b.textContent = label;
+  if (label === 'All') b.className = 'on';
+  b.onclick = () => {
+    $('search').value = '';
+    $('search').oninput();
+    pills.querySelector('.on').classList.remove('on');
+    b.className = 'on';
+    $('home').querySelectorAll('section').forEach((section) => {
+      const title = section.querySelector('h2')?.textContent || '';
+      if (title && !/matches|match\./i.test(title)) section.hidden = label !== 'All' && !title.startsWith(label);
+    });
+  };
+  pills.append(b);
+});
+$('home').before(pills);
 lucide.createIcons();
 
 // Smart search: similar words (English and Hinglish) plus tolerance for spelling mistakes
 const WORDS = {
+  workflow: 'automate steps batch chain together auto', summarize: 'summary ai short notes key points saransh', translate: 'translation language hindi english anuvad badalna',
   merge: 'combine join attach add together jodna jodo milana ek', organize: 'arrange sort order reorder rearrange pages set',
   split: 'separate divide break alag todna', extract: 'take out select pick keep nikalna', remove: 'delete erase page hatana',
   scan: 'camera capture mobile photo document', compress: 'reduce small size shrink kb mb chota kam', repair: 'fix damaged corrupt broken kharab theek',
@@ -386,7 +419,141 @@ $('search').oninput = () => {
 };
 // Enter opens the best match
 $('search').onkeydown = (e) => { if (e.key === 'Enter' && !results.hidden) results.querySelector('.card')?.click(); };
-$('back').onclick = () => { files = []; pages = []; $('work').hidden = true; $('home').hidden = $('hero').hidden = false; };
+
+// ---------- Workflows ----------
+const STEPS = { compress: 'Compress', repair: 'Repair', number: 'Add page numbers', watermark: 'Add watermark', gray: 'Black and white', rotate: 'Rotate', crop: 'Crop margins' };
+const ASK = { watermark: 'Watermark text', rotate: 'Angle: 90, 180 or 270', crop: 'Margin in mm' };
+let steps = [];
+const saved = () => { try { return JSON.parse(localStorage.getItem('pdfWorkflows')) || {}; } catch (e) { return {}; } };
+const LANGS = { en: 'English', hi: 'Hindi', bn: 'Bengali', mr: 'Marathi', ta: 'Tamil', te: 'Telugu', kn: 'Kannada', ar: 'Arabic', fr: 'French', de: 'German', es: 'Spanish' };
+
+function renderExtra(id) {
+  const box = $('extra');
+  box.innerHTML = '';
+  $('result').innerHTML = '';
+  if (id === 'translate') {
+    const options = Object.entries(LANGS).map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
+    box.innerHTML = `From<select id="from">${options}</select>To<select id="to">${options}</select>`;
+    $('to').value = 'hi';
+  }
+  if (id !== 'workflow') return;
+  box.innerHTML = `<label><input type="checkbox" id="mergeFirst" style="width:auto" checked> Merge all files first</label>
+    <select id="step"><option value="">+ Add a step</option>${Object.entries(STEPS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+    <div id="chosen"></div><input id="flowName" placeholder="Workflow name"><button id="keep">Save workflow</button>
+    <select id="saved"><option value="">Saved workflows</option></select>`;
+  Object.keys(saved()).forEach((name) => $('saved').add(new Option(name, name)));
+  const list = () => {
+    $('chosen').innerHTML = '';
+    steps.forEach((step, i) => {
+      const b = document.createElement('button');
+      b.textContent = `${i + 1}. ${STEPS[step.tool]}${step.value ? ': ' + step.value : ''}  ✕`;
+      b.onclick = () => { steps.splice(i, 1); list(); };
+      $('chosen').append(b);
+    });
+  };
+  $('step').onchange = () => {
+    const tool = $('step').value;
+    const value = ASK[tool] ? (prompt(ASK[tool]) || '').trim() : '';
+    if (tool && (!ASK[tool] || value)) steps.push({ tool, value });
+    $('step').value = '';
+    list();
+  };
+  $('keep').onclick = () => {
+    const name = $('flowName').value.trim();
+    if (!name || !steps.length) { $('status').textContent = 'Add steps and a name first.'; return; }
+    try {
+      localStorage.setItem('pdfWorkflows', JSON.stringify({ ...saved(), [name]: steps }));
+      $('saved').add(new Option(name, name));
+      $('status').textContent = 'Workflow saved on this device.';
+    } catch (e) { $('status').textContent = 'This browser could not save the workflow.'; }
+  };
+  $('saved').onchange = () => { steps = [...(saved()[$('saved').value] || [])]; list(); };
+  list();
+}
+
+async function runWorkflow() {
+  if (!steps.length) throw new Error('Add at least one step.');
+  let queueOfFiles = files;
+  if ($('mergeFirst').checked && files.length > 1) {
+    const out = await PDFDocument.create();
+    for (const file of files) {
+      const doc = await PDFDocument.load(await file.arrayBuffer());
+      await copy(doc, doc.getPageIndices(), out);
+    }
+    queueOfFiles = [new File([await out.save()], 'merged.pdf')];
+  }
+  const done = [];
+  for (let file of queueOfFiles) {
+    const name = file.name;
+    for (const step of steps) {
+      let data;
+      await process(file, step.tool, step.value, (n, d) => { data = d; });
+      file = new File([data], name);
+    }
+    done.push(file);
+  }
+  return done;
+}
+
+// ---------- PDF Intelligence (Chrome's built-in AI, runs on this device) ----------
+function chunks(text, size = 3000) {
+  const out = [''];
+  text.split('\n').forEach((line) => {
+    if ((out[out.length - 1] + line).length > size) out.push('');
+    out[out.length - 1] += line + '\n';
+  });
+  return out.filter((c) => c.trim());
+}
+
+// Used when the AI summarizer is missing: picks the sentences with the most frequent words
+function pickSentences(text) {
+  const sentences = text.replace(/\s+/g, ' ').split(/(?<=[.!?।])\s+/).filter((x) => x.length > 30);
+  const count = {};
+  const words = (x) => x.toLowerCase().match(/[\p{L}\p{M}]{4,}/gu) || [];
+  sentences.forEach((x) => words(x).forEach((w) => { count[w] = (count[w] || 0) + 1; }));
+  const score = (x) => words(x).reduce((sum, w) => sum + count[w], 0) / (words(x).length || 1);
+  const best = new Set([...sentences].sort((a, b) => score(b) - score(a)).slice(0, 7));
+  return sentences.filter((x) => best.has(x)).map((x) => '• ' + x).join('\n');
+}
+
+async function intelligence(tool) {
+  const file = files[0];
+  let engine = null;
+  // The engine is created first: Chrome only allows its download right after a click
+  if (tool === 'translate') {
+    if (!('Translator' in self)) throw new Error('Translation needs the latest Google Chrome on a computer.');
+    engine = await Translator.create({ sourceLanguage: $('from').value, targetLanguage: $('to').value });
+  } else if ('Summarizer' in self) {
+    try { engine = await Summarizer.create({ type: 'key-points', format: 'plain-text', length: 'medium' }); } catch (e) { engine = null; }
+  }
+  const text = (await readRows(file)).map((row) => row.join(' ')).join('\n');
+  let output = '';
+  if (tool === 'translate') {
+    for (const part of chunks(text)) {
+      for (const line of part.split('\n')) if (line.trim()) output += (await engine.translate(line)) + '\n';
+      $('result').textContent = output;
+    }
+  } else if (engine) {
+    try {
+      for (const part of chunks(text)) output += (await engine.summarize(part)) + '\n';
+    } catch (e) { output = ''; }
+  }
+  const basic = tool === 'summarize' && !output;
+  if (basic) output = pickSentences(text) || text.slice(0, 1500);
+  $('result').textContent = output;
+  const title = tool === 'translate' ? 'Translation' : basic ? 'Key sentences (basic summary)' : 'AI Summary';
+  const safe = output.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const pdf = document.createElement('button');
+  pdf.textContent = 'Save as PDF';
+  pdf.onclick = () => printAsPdf({ text: async () => `<h2>${title}</h2><div style="white-space:pre-wrap">${safe}</div>` }, 'fromhtml');
+  const copyText = document.createElement('button');
+  copyText.textContent = 'Copy text';
+  copyText.onclick = () => navigator.clipboard.writeText(output);
+  $('result').prepend(pdf, copyText);
+  $('status').textContent = `${title} is ready.`;
+}
+
+$('back').onclick = () => { files = []; pages = []; $('work').hidden = true; $('home').hidden = $('hero').hidden = document.querySelector('.pills').hidden = false; };
 
 // Opens the print window; "Save as PDF" there gives a sharp file with selectable text
 async function printAsPdf(file, tool) {
@@ -527,7 +694,26 @@ async function process(file, tool, value, save) {
     XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(await readRows(file)), 'PDF');
     return save(`${base}.xlsx`, XLSX.write(book, { type: 'array', bookType: 'xlsx' }));
   }
-  if (tool === 'markdown') return save(`${base}.md`, (await readRows(file)).map((r) => r.join(' ')).join('\n\n'));
+  if (tool === 'markdown') {
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+    const items = [];
+    for (let n = 1; n <= pdf.numPages; n++) items.push(...(await (await pdf.getPage(n)).getTextContent()).items);
+    await pdf.destroy();
+    const sizes = items.filter((t) => t.str.trim()).map((t) => t.height).sort((a, b) => a - b);
+    const normal = sizes[Math.floor(sizes.length / 2)];
+    let md = '', line = '', height = 0;
+    items.forEach((t, i) => {
+      line += t.str;
+      height = Math.max(height, t.height);
+      if (t.hasEOL || i === items.length - 1) {
+        if (line.trim()) md += (height > normal * 1.6 ? '# ' : height > normal * 1.2 ? '## ' : '') + line.trim().replace(/^[•▪●]\s*/, '- ') + '\n\n';
+        line = '';
+        height = 0;
+      }
+    });
+    if (!md) throw new Error('No text found. Use OCR for scanned PDFs.');
+    return save(`${base}.md`, md);
+  }
   if (tool === 'toppt') {
     const deck = new PptxGenJS();
     await render(file, 2, async (canvas, n, w, h) => {
@@ -645,7 +831,13 @@ $('run').onclick = async () => {
   let current = '';
   try {
     $('status').textContent = 'Processing...';
-    if (tool.startsWith('from')) {
+    if (tool === 'summarize' || tool === 'translate') {
+      await intelligence(tool);
+      return;
+    }
+    if (tool === 'workflow') {
+      (await runWorkflow()).forEach((f, i) => save(`${i + 1}-${f.name}`, f));
+    } else if (tool.startsWith('from')) {
       current = files[0].name;
       await printAsPdf(files[0], tool);
       $('status').textContent = 'Choose "Save as PDF" in the print window. Files are converted one at a time.';
