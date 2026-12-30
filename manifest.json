@@ -36,7 +36,7 @@
   ],
   "capture_links": "none",
   "share_target": {
-    "action": "/share-pdf",
+    "action": "https://laxmantelecom.github.io/share-pdf",
     "method": "POST",
     "enctype": "multipart/form-data",
     "params": {
