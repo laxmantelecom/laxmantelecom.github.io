@@ -34,5 +34,24 @@
       "purpose": "maskable"
     }
   ],
-  "capture_links": "none"
+  "capture_links": "none",
+  "share_target": {
+    "action": "/share-pdf",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "application/pdf",
+            ".pdf",
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+          ]
+        }
+      ]
+    }
+  }
 }
