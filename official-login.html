@@ -253,15 +253,15 @@ document.getElementById('toggleAdminPassword').addEventListener('click', functio
 // ---------- ROLE BASED LOGIN ----------
 let loginInProgress = false;
 
-// All dashboards this account can open (customer-only accounts are not let in here)
+// Official dashboards only: Customer is opened through Customer Login
 function findHome(user) {
   return getRoles(user).then((roles) => {
-    if (!roles.admin && !roles.staff && !roles.supplier) return [];
-    return Object.keys(ROLE_HOMES).filter((k) => roles[k]).map((k) => ROLE_HOMES[k][0]);
+    return Object.keys(ROLE_HOMES).filter((k) => k !== 'customer' && roles[k]).map((k) => ROLE_HOMES[k][0]);
   });
 }
 
 function goTo(user, home, fresh) {
+  try { localStorage.setItem('ltPortal', 'official'); } catch (err) { /* storage blocked */ }
   if (fresh && home === 'supplier.html') {
     try { sessionStorage.setItem('supplierFreshLogin', user.uid); } catch (err) { /* storage blocked */ }
   }
