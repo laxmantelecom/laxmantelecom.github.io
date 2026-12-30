@@ -305,14 +305,78 @@ document.addEventListener('click', (e) => { if (!e.target.closest('nav')) closeM
 $('brand').onclick = () => $('back').onclick();
 lucide.createIcons();
 
-$('search').oninput = () => {
-  const term = $('search').value.toLowerCase();
-  document.querySelectorAll('#home section').forEach((section) => {
-    const cards = [...section.querySelectorAll('.card')];
-    cards.forEach((c) => { c.hidden = !c.textContent.toLowerCase().includes(term); });
-    section.hidden = cards.every((c) => c.hidden);
-  });
+// Smart search: similar words (English and Hinglish) plus tolerance for spelling mistakes
+const WORDS = {
+  merge: 'combine join attach add together jodna jodo milana ek', organize: 'arrange sort order reorder rearrange pages set',
+  split: 'separate divide break alag todna', extract: 'take out select pick keep nikalna', remove: 'delete erase page hatana',
+  scan: 'camera capture mobile photo document', compress: 'reduce small size shrink kb mb chota kam', repair: 'fix damaged corrupt broken kharab theek',
+  ocr: 'recognize read scanned searchable text', images: 'photo picture image jpeg png jpg to pdf', fromword: 'doc docx word to pdf',
+  fromexcel: 'xls xlsx csv sheet excel to pdf', fromhtml: 'web page website html to pdf', jpg: 'pdf to jpg image photo picture jpeg',
+  word: 'pdf to word doc docx editable', toppt: 'pdf to ppt powerpoint slides presentation', toexcel: 'pdf to excel xlsx sheet table',
+  text: 'pdf to text txt copy', markdown: 'pdf to md markdown', rotate: 'turn ghumana sideways upside', number: 'numbering page number',
+  watermark: 'logo mark overlay background text', crop: 'cut margin trim border katna', gray: 'grayscale greyscale black white bw',
+  unlock: 'password remove hatana open decrypt lock kholna', stamp: 'sine sign signature seal mohar hastakshar'
 };
+
+// Number of typing mistakes between two words (swapped letters count as one)
+function distance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+function wordScore(typed, word) {
+  if (word === typed) return 10;
+  if (typed.length > 1 && word.startsWith(typed)) return 8;
+  if (typed.length > 2 && word.includes(typed)) return 6;
+  const allowed = typed.length > 6 ? 2 : typed.length > 3 ? 1 : 0;
+  const mistakes = Math.min(distance(typed, word), typed.length > 3 ? distance(typed, word.slice(0, typed.length)) : 9);
+  return mistakes <= allowed ? 6 - mistakes * 2 : 0;
+}
+
+function search(query) {
+  const typed = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !['pdf', 'to', 'ko', 'se', 'ka', 'me', 'mein', 'karna', 'karo'].includes(w));
+  if (!typed.length) return null;
+  // "pdf to excel" and "excel to pdf" are different tools
+  const fromPdf = /^\s*pdf\s+(to|se)\s/i.test(query);
+  const toPdf = /\s(to|se)\s+pdf\s*$/i.test(query);
+  return allTools.map(([tool, colour]) => {
+    const [id, name, , info] = tool.split('|');
+    const best = (w, text) => Math.max(0, ...text.toLowerCase().split(/\W+/).filter(Boolean).map((x) => wordScore(w, x)));
+    const scores = typed.map((w) => Math.max(best(w, name) * 3, best(w, WORDS[id] || '') * 2, best(w, info)));
+    return { tool, colour, hits: scores.filter(Boolean).length, score: scores.reduce((a, b) => a + b, 0)
+      + ((fromPdf && colour === GROUPS[3][1]) || (toPdf && colour === GROUPS[2][1]) ? 15 : 0) };
+  }).filter((r) => r.hits).sort((a, b) => b.hits - a.hits || b.score - a.score).slice(0, 8);
+}
+
+const results = document.createElement('section');
+results.hidden = true;
+$('home').prepend(results);
+
+$('search').oninput = () => {
+  const found = search($('search').value);
+  results.hidden = !found;
+  [...$('home').children].slice(1).forEach((section) => { section.hidden = !!found; });
+  if (!found) return;
+  results.innerHTML = `<h2>${found.length ? 'Best matches' : 'No matching tool. Try another word.'}</h2><div class="cards"></div>`;
+  found.forEach(({ tool, colour }) => {
+    const [id, name, , info] = tool.split('|');
+    const card = document.createElement('button');
+    card.className = 'card';
+    card.innerHTML = `${icon(id, colour)}<span><b>${name}</b><small>${info}</small></span>`;
+    card.onclick = () => show(id, name);
+    results.lastChild.append(card);
+  });
+  lucide.createIcons();
+};
+// Enter opens the best match
+$('search').onkeydown = (e) => { if (e.key === 'Enter' && !results.hidden) results.querySelector('.card')?.click(); };
 $('back').onclick = () => { files = []; pages = []; $('work').hidden = true; $('home').hidden = $('hero').hidden = false; };
 
 // Opens the print window; "Save as PDF" there gives a sharp file with selectable text
