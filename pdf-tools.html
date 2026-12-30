@@ -127,10 +127,13 @@
 auth.onAuthStateChanged((user) => {
   if (!user) { location.replace('official-login.html'); return; }
   getRoles(user).then((r) => {
-    if (r.admin || r.staff) {
+    if (r.admin || r.staff || r.supplier) {
       document.body.style.visibility = 'visible';
-      if (!r.admin) document.querySelector('nav .login').setAttribute('href', 'shop-ledger.html');
-      if (!r.admin) document.querySelector('nav .login').textContent = 'My Dashboard';
+      if (!r.admin) {
+        const back = document.querySelector('nav .login');
+        back.setAttribute('href', r.staff ? 'shop-ledger.html' : 'supplier.html');
+        back.textContent = 'My Dashboard';
+      }
       receiveShared();
     }
     else location.replace('official-login.html');
