@@ -84,7 +84,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys.filter((k) => k !== CACHE_NAME && k !== 'shared-files').map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -92,6 +92,22 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+
+  // Files shared from WhatsApp or other apps: keep them on the device, then open PDF Tools
+  if (req.method === 'POST' && new URL(req.url).pathname === '/share-pdf') {
+    event.respondWith((async () => {
+      try {
+        const files = (await req.formData()).getAll('files');
+        await caches.delete('shared-files');
+        const cache = await caches.open('shared-files');
+        await Promise.all(files.map((file, i) => cache.put('/shared/' + i, new Response(file, {
+          headers: { 'Content-Type': file.type, 'X-Name': encodeURIComponent(file.name) }
+        }))));
+      } catch (e) { /* PDF Tools opens empty and files can be added by hand */ }
+      return Response.redirect('/pdf-tools.html', 303);
+    })());
+    return;
+  }
 
   // Sirf apni site ki GET requests. Firebase / Google ki requests ko haath nahi lagate.
   if (req.method !== 'GET') return;
