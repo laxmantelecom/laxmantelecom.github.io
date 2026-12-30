@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PDF Tools | LAXMAN TELECOM</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#faf6f0;color:#14151a;visibility:hidden}
+  header{background:#14151a;color:#fff;padding:14px 20px;display:flex;justify-content:space-between}
+  header a{color:#ff8a00;text-decoration:none}
+  main{max-width:760px;margin:auto;padding:20px}
+  select,input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box}
+  select,#option,#run{width:100%;margin-top:12px}
+  #drop{display:block;margin-top:12px;border:2px dashed #ff8a00;border-radius:12px;padding:32px;text-align:center;cursor:pointer;background:#fff}
+  li{display:flex;gap:6px;align-items:center;background:#fff;margin:6px 0;padding:8px;border-radius:8px}
+  li span{flex:1;overflow-wrap:anywhere}
+  ol{padding:0}
+  #run{background:#ff8a00;border:0;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<header><strong>PDF Tools</strong><a href="admin.html">← Admin Panel</a></header>
+<main>
+  <select id="tool">
+    <option value="merge">Merge PDFs</option>
+    <option value="split">Split into single pages</option>
+    <option value="extract">Extract or reorder pages</option>
+    <option value="remove">Delete pages</option>
+    <option value="rotate">Rotate pages</option>
+    <option value="images">Images to PDF</option>
+    <option value="jpg">PDF to JPG</option>
+    <option value="compress">Compress (for scanned PDFs)</option>
+    <option value="number">Add page numbers</option>
+    <option value="watermark">Add watermark</option>
+  </select>
+  <label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label>
+  <ol id="list"></ol>
+  <input id="option" hidden>
+  <button id="run">Process &amp; Download</button>
+  <p id="status" role="status"></p>
+  <small>Files are processed on your device and are not uploaded. Very large batches depend on your device memory.</small>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+auth.onAuthStateChanged((user) => {
+  if (!user) { location.replace('official-login.html'); return; }
+  getRoles(user).then((r) => {
+    if (r.admin) document.body.style.visibility = 'visible';
+    else location.replace('official-login.html');
+  });
+});
+
+const $ = (id) => document.getElementById(id);
+const { PDFDocument, StandardFonts, degrees, rgb } = PDFLib;
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const HINTS = { extract: 'Pages in the order you want, e.g. 3,1,5-8', remove: 'Pages to delete, e.g. 2,4-6', rotate: 'Angle: 90, 180 or 270', watermark: 'Watermark text (English)' };
+let files = [];
+
+function draw() {
+  $('list').innerHTML = '';
+  files.forEach((file, i) => {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = `${i + 1}. ${file.name}`;
+    li.append(name);
+    [['↑', -1], ['↓', 1], ['✕', 0]].forEach(([text, move]) => {
+      const b = document.createElement('button');
+      b.textContent = text;
+      b.onclick = () => {
+        const [item] = files.splice(i, 1);
+        if (move) files.splice(Math.max(0, i + move), 0, item);
+        draw();
+      };
+      li.append(b);
+    });
+    $('list').append(li);
+  });
+}
+
+function add(list) {
+  const images = $('tool').value === 'images';
+  files.push(...[...list].filter((f) => images ? f.type.startsWith('image/') : /\.pdf$/i.test(f.name)));
+  draw();
+}
+
+$('files').onchange = (e) => { add(e.target.files); e.target.value = ''; };
+$('drop').ondragover = (e) => e.preventDefault();
+$('drop').ondrop = (e) => { e.preventDefault(); add(e.dataTransfer.files); };
+$('tool').onchange = () => {
+  const t = $('tool').value;
+  $('option').hidden = !HINTS[t];
+  $('option').placeholder = HINTS[t] || '';
+  $('option').value = '';
+  files = files.filter((f) => (t === 'images') === f.type.startsWith('image/'));
+  draw();
+};
+
+function pageList(text, count) {
+  const out = [];
+  for (const part of text.split(',')) {
+    const m = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!m) throw new Error('Enter pages like 1,3,5-8.');
+    const a = Number(m[1]), b = Number(m[2] || m[1]);
+    if (a < 1 || b < a || b > count) throw new Error(`Page numbers must be between 1 and ${count}.`);
+    for (let n = a; n <= b; n++) out.push(n - 1);
+  }
+  return out;
+}
+
+async function copy(source, indexes, target) {
+  target = target || await PDFDocument.create();
+  (await target.copyPages(source, indexes)).forEach((p) => target.addPage(p));
+  return target;
+}
+
+const toJpg = (canvas, q) => new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', q));
+
+async function render(file, scale, each) {
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+  for (let n = 1; n <= pdf.numPages; n++) {
+    $('status').textContent = `${file.name}: page ${n} of ${pdf.numPages}`;
+    const page = await pdf.getPage(n);
+    const view = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = view.width;
+    canvas.height = view.height;
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport: view }).promise;
+    await each(canvas, n, view.width / scale, view.height / scale);
+  }
+  await pdf.destroy();
+}
+
+async function imagesToPdf() {
+  const doc = await PDFDocument.create();
+  for (const file of files) {
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0);
+    const image = await doc.embedJpg(await (await toJpg(canvas, 0.92)).arrayBuffer());
+    // A4 page, turned to match the picture
+    const size = bitmap.width > bitmap.height ? [842, 595] : [595, 842];
+    const fit = image.scaleToFit(size[0] - 40, size[1] - 40);
+    doc.addPage(size).drawImage(image, { x: (size[0] - fit.width) / 2, y: (size[1] - fit.height) / 2, ...fit });
+  }
+  return doc;
+}
+
+// Draw text at a position as the reader sees it, even on rotated pages
+function write(page, text, vx, vy, options, tilt = 0) {
+  const a = ((page.getRotation().angle % 360) + 360) % 360;
+  const { width: w, height: h } = page.getSize();
+  const [x, y] = { 0: [vx, vy], 90: [w - vy, vx], 180: [w - vx, h - vy], 270: [vy, h - vx] }[a];
+  page.drawText(text, { ...options, x, y, rotate: degrees(a + tilt) });
+}
+
+async function process(file, tool, value, save) {
+  const base = file.name.replace(/\.pdf$/i, '');
+  if (tool === 'jpg') {
+    return render(file, 2, async (canvas, n) => save(`${base}-page-${n}.jpg`, await toJpg(canvas, 0.92)));
+  }
+  if (tool === 'compress') {
+    const out = await PDFDocument.create();
+    await render(file, 1.4, async (canvas, n, w, h) => {
+      const image = await out.embedJpg(await (await toJpg(canvas, 0.6)).arrayBuffer());
+      out.addPage([w, h]).drawImage(image, { x: 0, y: 0, width: w, height: h });
+    });
+    const bytes = await out.save();
+    if (bytes.length >= file.size) return save(`${base}-original.pdf`, file);
+    return save(`${base}-compressed.pdf`, bytes);
+  }
+  const doc = await PDFDocument.load(await file.arrayBuffer());
+  const count = doc.getPageCount();
+  if (tool === 'split') {
+    for (let i = 0; i < count; i++) save(`${base}-page-${i + 1}.pdf`, await (await copy(doc, [i])).save());
+    return;
+  }
+  if (tool === 'extract') return save(`${base}-pages.pdf`, await (await copy(doc, pageList(value, count))).save());
+  if (tool === 'remove') {
+    const drop = new Set(pageList(value, count));
+    const keep = doc.getPageIndices().filter((i) => !drop.has(i));
+    if (!keep.length) throw new Error('You cannot delete every page.');
+    return save(`${base}-edited.pdf`, await (await copy(doc, keep)).save());
+  }
+  if (tool === 'rotate') {
+    if (!['90', '180', '270'].includes(value)) throw new Error('Enter 90, 180 or 270.');
+    doc.getPages().forEach((p) => p.setRotation(degrees((p.getRotation().angle + Number(value)) % 360)));
+  } else {
+    const font = await doc.embedFont(StandardFonts.HelveticaBold);
+    doc.getPages().forEach((page, i) => {
+      const size = page.getSize();
+      const turned = page.getRotation().angle % 180 !== 0;
+      const w = turned ? size.height : size.width;
+      const h = turned ? size.width : size.height;
+      if (tool === 'number') {
+        write(page, `${i + 1} / ${count}`, w / 2 - 15, 20, { font, size: 11 });
+      } else {
+        const fontSize = Math.min(60, w * 0.8 / font.widthOfTextAtSize(value, 1));
+        const half = font.widthOfTextAtSize(value, fontSize) * 0.354;
+        write(page, value, w / 2 - half, h / 2 - half, { font, size: fontSize, color: rgb(0.5, 0.5, 0.5), opacity: 0.35 }, 45);
+      }
+    });
+  }
+  return save(`${base}-${tool}.pdf`, await doc.save());
+}
+
+$('run').onclick = async () => {
+  const tool = $('tool').value;
+  const value = $('option').value.trim();
+  if (!files.length) { $('status').textContent = 'Please add files first.'; return; }
+  if (HINTS[tool] && !value) { $('status').textContent = 'Please fill in the option box.'; return; }
+  $('run').disabled = true;
+  const results = [];
+  const save = (name, data) => results.push({ name, data });
+  let current = '';
+  try {
+    $('status').textContent = 'Processing...';
+    if (tool === 'images') {
+      save('images.pdf', await (await imagesToPdf()).save());
+    } else if (tool === 'merge') {
+      const out = await PDFDocument.create();
+      for (const file of files) {
+        current = file.name;
+        const doc = await PDFDocument.load(await file.arrayBuffer());
+        await copy(doc, doc.getPageIndices(), out);
+      }
+      save('merged.pdf', await out.save());
+    } else {
+      for (const [i, file] of files.entries()) {
+        current = file.name;
+        // Number prefix keeps files with the same name apart
+        await process(file, tool, value, (name, data) => save(files.length > 1 ? `${i + 1}-${name}` : name, data));
+      }
+    }
+    let { name, data } = results[0];
+    if (results.length > 1) {
+      const zip = new JSZip();
+      results.forEach((r) => zip.file(r.name, r.data));
+      name = 'pdf-tools.zip';
+      data = await zip.generateAsync({ type: 'blob' });
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([data]));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    $('status').textContent = 'Done. Your download has started.';
+  } catch (err) {
+    $('status').textContent = (current ? current + ': ' : '') + (/encrypted/i.test(err.message) ? 'This PDF is password protected.' : err.message);
+  } finally {
+    $('run').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
