@@ -156,7 +156,7 @@ body.side-collapsed .side-nav{padding-top:10px;border-top:1px solid rgba(255,255
 <script>
 /* App mode: on when opened from the app launcher or as an installed app. The website stays unchanged. */
 (function () {
-  var app = /[?&]app=1/.test(location.search) ||
+  var app = /[?&]app=1/.test(location.search) || /; wv\)/.test(navigator.userAgent) ||
     window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
   try {
     if (app) sessionStorage.setItem('ltApp', '1');
@@ -940,6 +940,63 @@ if (document.documentElement.classList.contains('app')) {
     if (icon) icon.innerHTML = icons[route];
   });
   document.querySelector('.tabbar [data-route="bulk"]').classList.add('mid');
+}
+</script>
+<style>
+/* ===== App home: same layout as the customer app ===== */
+html.app .hero{background:none;box-shadow:none;border-radius:0;padding:6px 0 0}
+html.app .hero .bar{background:#2b2e39}
+html.app .stats{grid-template-columns:repeat(3,1fr);align-items:end;gap:10px;padding:16px;border-radius:22px;background:linear-gradient(145deg,#153a7a,#091c45);box-shadow:0 14px 40px -12px rgba(255,138,0,.35)}
+html.app .stats .stat{background:none;border:0;padding:0;text-align:center;min-width:0}
+html.app .stats .stat small{color:#c3d2f0;text-transform:none;letter-spacing:0}
+html.app .stats .stat b{color:#fff;font-size:.9rem;overflow-wrap:anywhere}
+html.app .stats .stat:first-child{grid-column:1/-1;text-align:left}
+html.app .stats .stat:first-child b{font-size:1.7rem}
+html.app .stats .stat:not(:first-child){display:flex;flex-direction:column;justify-content:flex-end}
+html.app .stats .stat:not(:first-child)::after{content:"";display:block;height:var(--h,6px);margin-top:6px;border-radius:10px;background:#ff8a00;transition:height .5s}
+html.app .stats .stat:nth-child(3)::after{background:#38bdf8}
+html.app .stats .stat:nth-child(4)::after{background:#22c55e}
+.lt-services{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
+.lt-services h3{grid-column:1/-1;margin:0}
+.lt-services a{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.74rem;font-weight:700;text-align:center;color:#f2f3f7;text-decoration:none}
+.lt-services i{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#23252f;font-style:normal;font-size:1.5rem}
+/* Recent entries as cards: date and mobile, amount and status */
+html.app .recent-table thead{display:none}
+html.app .recent-table,html.app .recent-table tbody{display:block;width:100%;min-width:0}
+html.app .recent-table tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid #343743}
+html.app .recent-table td{display:block;padding:0;border:0;background:none!important}
+html.app .recent-table td[colspan]{grid-column:1/-1}
+html.app .recent-table td:nth-child(2){grid-area:1/1;font-weight:700}
+html.app .recent-table td:nth-child(4){grid-area:1/2;text-align:right;font-weight:700}
+html.app .recent-table td:nth-child(1){grid-area:2/1;font-size:.8rem;color:#a9adba}
+html.app .recent-table td:nth-child(6){grid-area:2/2;text-align:right}
+html.app .recent-table td:nth-child(3),html.app .recent-table td:nth-child(5){display:none}
+</style>
+<script>
+/* App only: shortcuts and bar chart on the home screen */
+if (document.documentElement.classList.contains('app')) {
+  var stats = document.querySelector('#vendorAccountSection .stats');
+
+  var box = document.createElement('div');
+  box.className = 'lt-services';
+  box.innerHTML = '<h3>What do you need today?</h3>' + [
+    ['#/records', '📋', 'Records'],
+    ['#/bulk', '✅', 'Pay All'],
+    ['pdf-tools.html', '📄', 'PDF Tools'],
+    ['#/password', '🔑', 'Password']
+  ].map(function (s) {
+    return '<a href="' + s[0] + '"><i>' + s[1] + '</i>' + s[2] + '</a>';
+  }).join('');
+  stats.after(box);
+
+  var values = ['vCommission', 'vPayable', 'vPaid'].map(function (id) { return document.getElementById(id); });
+  var drawBars = function () {
+    var numbers = values.map(function (el) { return Math.abs(parseFloat(el.textContent.replace(/[^0-9.-]/g, ''))) || 0; });
+    var max = Math.max.apply(null, numbers) || 1;
+    values.forEach(function (el, i) { el.parentElement.style.setProperty('--h', Math.round(6 + 54 * numbers[i] / max) + 'px'); });
+  };
+  new MutationObserver(drawBars).observe(stats, { childList: true, characterData: true, subtree: true });
+  drawBars();
 }
 </script>
 <script type="module" src="chatbot.js"></script>
