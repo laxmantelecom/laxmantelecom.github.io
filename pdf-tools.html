@@ -343,6 +343,15 @@ function wordScore(typed, word) {
 function search(query) {
   const typed = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !['pdf', 'to', 'ko', 'se', 'ka', 'me', 'mein', 'karna', 'karo'].includes(w));
   if (!typed.length) return null;
+  // One letter: tools with a word starting with it come first, then names containing it
+  if (typed.length === 1 && typed[0].length === 1) {
+    const letter = typed[0];
+    const rank = ([tool]) => {
+      const words = tool.split('|')[1].toLowerCase().split(' ').filter((w) => w !== 'pdf');
+      return words.some((w) => w.startsWith(letter)) ? 2 : words.join(' ').includes(letter) ? 1 : 0;
+    };
+    return allTools.filter(rank).sort((x, y) => rank(y) - rank(x)).map(([tool, colour]) => ({ tool, colour }));
+  }
   // "pdf to excel" and "excel to pdf" are different tools
   const fromPdf = /^\s*pdf\s+(to|se)\s/i.test(query);
   const toPdf = /\s(to|se)\s+pdf\s*$/i.test(query);
@@ -362,9 +371,9 @@ $('home').prepend(results);
 $('search').oninput = () => {
   const found = search($('search').value);
   results.hidden = !found;
-  [...$('home').children].slice(1).forEach((section) => { section.hidden = !!found; });
+  [...$('home').children].slice(1).forEach((section) => { section.hidden = !!found?.length; });
   if (!found) return;
-  results.innerHTML = `<h2>${found.length ? 'Best matches' : 'No matching tool. Try another word.'}</h2><div class="cards"></div>`;
+  results.innerHTML = `<h2>${found.length ? 'Best matches' : 'No exact match. All tools are shown below.'}</h2><div class="cards"></div>`;
   found.forEach(({ tool, colour }) => {
     const [id, name, , info] = tool.split('|');
     const card = document.createElement('button');
