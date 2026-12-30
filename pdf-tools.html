@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
 <title>PDF Tools | LAXMAN TELECOM</title>
 <style>
   :root{--ink:#14151a;--cream:#faf6f0;--orange:#ff8a00}
@@ -69,6 +70,9 @@
   .card{position:relative}
   #extra select,#extra input,#extra button,#result button{width:100%;margin-top:10px}
   #result{white-space:pre-wrap;line-height:1.6;max-height:420px;overflow:auto}
+  #incoming{background:#fff;border:2px solid var(--orange);border-radius:20px;padding:22px;margin-bottom:20px}
+  #incoming button{display:block;width:100%;margin-top:10px;padding:16px;font-weight:700;font-size:17px}
+  @media(max-width:600px){ .topbar,nav>button,.brand small{display:none} .hero{padding:20px 14px} .cards{grid-template-columns:1fr 1fr} .card{padding:12px} }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
@@ -80,6 +84,7 @@
 </header>
 <section class="hero" id="hero"><h1>Every PDF tool, <b>in one place</b></h1><div>Merge, convert, edit and secure your documents quickly and privately.</div><input id="search" type="search" placeholder="Search a tool..."></section>
 <main>
+<div id="incoming" hidden></div>
 <div id="home"></div>
 <div id="work" hidden>
 <div class="stage"><select id="tool">
@@ -122,7 +127,12 @@
 auth.onAuthStateChanged((user) => {
   if (!user) { location.replace('official-login.html'); return; }
   getRoles(user).then((r) => {
-    if (r.admin) document.body.style.visibility = 'visible';
+    if (r.admin || r.staff) {
+      document.body.style.visibility = 'visible';
+      if (!r.admin) document.querySelector('nav .login').setAttribute('href', 'shop-ledger.html');
+      if (!r.admin) document.querySelector('nav .login').textContent = 'My Dashboard';
+      receiveShared();
+    }
     else location.replace('official-login.html');
   });
 });
@@ -549,6 +559,42 @@ async function intelligence(tool) {
   $('status').textContent = `${title} is ready.`;
 }
 
+// Files shared into the app (for example from WhatsApp)
+async function receiveShared() {
+  if (!('caches' in window)) return;
+  const cache = await caches.open('shared-files');
+  const keys = [...await cache.keys()].sort((a, b) => a.url.localeCompare(b.url, undefined, { numeric: true }));
+  if (!keys.length) return;
+  const shared = await Promise.all(keys.map(async (key) => {
+    const res = await cache.match(key);
+    return new File([await res.blob()], decodeURIComponent(res.headers.get('X-Name')), { type: res.headers.get('Content-Type') });
+  }));
+  const pdfs = shared.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+  const box = $('incoming');
+  box.innerHTML = `<h2>${shared.length} file(s) received. What would you like to do?</h2>`;
+  const choose = (label, id, list) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = async () => {
+      await caches.delete('shared-files');
+      box.hidden = true;
+      $('hero').hidden = document.querySelector('.pills').hidden = $('home').hidden = false;
+      if (id) { show(id, label); add(list); }
+    };
+    box.append(b);
+  };
+  if (pdfs.length) {
+    choose('Merge PDF', 'merge', pdfs);
+    choose('Compress PDF', 'compress', pdfs);
+    choose('Organize Pages', 'organize', pdfs);
+    choose('PDF to JPG', 'jpg', pdfs);
+  } else choose('JPG to PDF', 'images', shared);
+  choose('Cancel', null);
+  box.hidden = false;
+  $('hero').hidden = document.querySelector('.pills').hidden = $('home').hidden = true;
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(() => {});
+
 $('back').onclick = () => { files = []; pages = []; $('work').hidden = true; $('home').hidden = $('hero').hidden = document.querySelector('.pills').hidden = false; };
 
 // Opens the print window; "Save as PDF" there gives a sharp file with selectable text
@@ -879,6 +925,15 @@ $('run').onclick = async () => {
     link.href = URL.createObjectURL(new Blob([data]));
     link.download = name;
     link.click();
+    const out = new File([data], name, { type: name.endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream' });
+    $('result').innerHTML = '';
+    if (navigator.canShare?.({ files: [out] })) {
+      const send = document.createElement('button');
+      send.textContent = 'Share file (WhatsApp, print)';
+      send.style.cssText = 'width:100%;padding:16px;font-weight:700';
+      send.onclick = () => navigator.share({ files: [out] }).catch(() => {});
+      $('result').append(send);
+    }
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     $('status').textContent = 'Done. Your download has started.';
   } catch (err) {
