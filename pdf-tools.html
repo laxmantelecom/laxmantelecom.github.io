@@ -37,8 +37,6 @@
   footer{text-align:center;color:#777;font-size:13px;padding:24px}
 
   h1,h2,.brand b{font-family:'Bricolage Grotesque','Figtree',sans-serif}
-  .topbar{background:var(--ink);color:#aab0bf;font-size:13px;padding:8px 5%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
-  .topbar a{color:inherit;border:0;padding:0}
   header{background:var(--cream);color:var(--ink);border-bottom:1px solid #e8e0d4;position:sticky;top:0;z-index:20;padding:10px 5%;flex-wrap:wrap;gap:8px}
   .brand{display:flex;gap:12px;align-items:center;cursor:pointer}
   .brand img{width:52px;height:52px;border-radius:50%} .brand b{display:block;font-size:20px} .brand small{color:#777}
@@ -72,12 +70,11 @@
   #result{white-space:pre-wrap;line-height:1.6;max-height:420px;overflow:auto}
   #incoming{background:#fff;border:2px solid var(--orange);border-radius:20px;padding:22px;margin-bottom:20px}
   #incoming button{display:block;width:100%;margin-top:10px;padding:16px;font-weight:700;font-size:17px}
-  @media(max-width:600px){ .topbar,nav>button,.brand small{display:none} .hero{padding:20px 14px} .cards{grid-template-columns:1fr 1fr} .card{padding:12px} }
+  @media(max-width:600px){ nav>button,.brand small{display:none} .hero{padding:20px 14px} .cards{grid-template-columns:1fr 1fr} .card{padding:12px} }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<div class="topbar"><span>📞 <a href="tel:+919041880370">+91 90418-80370</a> &nbsp;|&nbsp; 📍 Puneet Nagar, Ludhiana</span><span>Mon - Sat: 3 PM - 10 PM &nbsp;|&nbsp; Sunday: 8 AM - 1 PM, 3 PM - 10 PM</span></div>
 <header>
   <div class="brand" id="brand"><img src="laxman-telecom-icon-round.png" alt="Laxman Telecom logo"><span><b>LAXMAN TELECOM</b><small>Your Trusted Digital Service Center</small></span></div>
   <nav id="nav"></nav>
@@ -109,7 +106,7 @@
 <aside><button id="back">← All tools</button><h1 id="title"></h1><input id="option" hidden><label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label><div id="extra"></div><button id="run">Process &amp; Download</button><p id="status" role="status"></p></aside>
 </div>
 </main>
-<footer>© LAXMAN TELECOM, Puneet Nagar, Ludhiana. Your files are processed on this device and are not uploaded.</footer>
+<footer>© LAXMAN TELECOM. Your files are processed on this device and are not uploaded.</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
