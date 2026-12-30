@@ -73,6 +73,12 @@
   #incoming{background:#fff;border:2px solid var(--orange);border-radius:20px;padding:22px;margin-bottom:20px}
   #incoming button{display:block;width:100%;margin-top:10px;padding:16px;font-weight:700;font-size:17px}
   @media(max-width:600px){ .topbar,nav>button,.brand small{display:none} .hero{padding:20px 14px} .cards{grid-template-columns:1fr 1fr} .card{padding:12px} }
+  #waOpen{width:100%;margin-top:12px;padding:16px;font-weight:800;border:2px solid #1f8f4e;color:#1f8f4e}
+  #waPanel{border:1px solid #e8e0d4;border-radius:14px;padding:12px;margin-top:12px}
+  #waList{max-height:50vh;overflow:auto;margin:10px 0}
+  #waList label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+  #waList small{display:block;color:#777}
+  #waPanel>button{margin:4px 4px 0 0}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
@@ -105,7 +111,7 @@
     <option value="text">PDF to Text</option>
     <option value="word">PDF to Word (text only)</option>
     <option value="ocr">OCR scanned PDF to Text</option>
-  </select><label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol><div id="result"></div></div>
+  </select><label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label><button id="waOpen" hidden>Pick PDFs from WhatsApp folder</button><div id="waPanel" hidden><select id="waDays"><option value="1">Today</option><option value="2">Today and yesterday</option><option value="7">Last 7 days</option><option value="0">All files</option></select> <label><input type="checkbox" id="waAll"> Select all</label><div id="waList"></div><button id="waAdd">Add selected</button> <button id="waFolder">Change folder</button></div><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol><div id="result"></div></div>
 <aside><button id="back">← All tools</button><h1 id="title"></h1><input id="option" hidden><label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label><div id="extra"></div><button id="run">Process &amp; Download</button><p id="status" role="status"></p></aside>
 </div>
 </main>
@@ -140,7 +146,7 @@ auth.onAuthStateChanged((user) => {
 const $ = (id) => document.getElementById(id);
 const { PDFDocument, StandardFonts, degrees, rgb } = PDFLib;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-const HINTS = { extract: 'Pages in the order you want, e.g. 3,1,5-8', remove: 'Pages to delete, e.g. 2,4-6', rotate: 'Angle: 90, 180 or 270', watermark: 'Watermark text (English)', crop: 'Margin to cut from every side, in mm (e.g. 10)' };
+const HINTS = { extract: 'Pages in the order you want, e.g. 3,1,5-8', remove: 'Pages to delete, e.g. 2,4-6', watermark: 'Watermark text (any language)', crop: 'Margin to cut from every side, in mm (e.g. 10)' };
 let files = [];
 
 let pages = []; // used by "Organize pages"
@@ -433,6 +439,19 @@ let steps = [];
 const saved = () => { try { return JSON.parse(localStorage.getItem('pdfWorkflows')) || {}; } catch (e) { return {}; } };
 const LANGS = { en: 'English', hi: 'Hindi', bn: 'Bengali', mr: 'Marathi', ta: 'Tamil', te: 'Telugu', kn: 'Kannada', ar: 'Arabic', fr: 'French', de: 'German', es: 'Spanish' };
 
+// Drop-down settings shown beside a tool: [element id, label, [value, text] pairs]
+const LAYOUT = ['layout', 'Layout', [['one', 'One image per page'], ['two', 'Two per A4 page (ID front and back)']]];
+const CHOICES = {
+  images: [LAYOUT], scan: [LAYOUT],
+  compress: [['level', 'Size and quality', [['medium', 'Balanced'], ['low', 'Smallest file'], ['high', 'Best quality']]]],
+  rotate: [['angle', 'Turn', [['90', 'Right'], ['270', 'Left'], ['180', 'Upside down']]]],
+  number: [['spot', 'Position', [['center', 'Bottom centre'], ['right', 'Bottom right']]]],
+  stamp: [['spot', 'Position', [['right', 'Bottom right'], ['left', 'Bottom left'], ['center', 'Bottom centre']]],
+    ['size', 'Size', [['150', 'Medium'], ['100', 'Small'], ['220', 'Large']]],
+    ['on', 'Pages', [['last', 'Last page'], ['first', 'First page'], ['all', 'All pages']]]]
+};
+const choice = (id, fallback) => $(id)?.value || fallback;
+
 function renderExtra(id) {
   const box = $('extra');
   box.innerHTML = '';
@@ -442,6 +461,12 @@ function renderExtra(id) {
     box.innerHTML = `From<select id="from">${options}</select>To<select id="to">${options}</select>`;
     $('to').value = 'hi';
   }
+  (CHOICES[id] || []).forEach(([key, text, list]) => {
+    const select = document.createElement('select');
+    select.id = key;
+    list.forEach(([value, name]) => select.add(new Option(name, value)));
+    box.append(text, select);
+  });
   if (id !== 'workflow') return;
   box.innerHTML = `<label><input type="checkbox" id="mergeFirst" style="width:auto" checked> Merge all files first</label>
     <select id="step"><option value="">+ Add a step</option>${Object.entries(STEPS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
@@ -571,7 +596,12 @@ async function receiveShared() {
   }));
   const pdfs = shared.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
   const box = $('incoming');
-  box.innerHTML = `<h2>${shared.length} file(s) received. What would you like to do?</h2>`;
+  box.innerHTML = `<h2>${shared.length} file(s) received</h2><ol></ol><p>To add more, go back to WhatsApp and share the next file. When all files are here, choose a tool.</p>`;
+  shared.forEach((file) => {
+    const item = document.createElement('li');
+    item.textContent = file.name;
+    box.querySelector('ol').append(item);
+  });
   const choose = (label, id, list) => {
     const b = document.createElement('button');
     b.textContent = label;
@@ -589,7 +619,7 @@ async function receiveShared() {
     choose('Organize Pages', 'organize', pdfs);
     choose('PDF to JPG', 'jpg', pdfs);
   } else choose('JPG to PDF', 'images', shared);
-  choose('Cancel', null);
+  choose('Clear received files', null);
   box.hidden = false;
   $('hero').hidden = document.querySelector('.pills').hidden = $('home').hidden = true;
 }
@@ -653,6 +683,8 @@ $('files').onchange = (e) => { add(e.target.files); e.target.value = ''; };
 $('drop').ondragover = (e) => e.preventDefault();
 $('drop').ondrop = (e) => { e.preventDefault(); add(e.dataTransfer.files); };
 $('tool').onchange = () => {
+  $('waPanel').hidden = true;
+  $('waOpen').hidden = !('showDirectoryPicker' in window) || accepted() !== '.pdf';
   const t = $('tool').value;
   $('option').hidden = !HINTS[t];
   $('option').placeholder = HINTS[t] || '';
@@ -662,6 +694,83 @@ $('tool').onchange = () => {
   pages = [];
   if (t === 'organize') expand(files);
   else draw();
+};
+
+// ---------- WhatsApp folder ----------
+let waFiles = [];
+
+// The chosen folder is remembered in this browser (IndexedDB)
+function waStore(mode, action) {
+  return new Promise((ok, fail) => {
+    const open = indexedDB.open('pdfTools', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('folders');
+    open.onerror = () => fail(open.error);
+    open.onsuccess = () => {
+      const request = action(open.result.transaction('folders', mode).objectStore('folders'));
+      request.onsuccess = () => ok(request.result);
+      request.onerror = () => fail(request.error);
+    };
+  });
+}
+
+async function waFolder(forceNew) {
+  const saved = forceNew ? null : await waStore('readonly', (s) => s.get('whatsapp')).catch(() => null);
+  if (saved && (await saved.requestPermission({ mode: 'read' })) === 'granted') return saved;
+  const folder = await showDirectoryPicker({ mode: 'read' });
+  await waStore('readwrite', (s) => s.put(folder, 'whatsapp')).catch(() => {});
+  return folder;
+}
+
+async function waLoad(forceNew) {
+  try {
+    const folder = await waFolder(forceNew);
+    $('status').textContent = 'Reading the folder...';
+    waFiles = [];
+    for await (const entry of folder.values()) {
+      if (entry.kind === 'file' && /\.pdf$/i.test(entry.name)) waFiles.push(await entry.getFile());
+    }
+    waFiles.sort((a, b) => b.lastModified - a.lastModified); // newest first
+    $('waPanel').hidden = false;
+    waDraw();
+    $('status').textContent = waFiles.length ? '' : 'No PDF found here. Use "Change folder".';
+  } catch (e) {
+    $('status').textContent = e.name === 'AbortError' ? '' : 'Could not open the folder: ' + e.message;
+  }
+}
+
+function waDraw() {
+  const days = Number($('waDays').value);
+  const from = days ? new Date().setHours(0, 0, 0, 0) - (days - 1) * 86400000 : 0;
+  $('waAll').checked = false;
+  $('waList').innerHTML = '';
+  waFiles.forEach((file, i) => {
+    if (file.lastModified < from) return;
+    const row = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = i;
+    const text = document.createElement('span');
+    text.textContent = file.name;
+    const time = document.createElement('small');
+    time.textContent = new Date(file.lastModified).toLocaleString('en-IN');
+    text.append(time);
+    row.append(box, text);
+    $('waList').append(row);
+  });
+  if (!$('waList').children.length) $('waList').textContent = 'No PDF for these dates.';
+}
+
+$('waOpen').onclick = () => waLoad(false);
+$('waFolder').onclick = () => waLoad(true);
+$('waDays').onchange = waDraw;
+$('waAll').onchange = () => $('waList').querySelectorAll('input').forEach((box) => { box.checked = $('waAll').checked; });
+$('waAdd').onclick = () => {
+  // Oldest first, so merged pages follow the order in which the files arrived
+  const picked = [...$('waList').querySelectorAll('input:checked')].map((box) => waFiles[box.value]).reverse();
+  if (!picked.length) { $('status').textContent = 'Tick at least one file.'; return; }
+  $('waPanel').hidden = true;
+  $('status').textContent = `${picked.length} file(s) added.`;
+  add(picked);
 };
 
 function pageList(text, count) {
@@ -701,7 +810,9 @@ async function render(file, scale, each, password) {
 
 async function imagesToPdf() {
   const doc = await PDFDocument.create();
-  for (const file of files) {
+  const two = choice('layout', 'one') === 'two';
+  let sheet;
+  for (const [i, file] of files.entries()) {
     const bitmap = await createImageBitmap(file);
     const canvas = document.createElement('canvas');
     canvas.width = bitmap.width;
@@ -711,6 +822,12 @@ async function imagesToPdf() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(bitmap, 0, 0);
     const image = await doc.embedJpg(await (await toJpg(canvas, 0.92)).arrayBuffer());
+    if (two) {
+      if (i % 2 === 0) sheet = doc.addPage([595, 842]);
+      const half = image.scaleToFit(555, 391);
+      sheet.drawImage(image, { x: (595 - half.width) / 2, y: (i % 2 ? 0 : 421) + (421 - half.height) / 2, ...half });
+      continue;
+    }
     // A4 page, turned to match the picture
     const size = bitmap.width > bitmap.height ? [842, 595] : [595, 842];
     const fit = image.scaleToFit(size[0] - 40, size[1] - 40);
@@ -719,12 +836,45 @@ async function imagesToPdf() {
   return doc;
 }
 
-// Draw text at a position as the reader sees it, even on rotated pages
-function write(page, text, vx, vy, options, tilt = 0) {
-  const a = ((page.getRotation().angle % 360) + 360) % 360;
-  const { width: w, height: h } = page.getSize();
-  const [x, y] = { 0: [vx, vy], 90: [w - vy, vx], 180: [w - vx, h - vy], 270: [vy, h - vx] }[a];
-  page.drawText(text, { ...options, x, y, rotate: degrees(a + tilt) });
+// Page size as the reader sees it, even on rotated or cropped pages
+function seen(page) {
+  const angle = ((page.getRotation().angle % 360) + 360) % 360;
+  const box = page.getCropBox();
+  return angle % 180 ? { angle, box, w: box.height, h: box.width } : { angle, box, w: box.width, h: box.height };
+}
+
+// Converts a position seen by the reader into PDF drawing options
+function place(page, vx, vy, tilt = 0) {
+  const { angle, box } = seen(page);
+  const [x, y] = { 0: [vx, vy], 90: [box.width - vy, vx], 180: [box.width - vx, box.height - vy], 270: [vy, box.height - vx] }[angle];
+  return { x: box.x + x, y: box.y + y, rotate: degrees(angle + tilt) };
+}
+
+// Watermark text is drawn as a picture, so Hindi and Punjabi also work
+function textImage(text) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const font = 'bold 100px sans-serif';
+  ctx.font = font;
+  canvas.width = Math.ceil(ctx.measureText(text).width) + 20;
+  canvas.height = 150;
+  ctx.font = font;
+  ctx.fillStyle = '#808080';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 10, 75);
+  return canvas.toDataURL('image/png');
+}
+
+// A real .docx file with the text of the PDF, one paragraph per line
+async function makeDocx(rows) {
+  const safe = (t) => t.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const body = rows.map((r) => `<w:p><w:r><w:t xml:space="preserve">${safe(r.join(' '))}</w:t></w:r></w:p>`).join('');
+  const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+  zip.file('_rels/.rels', `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  zip.file('word/document.xml', `${head}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`);
+  return zip.generateAsync({ type: 'uint8array' });
 }
 
 async function process(file, tool, value, save) {
@@ -736,6 +886,7 @@ async function process(file, tool, value, save) {
     XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(await readRows(file)), 'PDF');
     return save(`${base}.xlsx`, XLSX.write(book, { type: 'array', bookType: 'xlsx' }));
   }
+  if (tool === 'word') return save(`${base}.docx`, await makeDocx(await readRows(file)));
   if (tool === 'markdown') {
     const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
     const items = [];
@@ -769,8 +920,9 @@ async function process(file, tool, value, save) {
   }
   if (tool === 'compress') {
     const out = await PDFDocument.create();
-    await render(file, 1.4, async (canvas, n, w, h) => {
-      const image = await out.embedJpg(await (await toJpg(canvas, 0.6)).arrayBuffer());
+    const [scale, quality] = { low: [1, 0.45], medium: [1.4, 0.6], high: [2, 0.8] }[choice('level', 'medium')];
+    await render(file, scale, async (canvas, n, w, h) => {
+      const image = await out.embedJpg(await (await toJpg(canvas, quality)).arrayBuffer());
       out.addPage([w, h]).drawImage(image, { x: 0, y: 0, width: w, height: h });
     });
     const bytes = await out.save();
@@ -798,7 +950,7 @@ async function process(file, tool, value, save) {
     await worker.terminate();
     return save(`${base}-ocr.txt`, text);
   }
-  if (tool === 'text' || tool === 'word') {
+  if (tool === 'text') {
     const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
     let text = '';
     for (let n = 1; n <= pdf.numPages; n++) {
@@ -807,9 +959,7 @@ async function process(file, tool, value, save) {
     }
     await pdf.destroy();
     if (!text.trim()) throw new Error('No text found. Use OCR for scanned PDFs.');
-    if (tool === 'text') return save(`${base}.txt`, text);
-    const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    return save(`${base}.doc`, `<html><head><meta charset="utf-8"></head><body><div style="white-space:pre-wrap">${safe}</div></body></html>`);
+    return save(`${base}.txt`, text);
   }
   const doc = await PDFDocument.load(await file.arrayBuffer());
   const count = doc.getPageCount();
@@ -839,24 +989,31 @@ async function process(file, tool, value, save) {
     if (!picture) throw new Error('Choose a signature or stamp image.');
     const data = await picture.arrayBuffer();
     const image = picture.type === 'image/png' ? await doc.embedPng(data) : await doc.embedJpg(data);
-    const page = doc.getPages()[count - 1];
-    const box = page.getCropBox();
-    const fit = image.scaleToFit(150, 80);
-    page.drawImage(image, { x: box.x + box.width - fit.width - 36, y: box.y + 36, ...fit });
-  } else {
+    const size = Number(choice('size', '150'));
+    const fit = image.scaleToFit(size, size * 0.6);
+    const which = choice('on', 'last');
+    const chosen = which === 'all' ? doc.getPages() : [doc.getPage(which === 'first' ? 0 : count - 1)];
+    chosen.forEach((page) => {
+      const { w } = seen(page);
+      const x = { left: 36, center: (w - fit.width) / 2, right: w - fit.width - 36 }[choice('spot', 'right')];
+      page.drawImage(image, { ...place(page, x, 36), ...fit });
+    });
+  } else if (tool === 'number') {
     const font = await doc.embedFont(StandardFonts.HelveticaBold);
     doc.getPages().forEach((page, i) => {
-      const size = page.getSize();
-      const turned = page.getRotation().angle % 180 !== 0;
-      const w = turned ? size.height : size.width;
-      const h = turned ? size.width : size.height;
-      if (tool === 'number') {
-        write(page, `${i + 1} / ${count}`, w / 2 - 15, 20, { font, size: 11 });
-      } else {
-        const fontSize = Math.min(60, w * 0.8 / font.widthOfTextAtSize(value, 1));
-        const half = font.widthOfTextAtSize(value, fontSize) * 0.354;
-        write(page, value, w / 2 - half, h / 2 - half, { font, size: fontSize, color: rgb(0.5, 0.5, 0.5), opacity: 0.35 }, 45);
-      }
+      const { w } = seen(page);
+      const x = choice('spot', 'center') === 'right' ? w - 70 : w / 2 - 15;
+      page.drawText(`${i + 1} / ${count}`, { ...place(page, x, 20), font, size: 11 });
+    });
+  } else {
+    const image = await doc.embedPng(textImage(value));
+    doc.getPages().forEach((page) => {
+      const { w, h } = seen(page);
+      const width = Math.min(0.85 * Math.min(w, h), 90 * image.width / image.height);
+      const height = width * image.height / image.width;
+      const x = w / 2 - (width - height) * 0.354;
+      const y = h / 2 - (width + height) * 0.354;
+      page.drawImage(image, { ...place(page, x, y, 45), width, height, opacity: 0.35 });
     });
   }
   return save(`${base}-${tool}.pdf`, await doc.save());
@@ -864,7 +1021,7 @@ async function process(file, tool, value, save) {
 
 $('run').onclick = async () => {
   const tool = $('tool').value;
-  const value = $('option').value.trim();
+  const value = tool === 'rotate' ? $('angle').value : $('option').value.trim();
   if (!files.length) { $('status').textContent = 'Please add files first.'; return; }
   if (HINTS[tool] && !value) { $('status').textContent = 'Please fill in the option box.'; return; }
   $('run').disabled = true;
