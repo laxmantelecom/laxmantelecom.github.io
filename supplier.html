@@ -943,60 +943,58 @@ if (document.documentElement.classList.contains('app')) {
 }
 </script>
 <style>
-/* ===== App home: same layout as the customer app ===== */
-html.app .hero{background:none;box-shadow:none;border-radius:0;padding:6px 0 0}
-html.app .hero .bar{background:#2b2e39}
-html.app .stats{grid-template-columns:repeat(3,1fr);align-items:end;gap:10px;padding:16px;border-radius:22px;background:linear-gradient(145deg,#153a7a,#091c45);box-shadow:0 14px 40px -12px rgba(255,138,0,.35)}
-html.app .stats .stat{background:none;border:0;padding:0;text-align:center;min-width:0}
-html.app .stats .stat small{color:#c3d2f0;text-transform:none;letter-spacing:0}
-html.app .stats .stat b{color:#fff;font-size:.9rem;overflow-wrap:anywhere}
-html.app .stats .stat:first-child{grid-column:1/-1;text-align:left}
-html.app .stats .stat:first-child b{font-size:1.7rem}
-html.app .stats .stat:not(:first-child){display:flex;flex-direction:column;justify-content:flex-end}
-html.app .stats .stat:not(:first-child)::after{content:"";display:block;height:var(--h,6px);margin-top:6px;border-radius:10px;background:#ff8a00;transition:height .5s}
-html.app .stats .stat:nth-child(3)::after{background:#38bdf8}
-html.app .stats .stat:nth-child(4)::after{background:#22c55e}
-.lt-services{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
-.lt-services h3{grid-column:1/-1;margin:0}
-.lt-services a{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.74rem;font-weight:700;text-align:center;color:#f2f3f7;text-decoration:none}
-.lt-services i{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#23252f;font-style:normal;font-size:1.5rem}
-/* Recent entries as cards: date and mobile, amount and status */
+/* ===== App home ===== */
+html.app body{background:#0d111c}
+html.app .sidebar,html.app #mpinLockOverlay{background:#0d111c}
+html.app .topbar a{display:none}
+html.app .topbar b{font-size:.95rem;letter-spacing:.4px}
+html.app .topbar button{margin-left:auto!important}
+html.app #vendorAccountSection{gap:18px}
+html.app .hero{background:linear-gradient(140deg,#ff9d1f,#ff6a00);color:#1a0f02;padding:22px;border-radius:26px;box-shadow:0 18px 40px -18px #ff7a00}
+html.app .hero h2{color:#1a0f02;font-size:1.05rem}
+html.app .hero .hint{display:none}
+html.app .hero .due-l,html.app .hero .bar-t{color:#4a2500;text-transform:none;letter-spacing:0}
+html.app .hero .due-l{margin-top:16px;font-size:.85rem}
+html.app .hero .due-v{font-size:2.6rem;overflow-wrap:anywhere}
+html.app .hero .bar{background:rgba(26,15,2,.22)}
+html.app .hero .bar i{background:#1a0f02}
+.lt-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lt-actions a{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.74rem;font-weight:700;color:#dfe3ee;text-decoration:none;text-align:center}
+.lt-actions i{display:grid;place-items:center;width:58px;height:58px;border-radius:20px;background:#171d2c;border:1px solid #252d42;color:#ffab3d}
+.lt-actions svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.app .stats{display:block;padding:4px 18px;border-radius:22px;background:#171d2c;border:1px solid #252d42}
+html.app .stats .stat{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;background:none;border:0;border-bottom:1px solid #252d42;border-radius:0}
+html.app .stats .stat:last-child{border-bottom:0}
+html.app .stats .stat small{text-transform:none;letter-spacing:0;font-size:.85rem;color:#9aa3b8}
+html.app .stats .stat b{margin:0;font-size:1.05rem;color:#fff}
+html.app .stats .stat:last-child b{color:#4ade80}
+html.app #vendorAccountSection .vcard{background:#171d2c;border:1px solid #252d42;border-radius:22px;padding:18px}
 html.app .recent-table thead{display:none}
 html.app .recent-table,html.app .recent-table tbody{display:block;width:100%;min-width:0}
-html.app .recent-table tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid #343743}
+html.app .recent-table tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid #252d42}
+html.app .recent-table tr:last-child{border-bottom:0}
 html.app .recent-table td{display:block;padding:0;border:0;background:none!important}
 html.app .recent-table td[colspan]{grid-column:1/-1}
 html.app .recent-table td:nth-child(2){grid-area:1/1;font-weight:700}
-html.app .recent-table td:nth-child(4){grid-area:1/2;text-align:right;font-weight:700}
-html.app .recent-table td:nth-child(1){grid-area:2/1;font-size:.8rem;color:#a9adba}
+html.app .recent-table td:nth-child(4){grid-area:1/2;text-align:right;font-weight:800}
+html.app .recent-table td:nth-child(1){grid-area:2/1;font-size:.78rem;color:#9aa3b8}
 html.app .recent-table td:nth-child(6){grid-area:2/2;text-align:right}
 html.app .recent-table td:nth-child(3),html.app .recent-table td:nth-child(5){display:none}
 </style>
 <script>
-/* App only: shortcuts and bar chart on the home screen */
+/* App only: quick actions under the due card */
 if (document.documentElement.classList.contains('app')) {
-  var stats = document.querySelector('#vendorAccountSection .stats');
-
-  var box = document.createElement('div');
-  box.className = 'lt-services';
-  box.innerHTML = '<h3>What do you need today?</h3>' + [
-    ['#/records', '📋', 'Records'],
-    ['#/bulk', '✅', 'Pay All'],
-    ['pdf-tools.html', '📄', 'PDF Tools'],
-    ['#/password', '🔑', 'Password']
+  var actions = document.createElement('div');
+  actions.className = 'lt-actions';
+  actions.innerHTML = [
+    ['#/records', 'Records', 'M7 3h10v18l-5-3-5 3zM10 8h4M10 12h4'],
+    ['#/bulk', 'Pay All', 'M20 6L9 17l-5-5'],
+    ['pdf-tools.html', 'PDF Tools', 'M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6'],
+    ['#/password', 'Password', 'M6 11h12v10H6zM9 11V7a3 3 0 016 0v4']
   ].map(function (s) {
-    return '<a href="' + s[0] + '"><i>' + s[1] + '</i>' + s[2] + '</a>';
+    return '<a href="' + s[0] + '"><i><svg viewBox="0 0 24 24"><path d="' + s[2] + '"/></svg></i>' + s[1] + '</a>';
   }).join('');
-  stats.after(box);
-
-  var values = ['vCommission', 'vPayable', 'vPaid'].map(function (id) { return document.getElementById(id); });
-  var drawBars = function () {
-    var numbers = values.map(function (el) { return Math.abs(parseFloat(el.textContent.replace(/[^0-9.-]/g, ''))) || 0; });
-    var max = Math.max.apply(null, numbers) || 1;
-    values.forEach(function (el, i) { el.parentElement.style.setProperty('--h', Math.round(6 + 54 * numbers[i] / max) + 'px'); });
-  };
-  new MutationObserver(drawBars).observe(stats, { childList: true, characterData: true, subtree: true });
-  drawBars();
+  document.querySelector('#vendorAccountSection .hero').after(actions);
 }
 </script>
 <script type="module" src="chatbot.js"></script>
