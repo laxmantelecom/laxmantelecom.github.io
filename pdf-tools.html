@@ -277,7 +277,17 @@ function dropdown(label, groups, narrow) {
     tools.forEach((t) => column.append(menuButton(t, colour)));
     details.lastChild.append(column);
   });
-  details.querySelector('summary').onclick = () => { const open = details.open; closeMenus(); details.open = open; };
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let closing;
+  details.onmouseenter = () => { if (!canHover) return; clearTimeout(closing); closeMenus(); details.open = true; };
+  // A short delay lets the pointer cross the gap between the title and the menu
+  details.onmouseleave = () => { if (canHover) closing = setTimeout(() => { details.open = false; }, 300); };
+  details.querySelector('summary').onclick = (e) => {
+    if (canHover && e.detail) { e.preventDefault(); details.open = true; return; }
+    const open = details.open;
+    closeMenus();
+    details.open = open;
+  };
   $('nav').append(details);
 }
 ['merge', 'split', 'compress'].forEach((id) => {
