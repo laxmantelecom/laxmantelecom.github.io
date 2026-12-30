@@ -67,7 +67,6 @@
   .pills button{border-radius:99px;padding:11px 22px;font-weight:600}
   .pills button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .card{position:relative}
-  .new{position:absolute;top:14px;right:14px;background:#e0f2ff;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700}
   #extra select,#extra input,#extra button,#result button{width:100%;margin-top:10px}
   #result{white-space:pre-wrap;line-height:1.6;max-height:420px;overflow:auto}
 </style>
@@ -313,9 +312,6 @@ dropdown('All PDF Tools', GROUPS);
 $('nav').insertAdjacentHTML('beforeend', '<a class="login" href="admin.html">Admin Panel</a>');
 document.addEventListener('click', (e) => { if (!e.target.closest('nav')) closeMenus(); });
 $('brand').onclick = () => $('back').onclick();
-document.querySelectorAll('#home .card').forEach((card) => {
-  if (/Workflow|Summarizer|Translate|Markdown/.test(card.textContent)) card.insertAdjacentHTML('beforeend', '<em class="new">New</em>');
-});
 const pills = document.createElement('div');
 pills.className = 'pills';
 ['All', 'Workflows', 'Organize PDF', 'Optimize PDF', 'Convert', 'Edit PDF', 'PDF Security', 'PDF Intelligence'].forEach((label) => {
