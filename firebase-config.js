@@ -42,30 +42,62 @@ function getRoles(user) {
     .then(([admin, staff, supplier, customer]) => ({ admin, staff, supplier, customer }));
 }
 
-// "Switch dashboard" box, shown on dashboards to people with more than one role
+// "Switch dashboard" links for people with more than one official role.
+// Desktop: in the sidebar above Logout. Mobile: a small row under the top bar.
+// The customer dashboard has no switcher, and "Customer" is never listed.
 auth.onAuthStateChanged((user) => {
-  const old = document.getElementById('roleSwitcher');
-  if (old) old.remove();
-  const page = location.pathname.split('/').pop();
-  const onDashboard = Object.values(ROLE_HOMES).some(([file]) => file === page);
-  if (!user || !onDashboard) return;
+  document.querySelectorAll('.role-switch').forEach((el) => el.remove());
+  const page = location.pathname.split('/').pop().replace(/\.html$/, '') + '.html';
+  const official = Object.keys(ROLE_HOMES).filter((k) => k !== 'customer');
+  if (!user || !official.some((k) => ROLE_HOMES[k][0] === page)) return;
   getRoles(user).then((roles) => {
-    const keys = Object.keys(ROLE_HOMES).filter((k) => roles[k]);
-    if (keys.length < 2) return;
-    const select = document.createElement('select');
-    select.id = 'roleSwitcher';
-    select.setAttribute('aria-label', 'Switch dashboard');
-    select.style.cssText = 'position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;padding:10px 12px;border-radius:999px;border:2px solid #ff8a00;background:#14151a;color:#fff;font-size:14px;';
-    keys.forEach((k) => {
+    const others = official.filter((k) => roles[k] && ROLE_HOMES[k][0] !== page);
+    document.querySelectorAll('.role-switch').forEach((el) => el.remove());
+    if (!others.length) return;
+
+    if (!document.getElementById('roleSwitchStyle')) {
+      const style = document.createElement('style');
+      style.id = 'roleSwitchStyle';
+      style.textContent = '.role-switch-bar{display:none}' +
+        '@media(max-width:900px){.role-switch-bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 0}' +
+        '.role-switch-bar a{padding:7px 14px;border:2px solid #ff8a00;border-radius:999px;background:#14151a;color:#fff;font-size:.85rem;font-weight:700;text-decoration:none}}';
+      document.head.appendChild(style);
+    }
+
+    const link = (k, parts) => {
       const [file, label] = ROLE_HOMES[k];
-      select.add(new Option('⇄ ' + label + ' Dashboard', file, false, file === page));
-    });
-    select.addEventListener('change', () => {
-      if (select.value === 'supplier.html') {
-        try { sessionStorage.setItem('supplierFreshLogin', user.uid); } catch (err) { /* storage blocked */ }
-      }
-      location.href = select.value;
-    });
-    document.body.appendChild(select);
+      const a = document.createElement('a');
+      a.href = file;
+      a.title = label + ' Dashboard';
+      parts.forEach(([cls, text]) => {
+        const span = document.createElement('span');
+        span.className = cls;
+        span.textContent = text;
+        a.appendChild(span);
+      });
+      a.addEventListener('click', () => {
+        if (file === 'supplier.html') {
+          try { sessionStorage.setItem('supplierFreshLogin', user.uid); } catch (err) { /* storage blocked */ }
+        }
+      });
+      return a;
+    };
+
+    const foot = document.querySelector('.side-foot');
+    if (foot) {
+      others.forEach((k) => {
+        const a = link(k, [['ni', '⇄'], ['side-text', ROLE_HOMES[k][1] + ' Dashboard']]);
+        a.className = 'side-link role-switch';
+        foot.insertBefore(a, foot.querySelector('[data-logout]'));
+      });
+    }
+
+    const topbar = document.querySelector('.topbar');
+    if (topbar) {
+      const bar = document.createElement('div');
+      bar.className = 'role-switch role-switch-bar';
+      others.forEach((k) => bar.appendChild(link(k, [['', '⇄ ' + ROLE_HOMES[k][1] + ' Dashboard']])));
+      topbar.after(bar);
+    }
   });
 });
