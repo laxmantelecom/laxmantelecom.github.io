@@ -6,31 +6,45 @@
 <meta name="robots" content="noindex">
 <title>PDF Tools | LAXMAN TELECOM</title>
 <style>
-  body{margin:0;font-family:system-ui,sans-serif;background:#faf6f0;color:#14151a;visibility:hidden}
-  header{background:#14151a;color:#fff;padding:14px 20px;display:flex;justify-content:space-between}
-  header a{color:#ff8a00;text-decoration:none}
-  main{max-width:1000px;margin:auto;padding:20px}
-  select,input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box}
-  select,#option,#run{width:100%;margin-top:12px}
-  #drop{display:block;margin-top:12px;border:2px dashed #ff8a00;border-radius:12px;padding:32px;text-align:center;cursor:pointer;background:#fff}
-  li{display:flex;gap:6px;align-items:center;background:#fff;margin:6px 0;padding:8px;border-radius:8px}
-  li span{flex:1;overflow-wrap:anywhere}
-  ol{padding:0}
-  #run{background:#ff8a00;border:0;font-weight:700;cursor:pointer}
-  button:disabled{opacity:.5}
+  :root{--ink:#14151a;--cream:#faf6f0;--orange:#ff8a00}
+  body{margin:0;font-family:'Figtree',system-ui,sans-serif;background:var(--cream);color:var(--ink);visibility:hidden}
+  [hidden]{display:none!important}
+  header{background:var(--ink);color:#fff;padding:14px 6%;display:flex;justify-content:space-between;align-items:center}
+  header strong{font-size:18px;letter-spacing:.5px}
+  header a{color:#fff;text-decoration:none;border:1px solid #555;border-radius:99px;padding:8px 18px}
+  .hero{background:radial-gradient(circle at 10% 0,#5a3514,var(--ink) 55%);color:#fff;text-align:center;padding:40px 16px}
+  h1{margin:0 0 8px;font-size:clamp(26px,5vw,42px)} h1 b{color:var(--orange)}
+  #search{width:min(460px,100%);border-radius:99px;padding:14px 22px;border:0;margin-top:18px}
+  main{max-width:1120px;margin:auto;padding:24px 16px}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#777;margin:26px 0 12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .card{display:flex;gap:14px;text-align:left;background:#fff;border:1px solid #ece4d8;border-radius:16px;padding:18px;cursor:pointer;transition:.18s}
+  .card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 12px 26px #0001;border-color:var(--orange)}
+  .icon{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+  .card b{display:block;margin-bottom:4px} .card small{color:#666;line-height:1.4}
+  select,input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #d8d0c4;box-sizing:border-box}
+  button{background:#fff;cursor:pointer} button:disabled{opacity:.5}
   #tool{display:none}
-  #grid,#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;list-style:none;padding:0}
-  #grid button{background:#fff;font-weight:600;cursor:pointer;min-height:72px}
-  #grid button.on{background:#14151a;color:#fff;border-color:#ff8a00}
-  #list li{flex-direction:column;cursor:grab;margin:0;border:1px solid #ddd}
-  #list img{height:170px;max-width:100%;object-fit:contain}
-  #list span{font-size:12px;text-align:center}
-  #list button{padding:4px 10px}
+  #work{background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 30px #0000000d}
+  #option,#run{width:100%;margin-top:14px}
+  #drop{display:block;margin-top:14px;border:2px dashed var(--orange);border-radius:16px;padding:44px 16px;text-align:center;cursor:pointer;background:#fff8ee;font-weight:600}
+  #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;list-style:none;padding:0}
+  #list li{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:grab;border:1px solid #e8e0d4;border-radius:14px;padding:12px;background:var(--cream);overflow-wrap:anywhere}
+  #list img{height:180px;max-width:100%;object-fit:contain;background:#fff}
+  #list span{font-size:12px;text-align:center} #list button{padding:4px 10px}
+  #run{background:var(--orange);border:0;font-weight:800;font-size:18px;padding:16px}
+  footer{text-align:center;color:#777;font-size:13px;padding:24px}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<header><strong>PDF Tools</strong><a href="admin.html">← Admin Panel</a></header>
+<header><strong>LAXMAN TELECOM</strong><a href="admin.html">← Admin Panel</a></header>
+<section class="hero" id="hero"><h1>Professional <b>PDF Tools</b></h1><div>Merge, convert, edit and secure documents in one place.</div><input id="search" type="search" placeholder="Search a tool..."></section>
 <main>
+<div id="home"></div>
+<div id="work" hidden>
+  <button id="back">← All tools</button>
+  <h1 id="title"></h1>
   <div id="grid"></div>
   <select id="tool">
     <option value="merge">Merge PDFs</option>
@@ -58,8 +72,9 @@
   <label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label>
   <button id="run">Process &amp; Download</button>
   <p id="status" role="status"></p>
-  <small>Files are processed on your device and are not uploaded. Very large batches depend on your device memory.</small>
+  </div>
 </main>
+<footer>Your files are processed on this device and are not uploaded.</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -69,6 +84,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script>
 auth.onAuthStateChanged((user) => {
   if (!user) { location.replace('official-login.html'); return; }
@@ -90,6 +108,7 @@ let queue = Promise.resolve(); // previews are drawn one at a time to save memor
 
 async function thumb(file, index) {
   if (file.type.startsWith('image/')) return URL.createObjectURL(file);
+  if (!/\.pdf$/i.test(file.name)) throw new Error('No preview');
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
   const page = await pdf.getPage(index + 1);
   const view = page.getViewport({ scale: 170 / page.getViewport({ scale: 1 }).height });
@@ -165,25 +184,107 @@ async function expand(list) {
 }
 
 function add(list) {
-  const images = $('tool').value === 'images';
-  const ok = [...list].filter((f) => images ? f.type.startsWith('image/') : /\.pdf$/i.test(f.name));
+  const types = accepted();
+  const ok = [...list].filter((f) => types === 'image/*' ? f.type.startsWith('image/') : types.split(',').some((x) => f.name.toLowerCase().endsWith(x)));
   files.push(...ok);
   if ($('tool').value === 'organize') expand(ok);
   else draw();
 }
 
-[...$('tool').options].forEach((option) => {
-  const card = document.createElement('button');
-  card.textContent = option.text;
-  card.className = option.selected ? 'on' : '';
-  card.onclick = () => {
-    $('grid').querySelector('.on').classList.remove('on');
-    card.className = 'on';
-    $('tool').value = option.value;
-    $('tool').onchange();
-  };
-  $('grid').append(card);
+// id | name | badge | description
+const GROUPS = [
+  ['Organize PDF', '#ee6c4d', ['merge|Merge PDF|M+|Combine files in any order', 'organize|Organize Pages|OR|Sort, rotate and delete pages', 'split|Split PDF|SP|One file for every page', 'extract|Extract Pages|EX|Keep selected pages', 'remove|Remove Pages|RM|Delete unwanted pages', 'scan|Scan to PDF|SC|Capture with your camera']],
+  ['Optimize PDF', '#6fae45', ['compress|Compress PDF|CO|Shrink scanned documents', 'repair|Repair PDF|RP|Rebuild a damaged file', 'ocr|OCR PDF|OCR|Read text from scans']],
+  ['Convert to PDF', '#e0a100', ['images|JPG to PDF|JPG|Photos into one document', 'fromword|Word to PDF|W|DOCX to PDF', 'fromexcel|Excel to PDF|X|Spreadsheets to PDF', 'fromhtml|HTML to PDF|H|Saved web page file to PDF']],
+  ['Convert from PDF', '#3f6fc4', ['jpg|PDF to JPG|JPG|Every page as an image', 'word|PDF to Word|W|Editable text document', 'toppt|PDF to PowerPoint|P|Each page as a slide', 'toexcel|PDF to Excel|X|Text rows into a sheet', 'text|PDF to Text|TXT|Plain text export', 'markdown|PDF to Markdown|MD|Text in Markdown form']],
+  ['Edit PDF', '#a2588c', ['rotate|Rotate PDF|R|Turn pages', 'number|Page Numbers|12|Number every page', 'watermark|Add Watermark|WM|Stamp text across pages', 'crop|Crop PDF|CR|Trim the margins', 'gray|Black and White|BW|Remove colour']],
+  ['PDF Security', '#35618e', ['unlock|Unlock PDF|UL|Remove a password you know', 'stamp|Sign PDF|SG|Add a signature image']]
+];
+HINTS.unlock = 'Current password of the PDF';
+const ACCEPT = { images: '.jpg,.jpeg,.png,.webp', scan: 'image/*', fromword: '.docx', fromexcel: '.xlsx,.xls,.csv', fromhtml: '.html,.htm' };
+const accepted = () => ACCEPT[$('tool').value] || '.pdf';
+
+function show(id, name) {
+  $('tool').replaceChildren(new Option(name, id));
+  $('title').textContent = name;
+  $('home').hidden = $('hero').hidden = true;
+  $('work').hidden = false;
+  $('files').accept = accepted();
+  if (id === 'scan') $('files').setAttribute('capture', 'environment');
+  else $('files').removeAttribute('capture');
+  files = [];
+  $('tool').onchange();
+  scrollTo(0, 0);
+}
+
+GROUPS.forEach(([title, colour, tools]) => {
+  const section = document.createElement('section');
+  section.innerHTML = `<h2>${title}</h2><div class="cards"></div>`;
+  tools.forEach((tool) => {
+    const [id, name, badge, info] = tool.split('|');
+    const card = document.createElement('button');
+    card.className = 'card';
+    card.innerHTML = `<span class="icon" style="background:${colour}">${badge}</span><span><b>${name}</b><small>${info}</small></span>`;
+    card.onclick = () => show(id, name);
+    section.lastChild.append(card);
+  });
+  $('home').append(section);
 });
+
+$('search').oninput = () => {
+  const term = $('search').value.toLowerCase();
+  document.querySelectorAll('#home section').forEach((section) => {
+    const cards = [...section.querySelectorAll('.card')];
+    cards.forEach((c) => { c.hidden = !c.textContent.toLowerCase().includes(term); });
+    section.hidden = cards.every((c) => c.hidden);
+  });
+};
+$('back').onclick = () => { files = []; pages = []; $('work').hidden = true; $('home').hidden = $('hero').hidden = false; };
+
+// Opens the print window; "Save as PDF" there gives a sharp file with selectable text
+async function printAsPdf(file, tool) {
+  let body;
+  if (tool === 'fromword') body = (await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })).value;
+  else if (tool === 'fromexcel') {
+    const book = XLSX.read(await file.arrayBuffer());
+    body = book.SheetNames.map((n) => XLSX.utils.sheet_to_html(book.Sheets[n])).join('<br>');
+  } else body = await file.text();
+  const frame = document.createElement('iframe');
+  frame.sandbox = 'allow-same-origin allow-modals'; // scripts inside the document stay disabled
+  frame.style.cssText = 'position:fixed;width:0;height:0;border:0';
+  frame.srcdoc = `<meta charset="utf-8"><style>body{font-family:sans-serif}table{border-collapse:collapse}td{border:1px solid #999;padding:4px}img{max-width:100%}</style>${body}`;
+  await new Promise((ok) => { frame.onload = ok; document.body.append(frame); });
+  frame.contentWindow.print();
+  setTimeout(() => frame.remove(), 60000);
+}
+
+async function readRows(file) {
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+  const rows = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const content = await (await pdf.getPage(n)).getTextContent();
+    const lines = new Map();
+    content.items.filter((t) => t.str.trim()).forEach((t) => {
+      const y = Math.round(t.transform[5] / 4);
+      if (!lines.has(y)) lines.set(y, []);
+      lines.get(y).push(t);
+    });
+    [...lines.keys()].sort((a, b) => b - a).forEach((y) => rows.push(lines.get(y).sort((a, b) => a.transform[4] - b.transform[4]).map((t) => t.str)));
+  }
+  await pdf.destroy();
+  if (!rows.length) throw new Error('No text found. Use OCR for scanned PDFs.');
+  return rows;
+}
+
+// Saves page pictures into a new PDF (used to repair and unlock)
+async function rebuild(file, password) {
+  const out = await PDFDocument.create();
+  await render(file, 2, async (canvas, n, w, h) => {
+    const image = await out.embedJpg(await (await toJpg(canvas, 0.9)).arrayBuffer());
+    out.addPage([w, h]).drawImage(image, { x: 0, y: 0, width: w, height: h });
+  }, password);
+  return out.save();
+}
 
 $('sort').onclick = () => {
   files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -200,8 +301,7 @@ $('tool').onchange = () => {
   $('option').hidden = !HINTS[t];
   $('option').placeholder = HINTS[t] || '';
   $('option').value = '';
-  files = files.filter((f) => (t === 'images') === f.type.startsWith('image/'));
-  $('stampRow').hidden = t !== 'stamp';
+    $('stampRow').hidden = t !== 'stamp';
   $('status').textContent = '';
   pages = [];
   if (t === 'organize') expand(files);
@@ -228,8 +328,8 @@ async function copy(source, indexes, target) {
 
 const toJpg = (canvas, q) => new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', q));
 
-async function render(file, scale, each) {
-  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+async function render(file, scale, each, password) {
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false, password }).promise;
   for (let n = 1; n <= pdf.numPages; n++) {
     $('status').textContent = `${file.name}: page ${n} of ${pdf.numPages}`;
     const page = await pdf.getPage(n);
@@ -273,6 +373,22 @@ function write(page, text, vx, vy, options, tilt = 0) {
 
 async function process(file, tool, value, save) {
   const base = file.name.replace(/\.pdf$/i, '');
+  if (tool === 'repair') return save(`${base}-repaired.pdf`, await rebuild(file));
+  if (tool === 'unlock') return save(`${base}-unlocked.pdf`, await rebuild(file, value));
+  if (tool === 'toexcel') {
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(await readRows(file)), 'PDF');
+    return save(`${base}.xlsx`, XLSX.write(book, { type: 'array', bookType: 'xlsx' }));
+  }
+  if (tool === 'markdown') return save(`${base}.md`, (await readRows(file)).map((r) => r.join(' ')).join('\n\n'));
+  if (tool === 'toppt') {
+    const deck = new PptxGenJS();
+    await render(file, 2, async (canvas, n, w, h) => {
+      const fit = Math.min(10 / w, 5.625 / h);
+      deck.addSlide().addImage({ data: canvas.toDataURL('image/jpeg', 0.9), x: (10 - w * fit) / 2, y: (5.625 - h * fit) / 2, w: w * fit, h: h * fit });
+    });
+    return save(`${base}.pptx`, await deck.write({ outputType: 'arraybuffer' }));
+  }
   if (tool === 'jpg') {
     return render(file, 2, async (canvas, n) => save(`${base}-page-${n}.jpg`, await toJpg(canvas, 0.92)));
   }
@@ -382,7 +498,13 @@ $('run').onclick = async () => {
   let current = '';
   try {
     $('status').textContent = 'Processing...';
-    if (tool === 'images') {
+    if (tool.startsWith('from')) {
+      current = files[0].name;
+      await printAsPdf(files[0], tool);
+      $('status').textContent = 'Choose "Save as PDF" in the print window. Files are converted one at a time.';
+      return;
+    }
+    if (tool === 'images' || tool === 'scan') {
       save('images.pdf', await (await imagesToPdf()).save());
     } else if (tool === 'organize') {
       if (!pages.length) throw new Error('No pages left to save.');
