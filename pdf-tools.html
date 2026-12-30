@@ -446,7 +446,9 @@ const LANGS = { en: 'English', hi: 'Hindi', bn: 'Bengali', mr: 'Marathi', ta: 'T
 // Drop-down settings shown beside a tool: [element id, label, [value, text] pairs]
 const LAYOUT = ['layout', 'Layout', [['one', 'One image per page'], ['two', 'Two per A4 page (ID front and back)']]];
 const CHOICES = {
-  idcard: [['cardSize', 'Print size', [['1', 'Actual card size'], ['1.6', 'Large']]]],
+  idcard: [['arrange', 'Layout', [['side', 'Front left, back right (top)'], ['stack', 'Front on top, back below']]],
+    ['cardSize', 'Print size', [['1', 'Actual card size'], ['1.6', 'Large']]],
+    ['look', 'Look', [['clear', 'Clear colour'], ['colour', 'Original colour'], ['copy', 'Black and white photocopy']]]],
   images: [LAYOUT], scan: [LAYOUT],
   compress: [['level', 'Size and quality', [['medium', 'Balanced'], ['low', 'Smallest file'], ['high', 'Best quality']]]],
   rotate: [['angle', 'Turn', [['90', 'Right'], ['270', 'Left'], ['180', 'Upside down']]]],
@@ -471,6 +473,7 @@ function renderExtra(id) {
     select.id = key;
     list.forEach(([value, name]) => select.add(new Option(name, value)));
     box.append(text, select);
+    if (id === 'idcard') select.onchange = () => files.length && $('run').click();
   });
   if (id !== 'workflow') return;
   box.innerHTML = `<label><input type="checkbox" id="mergeFirst" style="width:auto" checked> Merge all files first</label>
@@ -745,6 +748,29 @@ function mapper([[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
   };
 }
 
+// On-device AI: a segmentation model separates the card from the background.
+// The model is downloaded once; photos never leave the phone.
+let aiLibrary;
+async function aiMask(canvas) {
+  aiLibrary = aiLibrary || import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
+  const { removeBackground } = await aiLibrary;
+  const input = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.9));
+  const cut = await createImageBitmap(await removeBackground(input, { model: 'isnet_quint8' }));
+  // White shape on black, so the corner finder can read it
+  const mask = document.createElement('canvas');
+  mask.width = 300;
+  mask.height = Math.round(300 * cut.height / cut.width);
+  const ctx = mask.getContext('2d');
+  ctx.drawImage(cut, 0, 0, mask.width, mask.height);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, mask.width, mask.height);
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, mask.width, mask.height);
+  return mask;
+}
+
 // Loads a photo once, at a size that is light enough for a phone
 async function prepare(file) {
   if (file.card) return file.card;
@@ -757,21 +783,32 @@ async function prepare(file) {
     canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     return canvas;
   };
-  const photo = make(1600);
-  const small = make(300);
+  const photo = make(2200);
+  let small;
+  try {
+    $('status').textContent = 'AI is finding the card (the first time takes longer)...';
+    small = await aiMask(make(1024));
+    $('status').textContent = '';
+  } catch (e) {
+    small = make(300);
+    $('status').textContent = 'AI could not start. Simple detection used, please check the dots.';
+  }
   const corners = findCorners(small.getContext('2d').getImageData(0, 0, small.width, small.height).data, small.width, small.height);
   file.card = { photo, corners, flip: false };
   return file.card;
 }
 
 // Shows each photo with four dots that can be dragged to the card corners
+let cardRun = 0;
 async function drawCards() {
+  const run = ++cardRun; // a newer call replaces this one
   const box = $('idBox');
   box.innerHTML = '';
   if ($('tool').value !== 'idcard' || !files.length) return;
   box.append('Check the four dots on each photo. Drag a dot if it is not on a corner.');
   for (const file of [...files]) {
     const card = await prepare(file);
+    if (run !== cardRun) return;
     const view = document.createElement('canvas');
     view.width = card.photo.width;
     view.height = card.photo.height;
@@ -803,13 +840,14 @@ async function drawCards() {
       move(e);
     };
     view.onpointermove = move;
-    view.onpointerup = () => { active = null; };
+    view.onpointerup = () => { active = null; $('run').click(); };
     const flip = document.createElement('button');
     flip.textContent = 'Turn upside down';
-    flip.onclick = () => { card.flip = !card.flip; flip.textContent = card.flip ? 'Turned (tap to undo)' : 'Turn upside down'; };
+    flip.onclick = () => { card.flip = !card.flip; flip.textContent = card.flip ? 'Turned (tap to undo)' : 'Turn upside down'; $('run').click(); };
     paint();
     box.append(view, flip);
   }
+  if (files.length >= 2) $('run').click();
 }
 
 // Straightens one card into a 1011 x 638 picture (85.6 x 54 mm at 300 dpi)
@@ -828,12 +866,24 @@ async function flatten(file) {
   for (let y = 0; y < 638; y++) {
     for (let x = 0; x < 1011; x++) {
       const [px, py] = map(x / 1010, y / 637);
-      const from = (Math.round(py) * photo.width + Math.round(px)) * 4;
-      image.data.set(source.subarray(from, from + 4), (y * 1011 + x) * 4);
+      const left = Math.floor(px), up = Math.floor(py), fx = px - left, fy = py - up;
+      const at = (up * photo.width + left) * 4;
+      const right = left < photo.width - 1 ? 4 : 0, down = up < photo.height - 1 ? photo.width * 4 : 0;
+      const to = (y * 1011 + x) * 4;
+      for (let c = 0; c < 4; c++) {
+        image.data[to + c] = (source[at + c] * (1 - fx) + source[at + right + c] * fx) * (1 - fy)
+          + (source[at + down + c] * (1 - fx) + source[at + down + right + c] * fx) * fy;
+      }
     }
   }
   out.getContext('2d').putImageData(image, 0, 0);
-  return out;
+  const finish = document.createElement('canvas');
+  finish.width = out.width;
+  finish.height = out.height;
+  const ctx = finish.getContext('2d');
+  ctx.filter = { colour: 'none', clear: 'contrast(1.2) brightness(1.05)', copy: 'grayscale(1) contrast(1.35) brightness(1.08)' }[choice('look', 'clear')];
+  ctx.drawImage(out, 0, 0);
+  return finish;
 }
 
 // Front and back on one A4 page
@@ -841,13 +891,16 @@ async function cardsToPdf() {
   if (files.length > 4) throw new Error('Add up to 4 photos at a time.');
   const doc = await PDFDocument.create();
   const page = doc.addPage([595, 842]);
-  const scale = Math.min(Number(choice('cardSize', '1')), files.length > 2 ? 1 : 1.6);
+  const side = choice('arrange', 'side') === 'side';
+  const columns = side ? 2 : 1;
+  const rows = Math.ceil(files.length / columns);
+  // Keep the chosen size unless it would not fit on the page
+  const scale = Math.min(Number(choice('cardSize', '1')), (555 - 16 * (columns - 1)) / (242.6 * columns), (782 - 24 * rows) / (153 * rows));
   const width = 242.6 * scale, height = 153 * scale;
-  let top = 782;
-  for (const file of files) {
+  const start = (595 - width * columns - 16 * (columns - 1)) / 2;
+  for (const [i, file] of files.entries()) {
     const image = await doc.embedJpg(await (await toJpg(await flatten(file), 0.95)).arrayBuffer());
-    page.drawImage(image, { x: (595 - width) / 2, y: top - height, width, height });
-    top -= height + 24;
+    page.drawImage(image, { x: start + (i % columns) * (width + 16), y: 802 - height - Math.floor(i / columns) * (height + 24), width, height });
   }
   return doc;
 }
