@@ -9,7 +9,7 @@
   body{margin:0;font-family:system-ui,sans-serif;background:#faf6f0;color:#14151a;visibility:hidden}
   header{background:#14151a;color:#fff;padding:14px 20px;display:flex;justify-content:space-between}
   header a{color:#ff8a00;text-decoration:none}
-  main{max-width:760px;margin:auto;padding:20px}
+  main{max-width:1000px;margin:auto;padding:20px}
   select,input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box}
   select,#option,#run{width:100%;margin-top:12px}
   #drop{display:block;margin-top:12px;border:2px dashed #ff8a00;border-radius:12px;padding:32px;text-align:center;cursor:pointer;background:#fff}
@@ -18,13 +18,23 @@
   ol{padding:0}
   #run{background:#ff8a00;border:0;font-weight:700;cursor:pointer}
   button:disabled{opacity:.5}
+  #tool{display:none}
+  #grid,#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;list-style:none;padding:0}
+  #grid button{background:#fff;font-weight:600;cursor:pointer;min-height:72px}
+  #grid button.on{background:#14151a;color:#fff;border-color:#ff8a00}
+  #list li{flex-direction:column;cursor:grab;margin:0;border:1px solid #ddd}
+  #list img{height:170px;max-width:100%;object-fit:contain}
+  #list span{font-size:12px;text-align:center}
+  #list button{padding:4px 10px}
 </style>
 </head>
 <body>
 <header><strong>PDF Tools</strong><a href="admin.html">← Admin Panel</a></header>
 <main>
+  <div id="grid"></div>
   <select id="tool">
     <option value="merge">Merge PDFs</option>
+    <option value="organize">Organize pages</option>
     <option value="split">Split into single pages</option>
     <option value="extract">Extract or reorder pages</option>
     <option value="remove">Delete pages</option>
@@ -34,10 +44,18 @@
     <option value="compress">Compress (for scanned PDFs)</option>
     <option value="number">Add page numbers</option>
     <option value="watermark">Add watermark</option>
+    <option value="crop">Crop margins</option>
+    <option value="stamp">Add signature or stamp</option>
+    <option value="gray">Black &amp; white PDF</option>
+    <option value="text">PDF to Text</option>
+    <option value="word">PDF to Word (text only)</option>
+    <option value="ocr">OCR scanned PDF to Text</option>
   </select>
   <label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label>
+  <p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p>
   <ol id="list"></ol>
   <input id="option" hidden>
+  <label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label>
   <button id="run">Process &amp; Download</button>
   <p id="status" role="status"></p>
   <small>Files are processed on your device and are not uploaded. Very large batches depend on your device memory.</small>
@@ -50,6 +68,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 auth.onAuthStateChanged((user) => {
   if (!user) { location.replace('official-login.html'); return; }
@@ -62,35 +81,116 @@ auth.onAuthStateChanged((user) => {
 const $ = (id) => document.getElementById(id);
 const { PDFDocument, StandardFonts, degrees, rgb } = PDFLib;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-const HINTS = { extract: 'Pages in the order you want, e.g. 3,1,5-8', remove: 'Pages to delete, e.g. 2,4-6', rotate: 'Angle: 90, 180 or 270', watermark: 'Watermark text (English)' };
+const HINTS = { extract: 'Pages in the order you want, e.g. 3,1,5-8', remove: 'Pages to delete, e.g. 2,4-6', rotate: 'Angle: 90, 180 or 270', watermark: 'Watermark text (English)', crop: 'Margin to cut from every side, in mm (e.g. 10)' };
 let files = [];
 
+let pages = []; // used by "Organize pages"
+let dragged = null;
+let queue = Promise.resolve(); // previews are drawn one at a time to save memory
+
+async function thumb(file, index) {
+  if (file.type.startsWith('image/')) return URL.createObjectURL(file);
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+  const page = await pdf.getPage(index + 1);
+  const view = page.getViewport({ scale: 170 / page.getViewport({ scale: 1 }).height });
+  const canvas = document.createElement('canvas');
+  canvas.width = view.width;
+  canvas.height = view.height;
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport: view }).promise;
+  const url = canvas.toDataURL('image/jpeg', 0.8);
+  file.total = pdf.numPages;
+  await pdf.destroy();
+  return url;
+}
+
 function draw() {
+  const organize = $('tool').value === 'organize';
+  const items = organize ? pages : files;
   $('list').innerHTML = '';
-  files.forEach((file, i) => {
+  items.forEach((item, i) => {
+    const file = organize ? item.file : item;
+    const holder = organize ? item : file;
     const li = document.createElement('li');
+    const img = document.createElement('img');
     const name = document.createElement('span');
-    name.textContent = `${i + 1}. ${file.name}`;
-    li.append(name);
-    [['↑', -1], ['↓', 1], ['✕', 0]].forEach(([text, move]) => {
+    const label = () => {
+      name.textContent = organize ? `${file.name} (page ${item.page + 1})` : file.name + (file.total ? ` • ${file.total} pages` : '');
+    };
+    img.alt = 'Preview';
+    img.style.transform = `rotate(${item.turn || 0}deg)`;
+    label();
+    if (holder.preview) img.src = holder.preview;
+    else queue = queue.then(async () => {
+      holder.preview = holder.preview || await thumb(file, organize ? item.page : 0);
+      img.src = holder.preview;
+      label();
+    }).catch(() => { img.alt = 'Preview not available'; });
+    li.draggable = true;
+    li.ondragstart = () => { dragged = i; };
+    li.ondragover = (e) => e.preventDefault();
+    li.ondrop = (e) => {
+      e.preventDefault();
+      if (dragged === null) return;
+      items.splice(i, 0, ...items.splice(dragged, 1));
+      dragged = null;
+      draw();
+    };
+    li.ondragend = () => { dragged = null; };
+    const bar = document.createElement('div');
+    const button = (text, action) => {
       const b = document.createElement('button');
       b.textContent = text;
-      b.onclick = () => {
-        const [item] = files.splice(i, 1);
-        if (move) files.splice(Math.max(0, i + move), 0, item);
-        draw();
-      };
-      li.append(b);
-    });
+      b.onclick = () => { action(); draw(); };
+      bar.append(b);
+    };
+    button('←', () => { if (i) items.splice(i - 1, 0, ...items.splice(i, 1)); });
+    button('→', () => items.splice(i + 1, 0, ...items.splice(i, 1)));
+    if (organize) button('⟳', () => { item.turn = ((item.turn || 0) + 90) % 360; });
+    button('✕', () => items.splice(i, 1));
+    li.append(img, name, bar);
     $('list').append(li);
   });
 }
 
-function add(list) {
-  const images = $('tool').value === 'images';
-  files.push(...[...list].filter((f) => images ? f.type.startsWith('image/') : /\.pdf$/i.test(f.name)));
+async function expand(list) {
+  for (const file of list) {
+    try {
+      const doc = await PDFDocument.load(await file.arrayBuffer());
+      doc.getPageIndices().forEach((page) => pages.push({ file, page }));
+    } catch (err) {
+      $('status').textContent = `${file.name}: could not be opened (it may be password protected).`;
+    }
+  }
   draw();
 }
+
+function add(list) {
+  const images = $('tool').value === 'images';
+  const ok = [...list].filter((f) => images ? f.type.startsWith('image/') : /\.pdf$/i.test(f.name));
+  files.push(...ok);
+  if ($('tool').value === 'organize') expand(ok);
+  else draw();
+}
+
+[...$('tool').options].forEach((option) => {
+  const card = document.createElement('button');
+  card.textContent = option.text;
+  card.className = option.selected ? 'on' : '';
+  card.onclick = () => {
+    $('grid').querySelector('.on').classList.remove('on');
+    card.className = 'on';
+    $('tool').value = option.value;
+    $('tool').onchange();
+  };
+  $('grid').append(card);
+});
+
+$('sort').onclick = () => {
+  files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  pages.sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true }) || a.page - b.page);
+  draw();
+};
+$('clear').onclick = () => { files = []; pages = []; draw(); };
 
 $('files').onchange = (e) => { add(e.target.files); e.target.value = ''; };
 $('drop').ondragover = (e) => e.preventDefault();
@@ -101,7 +201,11 @@ $('tool').onchange = () => {
   $('option').placeholder = HINTS[t] || '';
   $('option').value = '';
   files = files.filter((f) => (t === 'images') === f.type.startsWith('image/'));
-  draw();
+  $('stampRow').hidden = t !== 'stamp';
+  $('status').textContent = '';
+  pages = [];
+  if (t === 'organize') expand(files);
+  else draw();
 };
 
 function pageList(text, count) {
@@ -182,6 +286,40 @@ async function process(file, tool, value, save) {
     if (bytes.length >= file.size) return save(`${base}-original.pdf`, file);
     return save(`${base}-compressed.pdf`, bytes);
   }
+  if (tool === 'gray') {
+    const out = await PDFDocument.create();
+    await render(file, 2, async (canvas, n, w, h) => {
+      const grey = document.createElement('canvas');
+      grey.width = canvas.width;
+      grey.height = canvas.height;
+      const ctx = grey.getContext('2d');
+      ctx.filter = 'grayscale(1)';
+      ctx.drawImage(canvas, 0, 0);
+      const image = await out.embedJpg(await (await toJpg(grey, 0.85)).arrayBuffer());
+      out.addPage([w, h]).drawImage(image, { x: 0, y: 0, width: w, height: h });
+    });
+    return save(`${base}-black-white.pdf`, await out.save());
+  }
+  if (tool === 'ocr') {
+    const worker = await Tesseract.createWorker('eng+hin');
+    let text = '';
+    await render(file, 2, async (canvas) => { text += (await worker.recognize(canvas)).data.text + '\n'; });
+    await worker.terminate();
+    return save(`${base}-ocr.txt`, text);
+  }
+  if (tool === 'text' || tool === 'word') {
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+    let text = '';
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const content = await (await pdf.getPage(n)).getTextContent();
+      text += content.items.map((t) => t.str + (t.hasEOL ? '\n' : '')).join('') + '\n\n';
+    }
+    await pdf.destroy();
+    if (!text.trim()) throw new Error('No text found. Use OCR for scanned PDFs.');
+    if (tool === 'text') return save(`${base}.txt`, text);
+    const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    return save(`${base}.doc`, `<html><head><meta charset="utf-8"></head><body><div style="white-space:pre-wrap">${safe}</div></body></html>`);
+  }
   const doc = await PDFDocument.load(await file.arrayBuffer());
   const count = doc.getPageCount();
   if (tool === 'split') {
@@ -198,6 +336,22 @@ async function process(file, tool, value, save) {
   if (tool === 'rotate') {
     if (!['90', '180', '270'].includes(value)) throw new Error('Enter 90, 180 or 270.');
     doc.getPages().forEach((p) => p.setRotation(degrees((p.getRotation().angle + Number(value)) % 360)));
+  } else if (tool === 'crop') {
+    const cut = Number(value) * 72 / 25.4;
+    doc.getPages().forEach((p) => {
+      const box = p.getCropBox();
+      if (!(cut > 0) || cut * 2 >= Math.min(box.width, box.height)) throw new Error('Enter a smaller margin in mm.');
+      p.setCropBox(box.x + cut, box.y + cut, box.width - cut * 2, box.height - cut * 2);
+    });
+  } else if (tool === 'stamp') {
+    const picture = $('stamp').files[0];
+    if (!picture) throw new Error('Choose a signature or stamp image.');
+    const data = await picture.arrayBuffer();
+    const image = picture.type === 'image/png' ? await doc.embedPng(data) : await doc.embedJpg(data);
+    const page = doc.getPages()[count - 1];
+    const box = page.getCropBox();
+    const fit = image.scaleToFit(150, 80);
+    page.drawImage(image, { x: box.x + box.width - fit.width - 36, y: box.y + 36, ...fit });
   } else {
     const font = await doc.embedFont(StandardFonts.HelveticaBold);
     doc.getPages().forEach((page, i) => {
@@ -230,6 +384,18 @@ $('run').onclick = async () => {
     $('status').textContent = 'Processing...';
     if (tool === 'images') {
       save('images.pdf', await (await imagesToPdf()).save());
+    } else if (tool === 'organize') {
+      if (!pages.length) throw new Error('No pages left to save.');
+      const out = await PDFDocument.create();
+      const loaded = new Map();
+      for (const item of pages) {
+        current = item.file.name;
+        if (!loaded.has(item.file)) loaded.set(item.file, await PDFDocument.load(await item.file.arrayBuffer()));
+        const [page] = await out.copyPages(loaded.get(item.file), [item.page]);
+        page.setRotation(degrees((page.getRotation().angle + (item.turn || 0)) % 360));
+        out.addPage(page);
+      }
+      save('organized.pdf', await out.save());
     } else if (tool === 'merge') {
       const out = await PDFDocument.create();
       for (const file of files) {
