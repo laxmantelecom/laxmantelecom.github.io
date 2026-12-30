@@ -34,19 +34,49 @@
   #list span{font-size:12px;text-align:center} #list button{padding:4px 10px}
   #run{background:var(--orange);border:0;font-weight:800;font-size:18px;padding:16px}
   footer{text-align:center;color:#777;font-size:13px;padding:24px}
+
+  h1,h2,.brand b{font-family:'Bricolage Grotesque','Figtree',sans-serif}
+  .topbar{background:var(--ink);color:#aab0bf;font-size:13px;padding:8px 5%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .topbar a{color:inherit;border:0;padding:0}
+  header{background:var(--cream);color:var(--ink);border-bottom:1px solid #e8e0d4;position:sticky;top:0;z-index:20;padding:10px 5%;flex-wrap:wrap;gap:8px}
+  .brand{display:flex;gap:12px;align-items:center;cursor:pointer}
+  .brand img{width:52px;height:52px;border-radius:50%} .brand b{display:block;font-size:20px} .brand small{color:#777}
+  nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+  nav>button,nav summary{border:0;background:none;font-weight:600;cursor:pointer;padding:10px 12px;list-style:none}
+  nav>button:hover,nav summary:hover,details[open] summary{color:#b35f00}
+  nav summary::after{content:' ▾'}
+  header nav .login{background:var(--ink);color:#fff;border-radius:99px;padding:10px 20px;border:0}
+  .menu{position:absolute;left:3%;right:3%;top:100%;background:#fff;border-radius:16px;box-shadow:0 20px 50px #0003;padding:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:18px;max-height:70vh;overflow:auto}
+  .menu.narrow{left:auto;width:min(420px,90%)}
+  .menu h4{margin:0 0 8px;font-size:12px;color:#888;text-transform:uppercase}
+  .menu button{display:flex;gap:10px;align-items:center;border:0;background:none;padding:6px;width:100%;text-align:left;font-size:14px;font-weight:600}
+  .menu button:hover{background:var(--cream)}
+  .menu .icon{flex-basis:28px;height:28px;border-radius:7px}
+  .icon svg{width:55%;height:55%}
+  .card{flex-direction:column}
+  .card .icon{flex:none;width:52px;height:52px}
+  .card b{font-size:18px}
+  #work{display:grid;grid-template-columns:1fr 340px;gap:20px;background:none;box-shadow:none;padding:0;align-items:start}
+  .stage,aside{background:#fff;border-radius:20px;padding:22px;box-shadow:0 10px 30px #0000000d}
+  .stage{min-height:420px}
+  aside{position:sticky;top:90px}
+  aside h1{font-size:28px;margin:18px 0}
+  @media(max-width:780px){#work{grid-template-columns:1fr} aside,header{position:static} .menu{top:auto}}
+  footer{background:var(--ink);color:#aab0bf;margin-top:30px}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<header><strong>LAXMAN TELECOM</strong><a href="admin.html">← Admin Panel</a></header>
-<section class="hero" id="hero"><h1>Professional <b>PDF Tools</b></h1><div>Merge, convert, edit and secure documents in one place.</div><input id="search" type="search" placeholder="Search a tool..."></section>
+<div class="topbar"><span>📞 <a href="tel:+919041880370">+91 90418-80370</a> &nbsp;|&nbsp; 📍 Puneet Nagar, Ludhiana</span><span>Mon - Sat: 3 PM - 10 PM &nbsp;|&nbsp; Sunday: 8 AM - 1 PM, 3 PM - 10 PM</span></div>
+<header>
+  <div class="brand" id="brand"><img src="laxman-telecom-icon-round.png" alt="Laxman Telecom logo"><span><b>LAXMAN TELECOM</b><small>Your Trusted Digital Service Center</small></span></div>
+  <nav id="nav"></nav>
+</header>
+<section class="hero" id="hero"><h1>Every PDF tool, <b>in one place</b></h1><div>Merge, convert, edit and secure your documents quickly and privately.</div><input id="search" type="search" placeholder="Search a tool..."></section>
 <main>
 <div id="home"></div>
 <div id="work" hidden>
-  <button id="back">← All tools</button>
-  <h1 id="title"></h1>
-  <div id="grid"></div>
-  <select id="tool">
+<div class="stage"><select id="tool">
     <option value="merge">Merge PDFs</option>
     <option value="organize">Organize pages</option>
     <option value="split">Split into single pages</option>
@@ -64,17 +94,11 @@
     <option value="text">PDF to Text</option>
     <option value="word">PDF to Word (text only)</option>
     <option value="ocr">OCR scanned PDF to Text</option>
-  </select>
-  <label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label>
-  <p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p>
-  <ol id="list"></ol>
-  <input id="option" hidden>
-  <label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label>
-  <button id="run">Process &amp; Download</button>
-  <p id="status" role="status"></p>
-  </div>
+  </select><label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol></div>
+<aside><button id="back">← All tools</button><h1 id="title"></h1><input id="option" hidden><label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label><button id="run">Process &amp; Download</button><p id="status" role="status"></p></aside>
+</div>
 </main>
-<footer>Your files are processed on this device and are not uploaded.</footer>
+<footer>© LAXMAN TELECOM, Puneet Nagar, Ludhiana. Your files are processed on this device and are not uploaded.</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -87,6 +111,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script>
 auth.onAuthStateChanged((user) => {
   if (!user) { location.replace('official-login.html'); return; }
@@ -201,12 +226,14 @@ const GROUPS = [
   ['PDF Security', '#35618e', ['unlock|Unlock PDF|UL|Remove a password you know', 'stamp|Sign PDF|SG|Add a signature image']]
 ];
 HINTS.unlock = 'Current password of the PDF';
+const ICONS = {merge: 'combine', organize: 'layout-grid', split: 'scissors', extract: 'file-output', remove: 'file-x', scan: 'scan-line', compress: 'minimize-2', repair: 'wrench', ocr: 'scan-text', images: 'image', fromword: 'file-text', fromexcel: 'sheet', fromhtml: 'code', jpg: 'file-image', word: 'file-type', toppt: 'presentation', toexcel: 'table', text: 'align-left', markdown: 'hash', rotate: 'rotate-cw', number: 'list-ordered', watermark: 'stamp', crop: 'crop', gray: 'contrast', unlock: 'lock-open', stamp: 'pen-tool'};
+const icon = (id, colour) => `<span class="icon" style="background:${colour}"><i data-lucide="${ICONS[id]}"></i></span>`;
 const ACCEPT = { images: '.jpg,.jpeg,.png,.webp', scan: 'image/*', fromword: '.docx', fromexcel: '.xlsx,.xls,.csv', fromhtml: '.html,.htm' };
 const accepted = () => ACCEPT[$('tool').value] || '.pdf';
 
 function show(id, name) {
   $('tool').replaceChildren(new Option(name, id));
-  $('title').textContent = name;
+  $('title').textContent = $('run').textContent = name;
   $('home').hidden = $('hero').hidden = true;
   $('work').hidden = false;
   $('files').accept = accepted();
@@ -224,12 +251,49 @@ GROUPS.forEach(([title, colour, tools]) => {
     const [id, name, badge, info] = tool.split('|');
     const card = document.createElement('button');
     card.className = 'card';
-    card.innerHTML = `<span class="icon" style="background:${colour}">${badge}</span><span><b>${name}</b><small>${info}</small></span>`;
+    card.innerHTML = `${icon(id, colour)}<span><b>${name}</b><small>${info}</small></span>`;
     card.onclick = () => show(id, name);
     section.lastChild.append(card);
   });
   $('home').append(section);
 });
+
+function menuButton(tool, colour) {
+  const [id, name] = tool.split('|');
+  const b = document.createElement('button');
+  b.innerHTML = icon(id, colour) + name;
+  b.onclick = () => { show(id, name); closeMenus(); };
+  return b;
+}
+const closeMenus = () => document.querySelectorAll('nav details').forEach((d) => { d.open = false; });
+const allTools = GROUPS.flatMap(([, colour, tools]) => tools.map((t) => [t, colour]));
+
+function dropdown(label, groups, narrow) {
+  const details = document.createElement('details');
+  details.innerHTML = `<summary>${label}</summary><div class="menu${narrow ? ' narrow' : ''}"></div>`;
+  groups.forEach(([title, colour, tools]) => {
+    const column = document.createElement('div');
+    column.innerHTML = `<h4>${title}</h4>`;
+    tools.forEach((t) => column.append(menuButton(t, colour)));
+    details.lastChild.append(column);
+  });
+  details.querySelector('summary').onclick = () => { const open = details.open; closeMenus(); details.open = open; };
+  $('nav').append(details);
+}
+['merge', 'split', 'compress'].forEach((id) => {
+  const [tool] = allTools.find(([t]) => t.startsWith(id + '|'));
+  const name = tool.split('|')[1];
+  const b = document.createElement('button');
+  b.textContent = name;
+  b.onclick = () => { closeMenus(); show(id, name); };
+  $('nav').append(b);
+});
+dropdown('Convert PDF', GROUPS.slice(2, 4), true);
+dropdown('All PDF Tools', GROUPS);
+$('nav').insertAdjacentHTML('beforeend', '<a class="login" href="admin.html">Admin Panel</a>');
+document.addEventListener('click', (e) => { if (!e.target.closest('nav')) closeMenus(); });
+$('brand').onclick = () => $('back').onclick();
+lucide.createIcons();
 
 $('search').oninput = () => {
   const term = $('search').value.toLowerCase();
