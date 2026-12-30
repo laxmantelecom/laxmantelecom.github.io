@@ -74,7 +74,9 @@
     done = true;
     if (!user) { go(showChoices); return; }
     getRoles(user).then(function (roles) {
-      var key = ['admin', 'supplier', 'staff'].find(function (k) { return roles[k]; }) || 'customer';
+      var portal = '';
+      try { portal = localStorage.getItem('ltPortal'); } catch (e) { /* storage blocked */ }
+      var key = (portal !== 'customer' && ['admin', 'supplier', 'staff'].find(function (k) { return roles[k]; })) || 'customer';
       go(function () { location.replace(ROLE_HOMES[key][0]); });
     });
   });
