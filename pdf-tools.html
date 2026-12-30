@@ -79,6 +79,8 @@
   #waList label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
   #waList small{display:block;color:#777}
   #waPanel>button{margin:4px 4px 0 0}
+  #idBox canvas{display:block;max-width:100%;margin:8px 0;touch-action:none;border-radius:10px}
+  #result button{margin-bottom:8px;padding:16px;font-weight:700}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
@@ -111,7 +113,7 @@
     <option value="text">PDF to Text</option>
     <option value="word">PDF to Word (text only)</option>
     <option value="ocr">OCR scanned PDF to Text</option>
-  </select><label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label><button id="waOpen" hidden>Pick PDFs from WhatsApp folder</button><div id="waPanel" hidden><select id="waDays"><option value="1">Today</option><option value="2">Today and yesterday</option><option value="7">Last 7 days</option><option value="0">All files</option></select> <label><input type="checkbox" id="waAll"> Select all</label><div id="waList"></div><button id="waAdd">Add selected</button> <button id="waFolder">Change folder</button></div><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol><div id="result"></div></div>
+  </select><label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label><button id="waOpen" hidden>Pick PDFs from WhatsApp folder</button><div id="waPanel" hidden><select id="waDays"><option value="1">Today</option><option value="2">Today and yesterday</option><option value="7">Last 7 days</option><option value="0">All files</option></select> <label><input type="checkbox" id="waAll"> Select all</label><div id="waList"></div><button id="waAdd">Add selected</button> <button id="waFolder">Change folder</button></div><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol><div id="idBox"></div><div id="result"></div></div>
 <aside><button id="back">← All tools</button><h1 id="title"></h1><input id="option" hidden><label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label><div id="extra"></div><button id="run">Process &amp; Download</button><p id="status" role="status"></p></aside>
 </div>
 </main>
@@ -170,6 +172,7 @@ async function thumb(file, index) {
 }
 
 function draw() {
+  drawCards();
   const organize = $('tool').value === 'organize';
   const items = organize ? pages : files;
   $('list').innerHTML = '';
@@ -240,7 +243,7 @@ function add(list) {
 
 // id | name | badge | description
 const GROUPS = [
-  ['Organize PDF', '#ee6c4d', ['merge|Merge PDF|M+|Combine files in any order', 'organize|Organize Pages|OR|Sort, rotate and delete pages', 'split|Split PDF|SP|One file for every page', 'extract|Extract Pages|EX|Keep selected pages', 'remove|Remove Pages|RM|Delete unwanted pages', 'scan|Scan to PDF|SC|Capture with your camera']],
+  ['Organize PDF', '#ee6c4d', ['idcard|ID Card to A4|ID|Crop both sides and set on one page', 'merge|Merge PDF|M+|Combine files in any order', 'organize|Organize Pages|OR|Sort, rotate and delete pages', 'split|Split PDF|SP|One file for every page', 'extract|Extract Pages|EX|Keep selected pages', 'remove|Remove Pages|RM|Delete unwanted pages', 'scan|Scan to PDF|SC|Capture with your camera']],
   ['Optimize PDF', '#6fae45', ['compress|Compress PDF|CO|Shrink scanned documents', 'repair|Repair PDF|RP|Rebuild a damaged file', 'ocr|OCR PDF|OCR|Read text from scans']],
   ['Convert to PDF', '#e0a100', ['images|JPG to PDF|JPG|Photos into one document', 'fromword|Word to PDF|W|DOCX to PDF', 'fromexcel|Excel to PDF|X|Spreadsheets to PDF', 'fromhtml|HTML to PDF|H|Saved web page file to PDF']],
   ['Convert from PDF', '#3f6fc4', ['jpg|PDF to JPG|JPG|Every page as an image', 'word|PDF to Word|W|Editable text document', 'toppt|PDF to PowerPoint|P|Each page as a slide', 'toexcel|PDF to Excel|X|Text rows into a sheet', 'text|PDF to Text|TXT|Plain text export']],
@@ -250,9 +253,9 @@ const GROUPS = [
   ['PDF Security', '#35618e', ['unlock|Unlock PDF|UL|Remove a password you know', 'stamp|Sign PDF|SG|Add a signature image']]
 ];
 HINTS.unlock = 'Current password of the PDF';
-const ICONS = {workflow: 'workflow', summarize: 'sparkles', translate: 'languages', merge: 'combine', organize: 'layout-grid', split: 'scissors', extract: 'file-output', remove: 'file-x', scan: 'scan-line', compress: 'minimize-2', repair: 'wrench', ocr: 'scan-text', images: 'image', fromword: 'file-text', fromexcel: 'sheet', fromhtml: 'code', jpg: 'file-image', word: 'file-type', toppt: 'presentation', toexcel: 'table', text: 'align-left', markdown: 'hash', rotate: 'rotate-cw', number: 'list-ordered', watermark: 'stamp', crop: 'crop', gray: 'contrast', unlock: 'lock-open', stamp: 'pen-tool'};
+const ICONS = {idcard: 'contact', workflow: 'workflow', summarize: 'sparkles', translate: 'languages', merge: 'combine', organize: 'layout-grid', split: 'scissors', extract: 'file-output', remove: 'file-x', scan: 'scan-line', compress: 'minimize-2', repair: 'wrench', ocr: 'scan-text', images: 'image', fromword: 'file-text', fromexcel: 'sheet', fromhtml: 'code', jpg: 'file-image', word: 'file-type', toppt: 'presentation', toexcel: 'table', text: 'align-left', markdown: 'hash', rotate: 'rotate-cw', number: 'list-ordered', watermark: 'stamp', crop: 'crop', gray: 'contrast', unlock: 'lock-open', stamp: 'pen-tool'};
 const icon = (id, colour) => `<span class="icon" style="background:${colour}"><i data-lucide="${ICONS[id]}"></i></span>`;
-const ACCEPT = { images: '.jpg,.jpeg,.png,.webp', scan: 'image/*', fromword: '.docx', fromexcel: '.xlsx,.xls,.csv', fromhtml: '.html,.htm' };
+const ACCEPT = { idcard: '.jpg,.jpeg,.png,.webp', images: '.jpg,.jpeg,.png,.webp', scan: 'image/*', fromword: '.docx', fromexcel: '.xlsx,.xls,.csv', fromhtml: '.html,.htm' };
 const accepted = () => ACCEPT[$('tool').value] || '.pdf';
 
 function show(id, name) {
@@ -351,6 +354,7 @@ lucide.createIcons();
 
 // Smart search: similar words (English and Hinglish) plus tolerance for spelling mistakes
 const WORDS = {
+  idcard: 'aadhaar aadhar adhar pan voter id card front back crop photocopy print',
   workflow: 'automate steps batch chain together auto', summarize: 'summary ai short notes key points saransh', translate: 'translation language hindi english anuvad badalna',
   merge: 'combine join attach add together jodna jodo milana ek', organize: 'arrange sort order reorder rearrange pages set',
   split: 'separate divide break alag todna', extract: 'take out select pick keep nikalna', remove: 'delete erase page hatana',
@@ -442,6 +446,7 @@ const LANGS = { en: 'English', hi: 'Hindi', bn: 'Bengali', mr: 'Marathi', ta: 'T
 // Drop-down settings shown beside a tool: [element id, label, [value, text] pairs]
 const LAYOUT = ['layout', 'Layout', [['one', 'One image per page'], ['two', 'Two per A4 page (ID front and back)']]];
 const CHOICES = {
+  idcard: [['cardSize', 'Print size', [['1', 'Actual card size'], ['1.6', 'Large']]]],
   images: [LAYOUT], scan: [LAYOUT],
   compress: [['level', 'Size and quality', [['medium', 'Balanced'], ['low', 'Smallest file'], ['high', 'Best quality']]]],
   rotate: [['angle', 'Turn', [['90', 'Right'], ['270', 'Left'], ['180', 'Upside down']]]],
@@ -618,7 +623,10 @@ async function receiveShared() {
     choose('Compress PDF', 'compress', pdfs);
     choose('Organize Pages', 'organize', pdfs);
     choose('PDF to JPG', 'jpg', pdfs);
-  } else choose('JPG to PDF', 'images', shared);
+  } else {
+    choose('ID Card to A4', 'idcard', shared);
+    choose('JPG to PDF', 'images', shared);
+  }
   choose('Clear received files', null);
   box.hidden = false;
   $('hero').hidden = document.querySelector('.pills').hidden = $('home').hidden = true;
@@ -695,6 +703,154 @@ $('tool').onchange = () => {
   if (t === 'organize') expand(files);
   else draw();
 };
+
+// ---------- ID card: find the card, let the corners be adjusted, then straighten ----------
+
+// Guesses the four corners (as fractions) by comparing pixels with the background colour
+function findCorners(data, w, h) {
+  const edge = [];
+  for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x);
+  for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1);
+  const bg = [0, 1, 2].map((c) => edge.map((i) => data[i * 4 + c]).sort((a, b) => a - b)[edge.length >> 1]);
+  const card = new Uint8Array(w * h).map((_, i) => (Math.abs(data[i * 4] - bg[0]) + Math.abs(data[i * 4 + 1] - bg[1]) + Math.abs(data[i * 4 + 2] - bg[2]) > 60 ? 1 : 0));
+  let best = [];
+  for (let start = 0; start < w * h; start++) {
+    if (!card[start]) continue;
+    const group = [start];
+    card[start] = 0;
+    for (let n = 0; n < group.length; n++) {
+      const i = group[n];
+      [i % w ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w].forEach((j) => {
+        if (card[j]) { card[j] = 0; group.push(j); }
+      });
+    }
+    if (group.length > best.length) best = group;
+  }
+  if (best.length < w * h * 0.08) return [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const points = best.map((i) => [i % w, Math.floor(i / w)]);
+  const far = (score) => points.reduce((a, b) => (score(b) > score(a) ? b : a));
+  return [far(([x, y]) => -x - y), far(([x, y]) => x - y), far(([x, y]) => x + y), far(([x, y]) => y - x)]
+    .map(([x, y]) => [x / (w - 1), y / (h - 1)]);
+}
+
+// Returns a function that maps a point of the flat card (0 to 1) into the photo
+function mapper([[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
+  const dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1;
+  const g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+  return (u, v) => {
+    const w = g * u + h * v + 1;
+    return [((x1 - x0 + g * x1) * u + (x3 - x0 + h * x3) * v + x0) / w, ((y1 - y0 + g * y1) * u + (y3 - y0 + h * y3) * v + y0) / w];
+  };
+}
+
+// Loads a photo once, at a size that is light enough for a phone
+async function prepare(file) {
+  if (file.card) return file.card;
+  const bitmap = await createImageBitmap(file);
+  const make = (max) => {
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  };
+  const photo = make(1600);
+  const small = make(300);
+  const corners = findCorners(small.getContext('2d').getImageData(0, 0, small.width, small.height).data, small.width, small.height);
+  file.card = { photo, corners, flip: false };
+  return file.card;
+}
+
+// Shows each photo with four dots that can be dragged to the card corners
+async function drawCards() {
+  const box = $('idBox');
+  box.innerHTML = '';
+  if ($('tool').value !== 'idcard' || !files.length) return;
+  box.append('Check the four dots on each photo. Drag a dot if it is not on a corner.');
+  for (const file of [...files]) {
+    const card = await prepare(file);
+    const view = document.createElement('canvas');
+    view.width = card.photo.width;
+    view.height = card.photo.height;
+    const ctx = view.getContext('2d');
+    const radius = view.width / 40;
+    const paint = () => {
+      ctx.drawImage(card.photo, 0, 0);
+      const points = card.corners.map(([x, y]) => [x * view.width, y * view.height]);
+      ctx.strokeStyle = ctx.fillStyle = '#ff8a00';
+      ctx.lineWidth = radius / 4;
+      ctx.beginPath();
+      points.forEach(([x, y]) => ctx.lineTo(x, y));
+      ctx.closePath();
+      ctx.stroke();
+      points.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, radius, 0, 7); ctx.fill(); });
+    };
+    let active = null;
+    const move = (e) => {
+      if (active === null) return;
+      const r = view.getBoundingClientRect();
+      card.corners[active] = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height].map((n) => Math.min(1, Math.max(0, n)));
+      paint();
+    };
+    view.onpointerdown = (e) => {
+      const r = view.getBoundingClientRect();
+      const distances = card.corners.map(([x, y]) => Math.hypot(x * r.width - (e.clientX - r.left), y * r.height - (e.clientY - r.top)));
+      active = distances.indexOf(Math.min(...distances));
+      view.setPointerCapture(e.pointerId);
+      move(e);
+    };
+    view.onpointermove = move;
+    view.onpointerup = () => { active = null; };
+    const flip = document.createElement('button');
+    flip.textContent = 'Turn upside down';
+    flip.onclick = () => { card.flip = !card.flip; flip.textContent = card.flip ? 'Turned (tap to undo)' : 'Turn upside down'; };
+    paint();
+    box.append(view, flip);
+  }
+}
+
+// Straightens one card into a 1011 x 638 picture (85.6 x 54 mm at 300 dpi)
+async function flatten(file) {
+  const { photo, corners, flip } = await prepare(file);
+  let quad = corners.map(([x, y]) => [x * (photo.width - 1), y * (photo.height - 1)]);
+  const length = (a, b) => Math.hypot(quad[a][0] - quad[b][0], quad[a][1] - quad[b][1]);
+  if (length(0, 3) > length(0, 1)) quad = [quad[3], quad[0], quad[1], quad[2]]; // card was held upright
+  if (flip) quad = [quad[2], quad[3], quad[0], quad[1]];
+  const map = mapper(quad);
+  const source = photo.getContext('2d').getImageData(0, 0, photo.width, photo.height).data;
+  const out = document.createElement('canvas');
+  out.width = 1011;
+  out.height = 638;
+  const image = out.getContext('2d').createImageData(1011, 638);
+  for (let y = 0; y < 638; y++) {
+    for (let x = 0; x < 1011; x++) {
+      const [px, py] = map(x / 1010, y / 637);
+      const from = (Math.round(py) * photo.width + Math.round(px)) * 4;
+      image.data.set(source.subarray(from, from + 4), (y * 1011 + x) * 4);
+    }
+  }
+  out.getContext('2d').putImageData(image, 0, 0);
+  return out;
+}
+
+// Front and back on one A4 page
+async function cardsToPdf() {
+  if (files.length > 4) throw new Error('Add up to 4 photos at a time.');
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([595, 842]);
+  const scale = Math.min(Number(choice('cardSize', '1')), files.length > 2 ? 1 : 1.6);
+  const width = 242.6 * scale, height = 153 * scale;
+  let top = 782;
+  for (const file of files) {
+    const image = await doc.embedJpg(await (await toJpg(await flatten(file), 0.95)).arrayBuffer());
+    page.drawImage(image, { x: (595 - width) / 2, y: top - height, width, height });
+    top -= height + 24;
+  }
+  return doc;
+}
 
 // ---------- WhatsApp folder ----------
 let waFiles = [];
@@ -1042,7 +1198,9 @@ $('run').onclick = async () => {
       $('status').textContent = 'Choose "Save as PDF" in the print window. Files are converted one at a time.';
       return;
     }
-    if (tool === 'images' || tool === 'scan') {
+    if (tool === 'idcard') {
+      save('id-card-a4.pdf', await (await cardsToPdf()).save());
+    } else if (tool === 'images' || tool === 'scan') {
       save('images.pdf', await (await imagesToPdf()).save());
     } else if (tool === 'organize') {
       if (!pages.length) throw new Error('No pages left to save.');
@@ -1078,21 +1236,26 @@ $('run').onclick = async () => {
       name = 'pdf-tools.zip';
       data = await zip.generateAsync({ type: 'blob' });
     }
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([data]));
-    link.download = name;
-    link.click();
-    const out = new File([data], name, { type: name.endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream' });
+    const type = name.endsWith('.pdf') ? 'application/pdf' : name.endsWith('.jpg') ? 'image/jpeg' : 'application/octet-stream';
+    const out = new File([data], name, { type });
     $('result').innerHTML = '';
-    if (navigator.canShare?.({ files: [out] })) {
-      const send = document.createElement('button');
-      send.textContent = 'Share file (WhatsApp, print)';
-      send.style.cssText = 'width:100%;padding:16px;font-weight:700';
-      send.onclick = () => navigator.share({ files: [out] }).catch(() => {});
-      $('result').append(send);
-    }
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-    $('status').textContent = 'Done. Your download has started.';
+    const button = (text, action) => {
+      const b = document.createElement('button');
+      b.textContent = text;
+      b.style.width = '100%';
+      b.onclick = action;
+      $('result').append(b);
+    };
+    if (navigator.canShare?.({ files: [out] })) button('Share or print (no download)', () => navigator.share({ files: [out] }).catch(() => {}));
+    button('Download', () => {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(out);
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    });
+    $('status').textContent = 'Done. Choose Share or Download.';
+    $('result').scrollIntoView({ behavior: 'smooth' });
   } catch (err) {
     $('status').textContent = (current ? current + ': ' : '') + (/encrypted/i.test(err.message) ? 'This PDF is password protected.' : err.message);
   } finally {
