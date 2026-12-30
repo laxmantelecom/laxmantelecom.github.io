@@ -73,14 +73,6 @@
   #incoming{background:#fff;border:2px solid var(--orange);border-radius:20px;padding:22px;margin-bottom:20px}
   #incoming button{display:block;width:100%;margin-top:10px;padding:16px;font-weight:700;font-size:17px}
   @media(max-width:600px){ .topbar,nav>button,.brand small{display:none} .hero{padding:20px 14px} .cards{grid-template-columns:1fr 1fr} .card{padding:12px} }
-  #waOpen{width:100%;margin-top:12px;padding:16px;font-weight:800;border:2px solid #1f8f4e;color:#1f8f4e}
-  #waPanel{border:1px solid #e8e0d4;border-radius:14px;padding:12px;margin-top:12px}
-  #waList{max-height:50vh;overflow:auto;margin:10px 0}
-  #waList label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
-  #waList small{display:block;color:#777}
-  #waPanel>button{margin:4px 4px 0 0}
-  #idBox canvas{display:block;max-width:100%;margin:8px 0;touch-action:none;border-radius:10px}
-  #result button{margin-bottom:8px;padding:16px;font-weight:700}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
@@ -113,7 +105,7 @@
     <option value="text">PDF to Text</option>
     <option value="word">PDF to Word (text only)</option>
     <option value="ocr">OCR scanned PDF to Text</option>
-  </select><label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label><button id="waOpen" hidden>Pick PDFs from WhatsApp folder</button><div id="waPanel" hidden><select id="waDays"><option value="1">Today</option><option value="2">Today and yesterday</option><option value="7">Last 7 days</option><option value="0">All files</option></select> <label><input type="checkbox" id="waAll"> Select all</label><div id="waList"></div><button id="waAdd">Add selected</button> <button id="waFolder">Change folder</button></div><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol><div id="idBox"></div><div id="result"></div></div>
+  </select><label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol><div id="idBox"></div><div id="result"></div></div>
 <aside><button id="back">← All tools</button><h1 id="title"></h1><input id="option" hidden><label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label><div id="extra"></div><button id="run">Process &amp; Download</button><p id="status" role="status"></p></aside>
 </div>
 </main>
@@ -694,8 +686,7 @@ $('files').onchange = (e) => { add(e.target.files); e.target.value = ''; };
 $('drop').ondragover = (e) => e.preventDefault();
 $('drop').ondrop = (e) => { e.preventDefault(); add(e.dataTransfer.files); };
 $('tool').onchange = () => {
-  $('waPanel').hidden = true;
-  $('waOpen').hidden = !('showDirectoryPicker' in window) || accepted() !== '.pdf';
+  lastPdf = null;
   const t = $('tool').value;
   $('option').hidden = !HINTS[t];
   $('option').placeholder = HINTS[t] || '';
@@ -823,8 +814,29 @@ async function aiMask(canvas) {
 }
 
 // Loads a photo once, at a size that is light enough for a phone
-async function prepare(file) {
-  if (file.card) return file.card;
+function prepare(file) {
+  file.ready = file.ready || load(file);
+  return file.ready;
+}
+
+// Reads the card both ways up; the way with clearer English text is the right one
+let reader;
+async function orient(card) {
+  reader = reader || Tesseract.createWorker('eng');
+  const worker = await reader;
+  const read = async () => {
+    const { data } = await worker.recognize(straighten(card));
+    const score = data.words.filter((w) => w.confidence > 60 && /[a-z0-9]{3}/i.test(w.text)).reduce((sum, w) => sum + w.confidence, 0);
+    return { score, text: data.text };
+  };
+  const first = await read();
+  card.flip = true;
+  const turned = await read();
+  card.flip = turned.score > first.score;
+  card.back = /address|[swd]\/o/i.test(card.flip ? turned.text : first.text);
+}
+
+async function load(file) {
   const bitmap = await createImageBitmap(file);
   const make = (max) => {
     const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
@@ -847,8 +859,16 @@ async function prepare(file) {
     $('status').textContent = 'AI could not start. Simple detection used, please check the dots.';
   }
   const corners = findCorners(small.getContext('2d').getImageData(0, 0, small.width, small.height).data, small.width, small.height, limit);
-  file.card = { photo, corners, flip: false };
-  return file.card;
+  const card = { photo, corners, flip: false, back: false };
+  try {
+    $('status').textContent = 'Checking which way is up...';
+    await orient(card);
+    $('status').textContent = '';
+  } catch (e) {
+    $('status').textContent = 'Could not check the direction. Use "Turn upside down" if needed.';
+  }
+  file.card = card;
+  return card;
 }
 
 // Shows each photo with four dots that can be dragged to the card corners
@@ -859,6 +879,14 @@ async function drawCards() {
   box.innerHTML = '';
   if ($('tool').value !== 'idcard' || !files.length) return;
   box.append('Check the four dots on each photo. Drag a dot if it is not on a corner.');
+  for (const file of files) await prepare(file);
+  if (run !== cardRun) return;
+  if (files.some((file) => !file.ordered)) {
+    files.sort((a, b) => a.card.back - b.card.back);
+    files.forEach((file) => { file.ordered = true; });
+    draw();
+    return;
+  }
   for (const file of [...files]) {
     const card = await prepare(file);
     if (run !== cardRun) return;
@@ -905,7 +933,10 @@ async function drawCards() {
 
 // Straightens one card into a 1011 x 638 picture (85.6 x 54 mm at 300 dpi)
 async function flatten(file) {
-  const { photo, corners, flip } = await prepare(file);
+  return straighten(await prepare(file));
+}
+
+function straighten({ photo, corners, flip }) {
   let quad = corners.map(([x, y]) => [x * (photo.width - 1), y * (photo.height - 1)]);
   const length = (a, b) => Math.hypot(quad[a][0] - quad[b][0], quad[a][1] - quad[b][1]);
   if (length(0, 3) > length(0, 1)) quad = [quad[3], quad[0], quad[1], quad[2]]; // card was held upright
@@ -966,83 +997,6 @@ async function cardsToPdf() {
   }
   return doc;
 }
-
-// ---------- WhatsApp folder ----------
-let waFiles = [];
-
-// The chosen folder is remembered in this browser (IndexedDB)
-function waStore(mode, action) {
-  return new Promise((ok, fail) => {
-    const open = indexedDB.open('pdfTools', 1);
-    open.onupgradeneeded = () => open.result.createObjectStore('folders');
-    open.onerror = () => fail(open.error);
-    open.onsuccess = () => {
-      const request = action(open.result.transaction('folders', mode).objectStore('folders'));
-      request.onsuccess = () => ok(request.result);
-      request.onerror = () => fail(request.error);
-    };
-  });
-}
-
-async function waFolder(forceNew) {
-  const saved = forceNew ? null : await waStore('readonly', (s) => s.get('whatsapp')).catch(() => null);
-  if (saved && (await saved.requestPermission({ mode: 'read' })) === 'granted') return saved;
-  const folder = await showDirectoryPicker({ mode: 'read' });
-  await waStore('readwrite', (s) => s.put(folder, 'whatsapp')).catch(() => {});
-  return folder;
-}
-
-async function waLoad(forceNew) {
-  try {
-    const folder = await waFolder(forceNew);
-    $('status').textContent = 'Reading the folder...';
-    waFiles = [];
-    for await (const entry of folder.values()) {
-      if (entry.kind === 'file' && /\.pdf$/i.test(entry.name)) waFiles.push(await entry.getFile());
-    }
-    waFiles.sort((a, b) => b.lastModified - a.lastModified); // newest first
-    $('waPanel').hidden = false;
-    waDraw();
-    $('status').textContent = waFiles.length ? '' : 'No PDF found here. Use "Change folder".';
-  } catch (e) {
-    $('status').textContent = e.name === 'AbortError' ? '' : 'Could not open the folder: ' + e.message;
-  }
-}
-
-function waDraw() {
-  const days = Number($('waDays').value);
-  const from = days ? new Date().setHours(0, 0, 0, 0) - (days - 1) * 86400000 : 0;
-  $('waAll').checked = false;
-  $('waList').innerHTML = '';
-  waFiles.forEach((file, i) => {
-    if (file.lastModified < from) return;
-    const row = document.createElement('label');
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.value = i;
-    const text = document.createElement('span');
-    text.textContent = file.name;
-    const time = document.createElement('small');
-    time.textContent = new Date(file.lastModified).toLocaleString('en-IN');
-    text.append(time);
-    row.append(box, text);
-    $('waList').append(row);
-  });
-  if (!$('waList').children.length) $('waList').textContent = 'No PDF for these dates.';
-}
-
-$('waOpen').onclick = () => waLoad(false);
-$('waFolder').onclick = () => waLoad(true);
-$('waDays').onchange = waDraw;
-$('waAll').onchange = () => $('waList').querySelectorAll('input').forEach((box) => { box.checked = $('waAll').checked; });
-$('waAdd').onclick = () => {
-  // Oldest first, so merged pages follow the order in which the files arrived
-  const picked = [...$('waList').querySelectorAll('input:checked')].map((box) => waFiles[box.value]).reverse();
-  if (!picked.length) { $('status').textContent = 'Tick at least one file.'; return; }
-  $('waPanel').hidden = true;
-  $('status').textContent = `${picked.length} file(s) added.`;
-  add(picked);
-};
 
 function pageList(text, count) {
   const out = [];
@@ -1290,7 +1244,30 @@ async function process(file, tool, value, save) {
   return save(`${base}-${tool}.pdf`, await doc.save());
 }
 
+// ---------- Direct printing (computer) ----------
+let lastPdf = null; // address of the PDF made last
+let printFrame = null;
+
+// Loads the PDF in a hidden frame and opens the print window, without downloading
+function printPdf() {
+  printFrame?.remove();
+  printFrame = document.createElement('iframe');
+  printFrame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  printFrame.onload = () => setTimeout(() => { printFrame.contentWindow.focus(); printFrame.contentWindow.print(); }, 300);
+  printFrame.src = lastPdf;
+  document.body.append(printFrame);
+}
+
+// Ctrl+P prints the finished PDF instead of the web page
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && lastPdf && !$('work').hidden) {
+    e.preventDefault();
+    printPdf();
+  }
+});
+
 $('run').onclick = async () => {
+  lastPdf = null;
   const tool = $('tool').value;
   const value = tool === 'rotate' ? $('angle').value : $('option').value.trim();
   if (!files.length) { $('status').textContent = 'Please add files first.'; return; }
@@ -1361,6 +1338,11 @@ $('run').onclick = async () => {
       b.onclick = action;
       $('result').append(b);
     };
+    // Phones have no built-in PDF viewer, so direct print is offered on computers only
+    if (type === 'application/pdf' && navigator.pdfViewerEnabled) {
+      lastPdf = URL.createObjectURL(out);
+      button('Print (Ctrl+P)', printPdf);
+    }
     if (navigator.canShare?.({ files: [out] })) button('Share or print (no download)', () => navigator.share({ files: [out] }).catch(() => {}));
     button('Download', () => {
       const link = document.createElement('a');
@@ -1369,7 +1351,7 @@ $('run').onclick = async () => {
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     });
-    $('status').textContent = 'Done. Choose Share or Download.';
+    $('status').textContent = lastPdf ? 'Done. Press Ctrl+P to print.' : 'Done. Choose Share or Download.';
     $('result').scrollIntoView({ behavior: 'smooth' });
   } catch (err) {
     $('status').textContent = (current ? current + ': ' : '') + (/encrypted/i.test(err.message) ? 'This PDF is password protected.' : err.message);
