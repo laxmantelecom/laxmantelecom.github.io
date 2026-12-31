@@ -229,7 +229,8 @@ html.app .mp-title,html.app .bulk-t{color:#f2f3f7}
     <p class="side-label">Payments</p>
     <a href="#/account" data-route="account" title="Overview"><span class="ni">🏠</span><span class="side-text">Overview</span></a><a href="#/records" data-route="records" title="Payment Records"><span class="ni">📋</span><span class="side-text">Payment Records</span></a><a href="#/bulk" data-route="bulk" title="Mark All as Paid"><span class="ni">✅</span><span class="side-text">Mark All as Paid</span></a>
     <p class="side-label">Account</p>
-    <a href="#/password" data-route="password" title="Change Password"><span class="ni">🔑</span><span class="side-text">Change Password</span></a><a href="#/mpin" data-route="mpin" title="App MPIN"><span class="ni">🔒</span><span class="side-text">App MPIN</span></a>
+    <a href="#/notifications" data-route="notifications" title="Notifications"><span class="ni">📥</span><span class="side-text">Notifications</span><span class="lt-badge" data-count="notif" hidden>0</span></a>
+        <a href="#/password" data-route="password" title="Change Password"><span class="ni">🔑</span><span class="side-text">Change Password</span></a><a href="#/mpin" data-route="mpin" title="App MPIN"><span class="ni">🔒</span><span class="side-text">App MPIN</span></a>
     <p class="side-label">Tools</p>
         <a href="pdf-tools.html" title="PDF Tools"><span class="ni">📄</span><span class="side-text">PDF Tools</span></a>
       </div>
@@ -244,6 +245,7 @@ html.app .mp-title,html.app .bulk-t{color:#f2f3f7}
   <div class="topbar">
     <img src="laxman-telecom-icon-round.png" alt=""><b>LAXMAN TELECOM</b>
         <a href="pdf-tools.html" style="margin-left:auto;color:#fff;text-decoration:none;font-size:.85rem;font-weight:700;border:1px solid #555;border-radius:999px;padding:6px 12px">📄 PDF Tools</a>
+    <button type="button" onclick="location.hash='#/notifications'" aria-label="Notifications" style="margin-left:8px">🔔<span class="lt-badge" data-count="notif" hidden>0</span></button>
     <button type="button" style="margin-left:8px" data-logout aria-label="Logout" title="Logout"><svg class="ico" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
   </div>
 
@@ -329,6 +331,16 @@ html.app .mp-title,html.app .bulk-t{color:#f2f3f7}
       </section>
 
       <!-- PAGE: Change Password -->
+        <!-- PAGE: Notifications -->
+        <section class="view" data-view="notifications" hidden>
+          <div class="page-head"><h2>Notifications</h2><p>Messages from LAXMAN TELECOM.</p></div>
+          <div class="lt-notif">
+            <button type="button" class="btn-light" id="enableNotifBtn">🔔 Turn on notifications</button>
+            <button type="button" class="btn-light" id="markAllReadBtn">✔ Mark all read</button>
+            <p id="notifStatus"></p>
+            <div id="notifList"><p class="empty">Loading...</p></div>
+          </div>
+        </section>
       <section class="view" data-view="password" hidden>
         <div class="page-head"><h2>Change Password</h2><p>Update the password you use to log in.</p></div>
         <div class="vcard">
@@ -381,12 +393,14 @@ html.app .mp-title,html.app .bulk-t{color:#f2f3f7}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="notifications.js"></script>
 <script>
 const LOGIN_URL = 'official-login.html';
 
 // ---- Page-wise navigation (hash router) ----
-const VIEWS = ['account', 'records', 'bulk', 'password', 'mpin'];
+const VIEWS = ['account', 'records', 'bulk', 'password', 'mpin', 'notifications'];
 function currentRoute() {
   const r = (location.hash || '').replace(/^#\/?/, '');
   return VIEWS.includes(r) ? r : 'account';
@@ -445,7 +459,7 @@ function renderRecent(records, payable, paid) {
 }
 
 function doLogout() {
-  auth.signOut().then(() => { window.location.replace(LOGIN_URL); });
+  Promise.resolve(window.laxmanNotif && window.laxmanNotif.forgetThisDevice()).then(() => auth.signOut()).then(() => { window.location.replace(LOGIN_URL); });
 }
 
 function formatMoney(value) {
