@@ -525,6 +525,7 @@ html.app .quick small{display:none}
         <a href="#/vendors" data-route="vendors" title="Users &amp; Roles"><span class="ni">🤝</span><span class="side-text">Users &amp; Roles</span></a>
         <a href="pdf-tools.html" title="PDF Tools"><span class="ni">📄</span><span class="side-text">PDF Tools</span></a>
         <a href="#/concerns" data-route="concerns" title="Payment Concerns"><span class="ni">⚠️</span><span class="side-text">Payment Concerns</span><span class="badge" data-count="conc" hidden>0</span></a>
+        <a href="#/notifications" data-route="notifications" title="Notifications"><span class="ni">📥</span><span class="side-text">Notifications</span><span class="lt-badge" data-count="notif" hidden>0</span></a>
         <a href="#/notify" data-route="notify" title="Send Notification"><span class="ni">🔔</span><span class="side-text">Send Notification</span></a>
         <p class="side-label">Other dashboards</p>
         <a href="telecom_settlement_invoice_dashboard_print_enhanced_31.html" target="_blank" rel="noopener" title="Recharge Settlement"><span class="ni">🧾</span><span class="side-text">Recharge Settlement</span><span class="ext">↗</span></a>
@@ -541,7 +542,8 @@ html.app .quick small{display:none}
     <div class="main">
       <div class="topbar">
         <img src="laxman-telecom-icon-round.png" alt=""><b>LAXMAN TELECOM</b>
-        <button type="button" data-logout aria-label="Logout" title="Logout"><svg class="ico" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
+        <button type="button" onclick="location.hash='#/notifications'" aria-label="Notifications" style="margin-left:8px">🔔<span class="lt-badge" data-count="notif" hidden>0</span></button>
+    <button type="button" data-logout aria-label="Logout" title="Logout"><svg class="ico" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
       </div>
 
       <main class="page">
@@ -624,9 +626,20 @@ html.app .quick small{display:none}
           </div>
         </section>
 
+        <!-- PAGE: Notifications -->
+        <section class="view" data-view="notifications" hidden>
+          <div class="page-head"><h2>Notifications</h2><p>Messages from LAXMAN TELECOM.</p></div>
+          <div class="lt-notif">
+            <button type="button" class="btn-light" id="enableNotifBtn">🔔 Turn on notifications</button>
+            <button type="button" class="btn-light" id="markAllReadBtn">✔ Mark all read</button>
+            <p id="notifStatus"></p>
+            <div id="notifList"><p class="empty">Loading...</p></div>
+          </div>
+        </section>
+
         <!-- PAGE: Send notification -->
         <section class="view" data-view="notify" hidden>
-          <div class="page-head"><h2>Send Notification</h2><p>Send a message to one customer or to all customers. It shows in their notification bell and as a phone/browser notification.</p></div>
+          <div class="page-head"><h2>Send Notification</h2><p>Send a message to customers, suppliers, admins, everyone or one person. It shows in their notification bell and as a phone/browser notification.</p></div>
           <div class="error-msg" id="notifyErrorMsg"></div>
           <div class="success-msg" id="notifySuccessMsg"></div>
           <div class="dash-card orange">
@@ -636,12 +649,15 @@ html.app .quick small{display:none}
               <div class="form-group">
                 <label>Send to</label>
                 <select id="notifAudience">
-                  <option value="all">All customers</option>
-                  <option value="one">One customer</option>
+                  <option value="customer">Customers</option>
+                  <option value="supplier">Suppliers</option>
+                  <option value="admin">Admins</option>
+                  <option value="all">Send to all</option>
+                  <option value="one">One person</option>
                 </select>
               </div>
               <div class="form-group" id="notifUserGroup" style="display: none;">
-                <label>Customer</label>
+                <label>Person</label>
                 <select id="notifUser"></select>
               </div>
               <div class="form-group">
@@ -711,7 +727,9 @@ html.app .quick small{display:none}
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="firebase-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="notifications.js"></script>
 
   <script>
     /* ==========================================================
@@ -770,7 +788,7 @@ html.app .quick small{display:none}
        Navigation and session
        ========================================================== */
     /* Page-wise navigation (hash router) */
-    const VIEWS = ['home', 'requests', 'vendors', 'concerns', 'notify', 'settings'];
+    const VIEWS = ['home', 'requests', 'vendors', 'concerns', 'notify', 'settings', 'notifications'];
 
     function renderRoute() {
       const hash = (location.hash || '').replace(/^#\/?/, '');
@@ -819,7 +837,7 @@ html.app .quick small{display:none}
     });
 
     function doLogout() {
-      auth.signOut().then(() => { window.location.href = ADMIN_LOGIN_PAGE; });
+      Promise.resolve(window.laxmanNotif && window.laxmanNotif.forgetThisDevice()).then(() => auth.signOut()).then(() => { window.location.href = ADMIN_LOGIN_PAGE; });
     }
 
     /* ==========================================================
@@ -964,18 +982,33 @@ html.app .quick small{display:none}
       return Promise.resolve();
     }
 
-    let notifyUsers = [];   // customers the admin can message
+    let notifyUsers = [];   // everyone the admin can message, with their roles
 
     function loadNotifyUsers() {
-      return db.ref('users').once('value').then((snap) => {
-        const users = snap.val() || {};
-        notifyUsers = Object.entries(users)
-          .filter(([, u]) => (u.email || '').toLowerCase() !== String(ADMIN_EMAIL).toLowerCase())
-          .map(([uid, u]) => ({ uid, label: (u.name || '(no name)') + ' - ' + (u.phone || u.email || '') }))
+      const paths = { customer: 'users', supplier: 'vendorAccounts', admin: 'admins', staff: 'shopLedger/staff' };
+      return Promise.all(Object.entries(paths).map(([role, path]) =>
+        db.ref(path).once('value').then((snap) => [role, snap.val() || {}])
+          .catch((err) => { console.warn('Could not load ' + path, err); return [role, {}]; })
+      )).then((groups) => {
+        const people = {};
+        const add = (uid, role, info) => {
+          const p = people[uid] || (people[uid] = { uid, roles: new Set(), label: '' });
+          p.roles.add(role);
+          const name = info && (info.name || info.email || info.phone);
+          if (name && !p.label) p.label = name + (info.phone && info.phone !== name ? ' - ' + info.phone : '');
+        };
+        const owner = String(ADMIN_EMAIL).toLowerCase();
+        groups.forEach(([role, list]) => Object.entries(list).forEach(([uid, info]) => {
+          const isOwnerRecord = String((info && info.email) || '').toLowerCase() === owner;
+          add(uid, isOwnerRecord ? 'admin' : role, info);
+        }));
+        if (isOwner(auth.currentUser)) add(auth.currentUser.uid, 'admin', { name: 'Owner', email: owner });
+        notifyUsers = Object.values(people)
+          .map((p) => ({ uid: p.uid, roles: p.roles, label: p.label || p.uid }))
           .sort((a, b) => a.label.localeCompare(b.label));
         $('notifUser').innerHTML = notifyUsers
-          .map((u) => `<option value="${esc(u.uid)}">${esc(u.label)}</option>`).join('');
-      }).catch((err) => console.warn('Could not load customers', err));
+          .map((u) => `<option value="${esc(u.uid)}">${esc(u.label + ' (' + [...u.roles].join(', ') + ')')}</option>`).join('');
+      });
     }
 
     $('notifAudience').addEventListener('change', () => {
@@ -992,12 +1025,13 @@ html.app .quick small{display:none}
       let targets;
       if ($('notifAudience').value === 'one') {
         const uid = $('notifUser').value;
-        if (!uid) { showMessage('notify', 'error', 'Please choose a customer.'); return; }
+        if (!uid) { showMessage('notify', 'error', 'Please choose a person.'); return; }
         targets = [uid];
       } else {
-        targets = notifyUsers.map((u) => u.uid);
-        if (!targets.length) { showMessage('notify', 'error', 'There are no customers yet.'); return; }
-        if (!confirm('Send this notification to all ' + targets.length + ' customers?')) return;
+        const group = $('notifAudience').value;
+        targets = notifyUsers.filter((u) => group === 'all' || u.roles.has(group)).map((u) => u.uid);
+        if (!targets.length) { showMessage('notify', 'error', 'There is nobody in this group yet.'); return; }
+        if (!confirm('Send this notification to ' + targets.length + ' people?')) return;
       }
 
       sendBtn.disabled = true;
@@ -1010,7 +1044,7 @@ html.app .quick small{display:none}
         });
         await db.ref().update(updates);
 
-        const saved = 'Saved for ' + targets.length + (targets.length === 1 ? ' customer.' : ' customers.');
+        const saved = 'Saved for ' + targets.length + (targets.length === 1 ? ' person.' : ' people.');
         try {
           const sent = await sendPush(targets, title, body);
           showMessage('notify', 'success', saved + ' Popup sent to ' + sent + (sent === 1 ? ' device.' : ' devices.'));
