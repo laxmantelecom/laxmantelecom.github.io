@@ -155,6 +155,10 @@
         if (fresh) toast(fresh);
 
         if (typeof setCount === 'function') setCount('notif', unreadCount());
+        else document.querySelectorAll('[data-count="notif"]').forEach(function (el) {
+          el.textContent = unreadCount();
+          el.hidden = !unreadCount();
+        });
         render();
       }, function () { status('Could not load notifications. Please check your internet.'); });
   }
@@ -302,6 +306,12 @@
       '.notif-toast{position:fixed;z-index:9000;top:16px;left:50%;transform:translateX(-50%);width:min(92vw,380px);padding:14px 16px;border-radius:16px;background:#111318;color:#fff;border:1px solid #ff8a00;box-shadow:0 16px 40px rgba(0,0,0,.35);cursor:pointer}'
     ].join(''));
     document.head.appendChild(style);
+
+    /* Admin aur Supplier pages ke liye design (.lt-notif) */
+    style.textContent += '.lt-badge{margin-left:6px;padding:1px 7px;border-radius:999px;background:#e11d48;color:#fff;font-size:.72rem;font-weight:700}.lt-badge[hidden]{display:none}' +
+      '.lt-notif button:not(.notif-del){margin:0 8px 10px 0;padding:8px 14px;border:2px solid #ff8a00;border-radius:999px;background:transparent;color:inherit;cursor:pointer}' +
+      '.lt-notif .notif-item{padding:12px 48px 12px 14px;margin-bottom:10px;border:1px solid rgba(128,128,128,.3);border-radius:14px}' +
+      '.lt-notif .notif-item.unread{border-color:#ff8a00}.lt-notif small{display:block;margin-top:4px;opacity:.65}';
 
     var markBtn = $('markAllReadBtn');
     var list = $('notifList');
