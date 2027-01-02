@@ -293,6 +293,30 @@ details[open]>summary::after{transform:rotate(90deg)}
 .st-card .vcard{border:0;box-shadow:none;padding:4px 16px 16px}
 .st-note{margin:6px 4px;font-size:.85rem;color:#5c6b85;text-align:center}
 .view .lt-out{background:#fff;border:1px solid #f3c4c4;color:#c22;cursor:pointer}
+.st-switch::after{content:none}
+.sw{flex:none;margin-left:auto;width:48px;height:28px;padding:3px;border-radius:99px;background:#cbd3df;transition:background .2s}
+.sw::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.st-switch[aria-checked=true] .sw{background:#1b7bd8}.st-switch[aria-checked=true] .sw::after{transform:translateX(20px)}
+.st-switch:disabled{opacity:.55;cursor:wait}
+#notifStatus{padding:8px 14px;font-size:.84rem;color:#5c6b85}#notifStatus:empty{display:none}
+/* sub pages: notifications, privacy, terms */
+.view[data-view=notifications],.view[data-view=privacy],.view[data-view=terms]{gap:12px;align-content:start;width:100%;max-width:640px;margin:0 auto}
+@media(max-width:900px){body.logged-in.sub .topbar{display:none}}
+.sub-head{display:flex;align-items:center;gap:14px}.sub-head h2{font-size:1.35rem}
+.sub-head button{width:44px;height:44px;border:1px solid #dfe7f2;border-radius:14px;background:#fff;color:#061a42;font-size:1.8rem;line-height:1;cursor:pointer}
+body .view .lt-notif .notif-filters{display:flex;gap:4px;padding:5px;margin:0 0 6px;background:#fff;border:1px solid #dfe7f2;border-radius:16px}
+body .view .lt-notif .notif-filters button{flex:1;margin:0;padding:9px;border:0;border-radius:12px;background:none;color:#5c6b85;font-weight:700}
+body .view .lt-notif .notif-filters button[aria-pressed=true]{background:#1b7bd8;color:#fff}
+.nt-actions{display:flex;justify-content:flex-end;gap:4px;margin-bottom:6px}
+body .view .lt-notif .nt-actions button{margin:0;padding:6px 10px;border:0;background:none;color:#1564c0;font-weight:700}
+body .view .lt-notif .notif-item{position:relative;margin:0 0 10px;padding:14px 46px 14px 66px;background:#fff;border:1px solid #dfe7f2;border-radius:18px;line-height:1.4;overflow-wrap:anywhere}
+.lt-notif .notif-item::before{content:"";position:absolute;left:14px;top:14px;width:40px;height:40px;border-radius:13px;background:#e8f2fd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b7bd8' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 17v-6a6 6 0 0112 0v6l2 2H4zM10 21h4'/%3E%3C/svg%3E") center/22px no-repeat}
+body .view .lt-notif .notif-item.unread{border-color:#1b7bd8;background:#f5faff}
+.lt-notif .notif-item strong{display:block;color:#061a42}.lt-notif .notif-item small{color:#5c6b85;opacity:1}
+.lt-notif .empty{padding:44px 16px;text-align:center;background:#fff;border:1px solid #dfe7f2;border-radius:18px;color:#5c6b85}
+.lg{display:grid;gap:12px}
+.lg-card{padding:18px;background:#fff;border:1px solid #dfe7f2;border-radius:18px;line-height:1.65;overflow-wrap:anywhere}
+.lg-card h3{margin-bottom:10px;font-size:1.1rem}.lg-card p,.lg-card ul{margin-top:8px}.lg-card ul{padding-left:20px}.lg-card li{margin-bottom:6px}.lg-card a{color:#1564c0}
 </style>
 </head>
 <body>
@@ -430,11 +454,9 @@ details[open]>summary::after{transform:rotate(90deg)}
       <!-- PAGE: Change Password -->
         <!-- PAGE: Notifications -->
         <section class="view" data-view="notifications" hidden>
-          <div class="page-head"><h2>Notifications</h2><p>Messages from LAXMAN TELECOM.</p></div>
+          <div class="sub-head"><button type="button" data-back aria-label="Back">&#8249;</button><h2>Notifications</h2></div>
           <div class="lt-notif">
-            <button type="button" class="btn-light" id="enableNotifBtn">🔔 Turn on notifications</button>
-            <button type="button" class="btn-light" id="markAllReadBtn">✔ Mark all read</button>
-            <p id="notifStatus"></p>
+            <div class="nt-actions"><button type="button" id="markAllReadBtn">Mark all read</button></div>
             <div id="notifList"><p class="empty">Loading...</p></div>
           </div>
         </section>
@@ -1140,14 +1162,16 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
       '</div></div>' +
     '<h3 class="st-h">Security</h3><div class="st-card" id="stSecurity"></div>' +
     '<h3 class="st-h">Preferences</h3><div class="st-card">' +
-      link('bell', 'Notifications', 'Messages and payment alerts', '#/notifications') + '</div>' +
+      '<button type="button" class="st-row st-switch" id="stNotif" role="switch" aria-checked="false">' + label('bell', 'Notifications', 'Payment alerts on this device') + '<span class="sw"></span></button>' +
+      '<p id="notifStatus" aria-live="polite"></p>' +
+      '<button type="button" id="enableNotifBtn" hidden></button></div>' +
     '<h3 class="st-h">Help and feedback</h3><div class="st-card">' +
       link('chat', 'Chat on WhatsApp', 'Ask about a payment or entry', 'https://wa.me/919041880370') +
       link('call', 'Call support', '+91 90418 80370', 'tel:+919041880370') +
       '<button type="button" class="st-row" id="stShare">' + label('share', 'Share app', 'Send the app link to someone') + '</button></div>' +
     '<h3 class="st-h">Laxman Telecom</h3><div class="st-card">' +
-      link('shield', 'Privacy policy', 'How your data is used', 'legal.html#privacy') +
-      link('doc', 'Terms of use', 'Rules for using the service', 'legal.html#terms') + '</div>' +
+      link('shield', 'Privacy policy', 'How your data is used', '#/privacy') +
+      link('doc', 'Terms of use', 'Rules for using the service', '#/terms') + '</div>' +
     '<p class="st-note">To change your name or email, contact Laxman Telecom.</p>' +
     '<button type="button" class="lt-out" data-logout>Log out</button>';
 
@@ -1181,13 +1205,83 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
   });
 
   document.getElementById('stShare').addEventListener('click', function () {
-    var url = new URL('app.html', location.href).href;
-    if (navigator.share) navigator.share({ title: 'Laxman Telecom', url: url }).catch(function () {});
+    var url = new URL('Laxman_Telecom.apk', location.href).href;
+    if (navigator.share) navigator.share({ title: 'Laxman Telecom', text: 'Download the Laxman Telecom app', url: url }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { showSettingsSuccess('App link copied.'); }, function () { showSettingsError('Copy this link: ' + url); });
     else showSettingsError('Copy this link: ' + url);
   });
 
+  /* Switch mirrors the hidden button that notifications.js controls */
+  var real = document.getElementById('enableNotifBtn'), sw = document.getElementById('stNotif');
+  var sync = function () {
+    var text = real.textContent;
+    sw.disabled = text.indexOf('Please wait') === 0;
+    if (!sw.disabled) sw.setAttribute('aria-checked', text.indexOf('Turn off') > -1);
+  };
+  new MutationObserver(sync).observe(real, { childList: true });
+  sw.addEventListener('click', function () { real.click(); });
+
+  /* Privacy and Terms: text comes from legal.html, so it is edited in one place */
+  var legal = { privacy: ['Privacy policy', ['privacy', 'security', 'contact']], terms: ['Terms of use', ['terms', 'contact']] };
+  Object.keys(legal).forEach(function (key) {
+    var v = document.createElement('section');
+    v.className = 'view';
+    v.dataset.view = key;
+    v.hidden = true;
+    v.innerHTML = '<div class="sub-head"><button type="button" data-back aria-label="Back">&#8249;</button><h2>' + legal[key][0] + '</h2></div>' +
+      '<div class="lg"><p class="lg-card">Loading...</p></div>';
+    page.after(v);
+  });
+  var loadLegal = function () {
+    fetch('legal.html').then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var updated = doc.querySelector('.upd');
+      Object.keys(legal).forEach(function (key) {
+        var box = document.querySelector('.view[data-view="' + key + '"] .lg');
+        box.textContent = '';
+        legal[key][1].forEach(function (id) {
+          var h = doc.getElementById(id);
+          if (!h) return;
+          var card = document.createElement('div');
+          card.className = 'lg-card';
+          var title = document.createElement('h3');
+          title.textContent = h.textContent;
+          card.appendChild(title);
+          for (var el = h.nextElementSibling; el && el.tagName !== 'H2'; el = el.nextElementSibling) card.appendChild(el.cloneNode(true));
+          box.appendChild(card);
+        });
+        if (updated) box.appendChild(Object.assign(document.createElement('p'), { className: 'st-note', textContent: updated.textContent }));
+      });
+    }).catch(function () {
+      document.querySelectorAll('.lg').forEach(function (box) {
+        box.innerHTML = '<p class="lg-card">Could not load this page. <a href="legal.html">Open it here</a>.</p>';
+      });
+    });
+  };
+  loadLegal();
+
+  var moved = false;
+  var subPage = function () {
+    document.body.classList.toggle('sub', ['notifications', 'privacy', 'terms'].indexOf(currentRoute()) > -1);
+  };
+  window.addEventListener('hashchange', function () { moved = true; subPage(); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-back]')) return;
+    if (moved) history.back();
+    else location.hash = currentRoute() === 'notifications' ? '#/account' : '#/settings';
+  });
+
+  /* notifications.js adds an orange dot in the title; the new design draws its own */
+  var list = document.getElementById('notifList');
+  new MutationObserver(function () {
+    list.querySelectorAll('.notif-item strong').forEach(function (t) {
+      if (t.textContent.indexOf('\uD83D\uDFE0 ') === 0) t.textContent = t.textContent.slice(3);
+    });
+  }).observe(list, { childList: true });
+
   VIEWS.splice(VIEWS.indexOf('password'), 2, 'settings');
+  VIEWS.push('privacy', 'terms');
+  subPage();
   var fill = function () {
     var name = currentVendorName || '';
     document.getElementById('ltName').textContent = name;
