@@ -210,6 +210,39 @@ body,h1,h2,h3,input,select,textarea,button{font-family:Mukta,system-ui,sans-seri
 .tabbar{background:#fff;border-top:1px solid #dfe7f2}.tabbar a,.tabbar button{color:#5c6b85}.tabbar .active{color:#1b7bd8;background:#e8f2fd;border-radius:12px}
 body .lt-open{background:#1b7bd8}body .lt-head{background:#0c2a62}.lt-chat a[href*=".html"]{display:none}
 </style>
+<style id="lt-app">
+.view .hero{border-radius:24px;text-align:center;padding:24px 18px}.view .hero .due-v{font-size:2.8rem;font-weight:800;color:#fff}
+.quick-app{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;border:1px solid #dfe7f2;border-radius:20px;padding:16px 6px;margin:12px 0;box-shadow:0 6px 18px #0c2a6212}
+.quick-app a{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;text-decoration:none;color:#061a42;font-weight:700;font-size:.82rem;line-height:1.2}
+.quick-app svg{width:54px;height:54px;padding:14px;border-radius:18px;background:#e8f2fd;fill:none;stroke:#1b7bd8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.find{display:grid;gap:8px;margin-bottom:12px}.find input{width:100%;padding:13px 16px;border:1px solid #dfe7f2;border-radius:14px}
+.find div{display:flex;gap:8px}.find button{flex:1;padding:9px;border:1px solid #dfe7f2;border-radius:99px;background:#fff;font-weight:700}.find button.on{background:#1b7bd8;color:#fff}
+@media(max-width:700px){
+body .vendor-table,body .vendor-table tbody{display:block;width:100%;min-width:0}body .vendor-table thead{display:none}
+body .vendor-table tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;background:#fff;border:1px solid #dfe7f2;border-radius:18px;padding:14px;margin:0 0 10px}
+body .vendor-table td{display:block;border:0;padding:0;text-align:left;white-space:normal;font-weight:700}
+body .vendor-table td:only-child{grid-column:1/-1}
+body .vendor-table td:not(:only-child)::before{display:block;font-size:.75rem;font-weight:400;color:#5c6b85}
+body .vendor-table-wrap,body .view[data-view=records] .vcard{background:none;border:0;box-shadow:none;overflow:visible}
+#recentBody td:nth-child(1):not(:only-child)::before{content:"Date"}
+#recentBody td:nth-child(2):not(:only-child)::before{content:"Mobile"}
+#recentBody td:nth-child(3):not(:only-child)::before{content:"Operator"}
+#recentBody td:nth-child(4):not(:only-child)::before{content:"Amount"}
+#recentBody td:nth-child(5):not(:only-child)::before{content:"Due"}
+#recentBody td:nth-child(6):not(:only-child)::before{content:"Status"}
+#vendorTableBody td:nth-child(1):not(:only-child)::before{content:"Date"}
+#vendorTableBody td:nth-child(2):not(:only-child)::before{content:"Mobile"}
+#vendorTableBody td:nth-child(3):not(:only-child)::before{content:"Operator"}
+#vendorTableBody td:nth-child(4):not(:only-child)::before{content:"Amount"}
+#vendorTableBody td:nth-child(5):not(:only-child)::before{content:"Commission %"}
+#vendorTableBody td:nth-child(6):not(:only-child)::before{content:"Commission"}
+#vendorTableBody td:nth-child(7):not(:only-child)::before{content:"Payable"}
+#vendorTableBody td:nth-child(8):not(:only-child)::before{content:"Paid"}
+#vendorTableBody td:nth-child(9):not(:only-child)::before{content:"Due"}
+#vendorTableBody td:nth-child(10):not(:only-child)::before{content:"Status"}
+#vendorTableBody td:nth-child(11):not(:only-child)::before{content:""}
+}
+</style>
 </head>
 <body>
 
@@ -272,7 +305,8 @@ body .lt-open{background:#1b7bd8}body .lt-head{background:#0c2a62}.lt-chat a[hre
           <div class="bar"><i id="paidBar"></i></div>
           <div class="bar-t" id="paidBarText"></div>
         </div>
-        <div class="stats">
+        <div class="quick-app"><a href="#/records"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Records</a><a href="#/bulk"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Pay by date</a><a href="pdf-tools.html"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>PDF Tools</a><a href="#/notifications"><svg viewBox="0 0 24 24"><path d="M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4"/></svg>Alerts</a></div>
+<div class="stats">
           <div class="stat"><small>Total Recharge Value</small><b id="vGross">₹0.00</b></div>
           <div class="stat"><small>Commission Earned</small><b id="vCommission">₹0.00</b></div>
           <div class="stat"><small>Amount Payable</small><b id="vPayable">₹0.00</b></div>
@@ -292,7 +326,8 @@ body .lt-open{background:#1b7bd8}body .lt-head{background:#0c2a62}.lt-chat a[hre
       <!-- PAGE: Payment Records -->
       <section class="view" data-view="records" hidden>
         <div class="page-head"><h2>Payment Records</h2><p>All your recharge entries and their payment status.</p></div>
-        <div class="vcard" style="padding:0;overflow:hidden;">
+        <div class="find"><input id="findBox" type="search" placeholder="Search mobile, operator, date or amount" aria-label="Search records"><div id="findChips"><button type="button" class="on" data-f="">All</button><button type="button" data-f="due">Due</button><button type="button" data-f="paid">Paid</button></div></div>
+<div class="vcard" style="padding:0;overflow:hidden;">
           <div class="vendor-table-wrap" style="border:0;border-radius:0;" id="vendorRecordsSection">
       <table class="vendor-table">
         <thead>
@@ -1084,5 +1119,28 @@ if (document.documentElement.classList.contains('app')) (function () {
 })();
 </script>
 <script type="module" src="chatbot.js"></script>
+<script>
+(function () {
+  const body = document.getElementById('vendorTableBody'), box = document.getElementById('findBox');
+  let filter = '';
+  function apply() {
+    const q = box.value.trim().toLowerCase();
+    [...body.rows].forEach(function (row) {
+      const due = row.cells[8] ? Number(row.cells[8].textContent.replace(/[^0-9.-]/g, '')) : 0;
+      const ok = row.textContent.toLowerCase().includes(q) && (!filter || (filter === 'due' ? due > 0 : due <= 0));
+      row.style.display = ok ? '' : 'none';
+    });
+  }
+  box.addEventListener('input', apply);
+  document.querySelectorAll('#findChips button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      filter = b.dataset.f;
+      document.querySelectorAll('#findChips button').forEach(x => x.classList.toggle('on', x === b));
+      apply();
+    });
+  });
+  new MutationObserver(apply).observe(body, { childList: true });
+})();
+</script>
 </body>
 </html>
