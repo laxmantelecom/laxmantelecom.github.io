@@ -1,0 +1,28 @@
+@import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap');
+:root{--ink:#10231f;--accent:#0b6e5f;--accent-light:#ffc53d;--cream:#f2f6f4;--line:#dde8e4;--text:#2b3d38;--muted:#61756f}
+body,h1,h2,h3,input,select,textarea,button{font-family:Mukta,system-ui,sans-serif}
+body{background:var(--cream)}
+.sidebar,.topbar{background:#073b33;color:#fff}
+.side-nav a.active,.side-link.active{background:var(--accent-light);color:var(--ink)}
+.hero{background:#073b33;color:#cfe5df;border-radius:22px;padding:24px 22px 58px;box-shadow:none}
+.hero::after{content:"";position:absolute;right:18px;top:18px;width:74px;height:56px;background:linear-gradient(var(--accent-light),var(--accent-light)) 0 100%/13px 35%,linear-gradient(#fff3,#fff3) 20px 100%/13px 55%,linear-gradient(#fff3,#fff3) 40px 100%/13px 78%,linear-gradient(#fff3,#fff3) 60px 100%/13px 100%;background-repeat:no-repeat}
+.hero h2{color:#fff;margin:0;padding-right:85px;font-size:1.7rem}
+.hero p.lead{margin:6px 0 0}
+.svc-grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;margin:-38px 10px 20px;padding:18px 8px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.svc-grid a{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);font-size:.82rem;font-weight:600;line-height:1.2;text-align:center;text-decoration:none}
+.svc-grid span{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#e4f2ee;font-size:1.4rem}
+.card{border:1px solid var(--line);border-radius:18px;box-shadow:none}
+.card::before{display:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{padding:12px 4px;text-align:center}
+.stat .chip{display:none}
+.stat .number{color:var(--accent);font-size:1.7rem;font-weight:800}
+.stat .name{font-size:.8rem}
+.auth-btn,.btn,.cta-btn{background:var(--accent);color:#fff;border-radius:12px;box-shadow:none}
+.btn-light{border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px #0b6e5f26}
+.quick a{border-radius:16px;border:1px solid var(--line);box-shadow:none}
+.tabbar{background:#fff;border-top:1px solid var(--line);box-shadow:none}
+.tabbar a{color:var(--muted)}
+.tabbar a.active{color:var(--accent);background:#e4f2ee;border-radius:12px}
+.tabbar svg{display:block;margin:0 auto 2px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
