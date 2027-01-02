@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard | LAXMAN TELECOM</title>
-  <meta name="theme-color" content="#111318">
+  <meta name="theme-color" content="#061a42">
 
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
@@ -20,11 +20,11 @@
        Design tokens
        ========================================================== */
     :root {
-      --ink: #111318;
-      --accent: #ff8a00;
-      --accent-light: #ffb347;
-      --cream: #fbf7f0;
-      --line: #e9e1d3;
+      --ink: #061a42;
+      --accent: #1b7bd8;
+      --accent-light: #3bbdfa;
+      --cream: #eff3fa;
+      --line: #dfe7f2;
       --text: #2c2f38;
       --muted: #6b6f7b;
     }
@@ -67,7 +67,7 @@
        ========================================================== */
 
     /* ===== App shell: sidebar on desktop, bottom tabs on phone ===== */
-    .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 30; display: flex; flex-direction: column; width: 252px; padding: 20px 14px; overflow-x: hidden; overflow-y: auto; color: #fff; transition: width .2s ease, padding .2s ease; background: radial-gradient(circle at 10% 0%, rgba(255,138,0,.28), transparent 45%), var(--ink); }
+    .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 30; display: flex; flex-direction: column; width: 252px; padding: 20px 14px; overflow-x: hidden; overflow-y: auto; color: #fff; transition: width .2s ease, padding .2s ease; background: radial-gradient(circle at 10% 0%, rgba(27,123,216,.28), transparent 45%), var(--ink); }
     .side-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 0 14px; }
     .side-brand { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 2px 8px; }
     .side-brand img { width: 42px; height: 42px; border-radius: 50%; }
@@ -105,7 +105,7 @@
     .dash-card > :last-child { margin-bottom: 0; }
 
     /* Home */
-    .hero { position: relative; overflow: hidden; padding: 28px; color: #fff; border-radius: 24px; background: radial-gradient(circle at 10% 0%, rgba(255,138,0,.4), transparent 50%), radial-gradient(circle at 100% 100%, rgba(124,58,237,.4), transparent 45%), var(--ink); }
+    .hero { position: relative; overflow: hidden; padding: 28px; color: #fff; border-radius: 24px; background: radial-gradient(circle at 10% 0%, rgba(27,123,216,.4), transparent 50%), radial-gradient(circle at 100% 100%, rgba(124,58,237,.4), transparent 45%), var(--ink); }
     .hero h2 { color: #fff; font-size: 1.6rem; }
     .hero p { margin-top: 4px; color: rgba(255,255,255,.65); }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
@@ -117,7 +117,7 @@
     .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .quick a { display: flex; align-items: center; gap: 12px; padding: 16px; font-weight: 700; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 10px 24px -16px rgba(17,19,24,.4); transition: transform .2s, border-color .2s; }
     .quick a:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .quick .ic { display: grid; place-items: center; flex: none; width: 42px; height: 42px; font-size: 1.2rem; background: rgba(255,138,0,.16); border-radius: 12px; }
+    .quick .ic { display: grid; place-items: center; flex: none; width: 42px; height: 42px; font-size: 1.2rem; background: rgba(27,123,216,.16); border-radius: 12px; }
     .quick small { display: block; font-weight: 500; font-size: .8rem; color: var(--muted); }
     .quick a.dark { color: #fff; background: var(--ink); border-color: var(--ink); }
     .quick a.dark small { color: rgba(255,255,255,.6); }
@@ -138,7 +138,7 @@
       .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -10px 26px rgba(17,19,24,.1); }
       .tabbar a { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 12px; font-size: .7rem; font-weight: 700; color: var(--muted); }
       .tabbar .ni { width: auto; font-size: 1.3rem; }
-      .tabbar a.active { color: var(--ink); background: rgba(255,138,0,.18); }
+      .tabbar a.active { color: var(--ink); background: rgba(27,123,216,.18); }
       .tabbar .badge { position: absolute; top: 0; right: 14%; min-width: 17px; height: 17px; font-size: .64rem; }
     }
 
@@ -175,7 +175,7 @@
       font-size: 1rem;
       color: var(--ink);
       background: linear-gradient(135deg, var(--accent), var(--accent-light));
-      box-shadow: 0 10px 24px rgba(255, 138, 0, .35);
+      box-shadow: 0 10px 24px rgba(27,123,216, .35);
     }
 
     .auth-btn::after {
@@ -302,7 +302,7 @@
     input:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(255, 138, 0, .15);
+      box-shadow: 0 0 0 4px rgba(27,123,216, .15);
     }
 
     .error-msg,
@@ -349,7 +349,7 @@
     }
 
     .admin-table tbody tr:nth-child(even) td { background: #fdfaf4; }
-    .admin-table tbody tr:hover td { background: rgba(255, 138, 0, .08); }
+    .admin-table tbody tr:hover td { background: rgba(27,123,216, .08); }
     .admin-table .actions { white-space: nowrap; }
 
     .admin-table select {
@@ -364,7 +364,7 @@
     }
 
     /* Document link shown in the Service Requests table */
-    .doc-link { display: inline-block; font-weight: 600; word-break: break-word; color: #b35f00; }
+    .doc-link { display: inline-block; font-weight: 600; word-break: break-word; color: #1564c0; }
     .doc-link:hover { text-decoration: underline; }
     .doc-none { color: var(--muted); }
 
@@ -381,7 +381,7 @@
     }
     .page textarea { resize: vertical; }
     .page textarea:focus,
-    .page select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255, 138, 0, .15); }
+    .page select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(27,123,216, .15); }
     .doc-warn { margin: 6px 0; font-size: .8rem; font-weight: 700; color: #be123c; }
 
     /* Files the admin attaches for the customer (certificate, receipt, etc.) */
@@ -400,7 +400,7 @@
       justify-content: center;
       padding: 20px;
       background:
-        radial-gradient(circle at 15% 15%, rgba(255, 138, 0, .3), transparent 40%),
+        radial-gradient(circle at 15% 15%, rgba(27,123,216, .3), transparent 40%),
         radial-gradient(circle at 90% 90%, rgba(124, 58, 237, .3), transparent 40%),
         var(--ink);
     }
@@ -450,7 +450,7 @@
 <style>
 /* ===== App theme: same look as the customer app ===== */
 html.app{color-scheme:dark;background:#121318}
-html.app body{--ink:#f2f3f7;--text:#f2f3f7;--muted:#a9adba;--mute:#a9adba;--line:#343743;--cream:#1f212a;color:#f2f3f7;background:radial-gradient(circle 620px at 8% 0,rgba(255,138,0,.34),rgba(255,138,0,.08) 55%,transparent 100%) no-repeat,#121318}
+html.app body{--ink:#f2f3f7;--text:#f2f3f7;--muted:#a9adba;--mute:#a9adba;--line:#343743;--cream:#1f212a;color:#f2f3f7;background:radial-gradient(circle 620px at 8% 0,rgba(27,123,216,.34),rgba(27,123,216,.08) 55%,transparent 100%) no-repeat,#121318}
 html.app .sidebar,html.app #mpinLockOverlay{background:#121318}
 html.app .topbar{position:relative;background:transparent;height:72px;padding:0 16px}
 html.app .topbar img{width:40px;height:40px;border-radius:12px}
@@ -463,7 +463,7 @@ html.app input:not([type=checkbox]):not([type=radio]),html.app select,html.app t
 html.app .btn-ghost,html.app .result-remove{background:#23252f;color:#f2f3f7;border-color:#343743}
 html.app .admin-table td,html.app .admin-table tbody tr:nth-child(even) td,html.app .vendor-table td,html.app .vendor-table tbody tr:nth-child(even) td{background:#1f212a;color:#f2f3f7;border-color:#343743}
 html.app .admin-table th,html.app .vendor-table th{background:#153a7a;color:#fff}
-html.app .btn-warn,html.app .auth-btn,html.app .side-nav a.active{color:#111318}
+html.app .btn-warn,html.app .auth-btn,html.app .side-nav a.active{color:#061a42}
 html.app code{background:#23252f}
 @media (max-width:900px){
 html.app .tabbar,html.app body.logged-in .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px;background:#23252f;border:1px solid #343743;border-radius:24px;box-shadow:none}
@@ -471,13 +471,13 @@ html.app .tabbar a{color:#a9adba;gap:3px}
 html.app .tabbar a.active{background:none;color:#ffb040}
 html.app .tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.app .tabbar .mid{order:3}
-html.app .tabbar .mid .ni{display:grid;place-items:center;width:56px;height:56px;margin-top:-32px;color:#111318;background:linear-gradient(135deg,#ff8a00,#ffb040);border:4px solid #121318;border-radius:50%;box-sizing:content-box}
+html.app .tabbar .mid .ni{display:grid;place-items:center;width:56px;height:56px;margin-top:-32px;color:#061a42;background:linear-gradient(135deg,#1b7bd8,#ffb040);border:4px solid #121318;border-radius:50%;box-sizing:content-box}
 }
 
 html.app .hero{background:none;padding:6px 0 0;border-radius:0}
 html.app .hero h2{margin:0;font-size:1.6rem;color:#f2f3f7}
 html.app .hero p{display:none}
-html.app .stats{display:block;padding:4px 18px;background:linear-gradient(145deg,#153a7a,#091c45);border-radius:22px;box-shadow:0 14px 40px -12px rgba(255,138,0,.35)}
+html.app .stats{display:block;padding:4px 18px;background:linear-gradient(145deg,#153a7a,#091c45);border-radius:22px;box-shadow:0 14px 40px -12px rgba(27,123,216,.35)}
 html.app .stats .stat{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:14px 0;background:none;border:0;border-radius:0;transform:none}
 html.app .stats .stat+.stat{border-top:1px solid rgba(255,255,255,.14)}
 html.app .stats small{margin:0;color:#e3ebff;font-size:.95rem;font-weight:600;text-transform:none;letter-spacing:0}
@@ -487,6 +487,16 @@ html.app .quick a,html.app .quick a.dark{flex-direction:column;justify-content:f
 html.app .quick .ic{display:grid;place-items:center;width:58px;height:58px;font-size:1.5rem;background:#23252f;border:1px solid #343743;border-radius:16px}
 html.app .quick small{display:none}
 @media (max-width:900px){html.app .tabbar [data-route=home]{order:1}html.app .tabbar [data-route=vendors]{order:2}html.app .tabbar [data-route=concerns]{order:4}html.app .tabbar [data-route=settings]{order:5}}
+</style>
+<style id="lt-blue">
+@import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap');
+:root{--font-body:Mukta,system-ui,sans-serif;--font-head:Mukta,system-ui,sans-serif;--radius:18px}
+body,h1,h2,h3,input,select,textarea,button{font-family:Mukta,system-ui,sans-serif}
+.sidebar,.topbar,.hero{background:linear-gradient(135deg,#123c7f,#061a42)}
+.card{border-radius:18px;box-shadow:0 6px 18px #0c2a6212}
+.auth-btn,.btn{background:#1b7bd8;color:#fff;border-radius:14px}
+.tabbar{background:#fff;border-top:1px solid #dfe7f2}.tabbar a,.tabbar button{color:#5c6b85}.tabbar .active{color:#1b7bd8;background:#e8f2fd;border-radius:12px}
+body .lt-open{background:#1b7bd8}body .lt-head{background:#0c2a62}.lt-chat a[href*=".html"]{display:none}
 </style>
 </head>
 
@@ -534,7 +544,6 @@ html.app .quick small{display:none}
         <a href="#/settings" data-route="settings" title="Account Settings"><span class="ni">⚙️</span><span class="side-text">Account Settings</span></a>
       </div>
       <div class="side-foot">
-        <a href="index.html#home" class="side-link" title="Website Home"><span class="ni">🌐</span><span class="side-text">Website Home</span></a>
         <button type="button" class="side-link logout" data-logout title="Logout"><span class="ni"><svg class="ico" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></span><span class="side-text">Logout</span></button>
       </div>
     </aside>

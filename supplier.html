@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Supplier Portal | LAXMAN TELECOM</title>
-<meta name="theme-color" content="#111318">
+<meta name="theme-color" content="#061a42">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#111318;--acc:#ff8a00;--acc2:#ffb347;--cream:#fbf7f0;--line:#e9e1d3;--text:#2c2f38;--mute:#6b6f7b}
+:root{--ink:#061a42;--acc:#1b7bd8;--acc2:#3bbdfa;--cream:#eff3fa;--line:#dfe7f2;--text:#2c2f38;--mute:#6b6f7b}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Figtree,system-ui,sans-serif;color:var(--text);background:var(--cream);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;position:relative;overflow-x:hidden}
@@ -28,11 +28,11 @@ a{color:inherit;text-decoration:none}
 .form-group{margin-bottom:14px}
 .form-group label{display:block;font-weight:600;font-size:.88rem;margin-bottom:6px}
 input[type=text],input[type=email],input[type=password],input[type=date]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;color:var(--ink);background:#fff;transition:border-color .2s,box-shadow .2s}
-input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,138,0,.15)}
+input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(27,123,216,.15)}
 .error-msg,.success-msg{display:none;border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:.9rem}
 .error-msg{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
 .success-msg{background:#ecfdf3;color:#166534;border:1px solid #bbf7d0}
-.auth-btn{position:relative;overflow:hidden;width:100%;padding:14px;font:inherit;font-weight:700;font-size:1rem;color:var(--ink);background:linear-gradient(135deg,var(--acc),var(--acc2));border:0;border-radius:999px;cursor:pointer;box-shadow:0 10px 24px rgba(255,138,0,.35);transition:transform .2s}
+.auth-btn{position:relative;overflow:hidden;width:100%;padding:14px;font:inherit;font-weight:700;font-size:1rem;color:var(--ink);background:linear-gradient(135deg,var(--acc),var(--acc2));border:0;border-radius:999px;cursor:pointer;box-shadow:0 10px 24px rgba(27,123,216,.35);transition:transform .2s}
 .auth-btn:hover{transform:translateY(-3px)}
 .auth-btn::after{content:'';position:absolute;top:0;left:-120%;width:55%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:left .6s}
 .auth-btn:hover::after{left:150%}
@@ -49,12 +49,12 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,1
 .vendor-table th,.vendor-table td{padding:12px;font-size:.9rem;text-align:left;border-bottom:1px solid var(--line)}
 .vendor-table th{background:var(--ink);color:#fff;font-size:.74rem;text-transform:uppercase;letter-spacing:.5px;border-bottom:3px solid var(--acc)}
 .vendor-table tbody tr:nth-child(even) td{background:#fdfaf4}
-.vendor-table tbody tr:hover td{background:rgba(255,138,0,.08)}
+.vendor-table tbody tr:hover td{background:rgba(27,123,216,.08)}
 .vendor-table td.action-cell{min-width:150px}
 .vendor-empty{padding:30px;text-align:center;color:var(--mute)}
 
 /* MPIN lock */
-#mpinLockOverlay{position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 15% 15%,rgba(255,138,0,.3),transparent 40%),radial-gradient(circle at 90% 90%,rgba(124,58,237,.3),transparent 40%),var(--ink)}
+#mpinLockOverlay{position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 15% 15%,rgba(27,123,216,.3),transparent 40%),radial-gradient(circle at 90% 90%,rgba(124,58,237,.3),transparent 40%),var(--ink)}
 .mp-card{background:#fff;border-radius:24px;padding:36px 30px;width:100%;max-width:350px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:up .6s both}
 .mp-title{font-family:'Bricolage Grotesque';font-size:1.45rem;font-weight:800;color:var(--ink);margin-bottom:4px}
 .mp-sub{font-size:.85rem;color:var(--mute);margin-bottom:20px}
@@ -76,7 +76,7 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,1
 /* ===== App shell: sidebar on desktop, bottom tabs on phone ===== */
 .sidebar,.topbar,.tabbar{display:none}
 body.logged-in .sidebar{display:flex}
-.sidebar{position:fixed;top:0;bottom:0;left:0;z-index:30;flex-direction:column;width:252px;padding:20px 14px;overflow-x:hidden;overflow-y:auto;color:#fff;transition:width .2s ease,padding .2s ease;background:radial-gradient(circle at 10% 0%,rgba(255,138,0,.28),transparent 45%),var(--ink)}
+.sidebar{position:fixed;top:0;bottom:0;left:0;z-index:30;flex-direction:column;width:252px;padding:20px 14px;overflow-x:hidden;overflow-y:auto;color:#fff;transition:width .2s ease,padding .2s ease;background:radial-gradient(circle at 10% 0%,rgba(27,123,216,.28),transparent 45%),var(--ink)}
 .side-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 0 14px}
 .side-brand{display:flex;align-items:center;gap:10px;min-width:0;padding:2px 8px}
 .side-brand img{width:42px;height:42px;border-radius:50%}
@@ -112,7 +112,7 @@ body.side-collapsed .side-nav{padding-top:10px;border-top:1px solid rgba(255,255
 .vcard form{max-width:420px}
 
 /* Overview */
-.hero{position:relative;overflow:hidden;color:#fff;border-radius:24px;padding:28px;background:radial-gradient(circle at 10% 0%,rgba(255,138,0,.4),transparent 50%),radial-gradient(circle at 100% 100%,rgba(124,58,237,.4),transparent 45%),var(--ink)}
+.hero{position:relative;overflow:hidden;color:#fff;border-radius:24px;padding:28px;background:radial-gradient(circle at 10% 0%,rgba(27,123,216,.4),transparent 50%),radial-gradient(circle at 100% 100%,rgba(124,58,237,.4),transparent 45%),var(--ink)}
 .hero h2{margin:0;color:#fff;font-size:1.4rem}
 .hero .hint{margin-top:2px;font-size:.88rem;color:rgba(255,255,255,.6)}
 .hero .due-l{margin-top:22px;font-size:.74rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.6)}
@@ -127,7 +127,7 @@ body.side-collapsed .side-nav{padding-top:10px;border-top:1px solid rgba(255,255
 .stat:nth-child(1){border-top:4px solid #7c3aed}.stat:nth-child(2){border-top:4px solid #14b8a6}.stat:nth-child(3){border-top:4px solid #fb923c}.stat:nth-child(4){border-top:4px solid #22c55e}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .card-top h3{margin:0}
-.link-more{font-weight:700;font-size:.9rem;color:#b35f00}
+.link-more{font-weight:700;font-size:.9rem;color:#1564c0}
 .recent-table{min-width:0}
 .recent-table th,.recent-table td{white-space:nowrap}
 .vendor-table td:first-child,.vendor-table td:nth-child(2){white-space:nowrap}
@@ -149,7 +149,7 @@ body.side-collapsed .side-nav{padding-top:10px;border-top:1px solid rgba(255,255
   body.logged-in .tabbar{display:flex;gap:2px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -10px 26px rgba(17,19,24,.1)}
   .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;font-size:.7rem;font-weight:700;color:var(--mute)}
   .tabbar .ni{width:auto;font-size:1.3rem}
-  .tabbar a.active{color:var(--ink);background:rgba(255,138,0,.18)}
+  .tabbar a.active{color:var(--ink);background:rgba(27,123,216,.18)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -168,7 +168,7 @@ body.side-collapsed .side-nav{padding-top:10px;border-top:1px solid rgba(255,255
 <style>
 /* ===== App theme: same look as the customer app ===== */
 html.app{color-scheme:dark;background:#121318}
-html.app body{--ink:#f2f3f7;--text:#f2f3f7;--muted:#a9adba;--mute:#a9adba;--line:#343743;--cream:#1f212a;color:#f2f3f7;background:radial-gradient(circle 620px at 8% 0,rgba(255,138,0,.34),rgba(255,138,0,.08) 55%,transparent 100%) no-repeat,#121318}
+html.app body{--ink:#f2f3f7;--text:#f2f3f7;--muted:#a9adba;--mute:#a9adba;--line:#343743;--cream:#1f212a;color:#f2f3f7;background:radial-gradient(circle 620px at 8% 0,rgba(27,123,216,.34),rgba(27,123,216,.08) 55%,transparent 100%) no-repeat,#121318}
 html.app .sidebar,html.app #mpinLockOverlay{background:#121318}
 html.app .topbar{position:relative;background:transparent;height:72px;padding:0 16px}
 html.app .topbar img{width:40px;height:40px;border-radius:12px}
@@ -181,7 +181,7 @@ html.app input:not([type=checkbox]):not([type=radio]),html.app select,html.app t
 html.app .btn-ghost,html.app .result-remove{background:#23252f;color:#f2f3f7;border-color:#343743}
 html.app .admin-table td,html.app .admin-table tbody tr:nth-child(even) td,html.app .vendor-table td,html.app .vendor-table tbody tr:nth-child(even) td{background:#1f212a;color:#f2f3f7;border-color:#343743}
 html.app .admin-table th,html.app .vendor-table th{background:#153a7a;color:#fff}
-html.app .btn-warn,html.app .auth-btn,html.app .side-nav a.active{color:#111318}
+html.app .btn-warn,html.app .auth-btn,html.app .side-nav a.active{color:#061a42}
 html.app code{background:#23252f}
 @media (max-width:900px){
 html.app .tabbar,html.app body.logged-in .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px;background:#23252f;border:1px solid #343743;border-radius:24px;box-shadow:none}
@@ -189,16 +189,26 @@ html.app .tabbar a{color:#a9adba;gap:3px}
 html.app .tabbar a.active{background:none;color:#ffb040}
 html.app .tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.app .tabbar .mid{order:3}
-html.app .tabbar .mid .ni{display:grid;place-items:center;width:56px;height:56px;margin-top:-32px;color:#111318;background:linear-gradient(135deg,#ff8a00,#ffb040);border:4px solid #121318;border-radius:50%;box-sizing:content-box}
+html.app .tabbar .mid .ni{display:grid;place-items:center;width:56px;height:56px;margin-top:-32px;color:#061a42;background:linear-gradient(135deg,#1b7bd8,#ffb040);border:4px solid #121318;border-radius:50%;box-sizing:content-box}
 }
 
-html.app .hero{background:linear-gradient(145deg,#153a7a,#091c45);border-radius:22px;color:#fff;box-shadow:0 14px 40px -12px rgba(255,138,0,.35)}
+html.app .hero{background:linear-gradient(145deg,#153a7a,#091c45);border-radius:22px;color:#fff;box-shadow:0 14px 40px -12px rgba(27,123,216,.35)}
 html.app .hero h2{color:#fff;font-size:1.5rem}
 html.app .hero .hint,html.app .hero .due-l,html.app .hero .bar-t{color:#c3d2f0}
 html.app .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 html.app .stats .stat{padding:14px}
 html.app .mp-title,html.app .bulk-t{color:#f2f3f7}
 @media (max-width:900px){html.app .tabbar [data-route=account]{order:1}html.app .tabbar [data-route=records]{order:2}html.app .tabbar [data-route=password]{order:4}html.app .tabbar [data-route=mpin]{order:5}}
+</style>
+<style id="lt-blue">
+@import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap');
+:root{--font-body:Mukta,system-ui,sans-serif;--font-head:Mukta,system-ui,sans-serif;--radius:18px}
+body,h1,h2,h3,input,select,textarea,button{font-family:Mukta,system-ui,sans-serif}
+.sidebar,.topbar,.hero{background:linear-gradient(135deg,#123c7f,#061a42)}
+.card{border-radius:18px;box-shadow:0 6px 18px #0c2a6212}
+.auth-btn,.btn{background:#1b7bd8;color:#fff;border-radius:14px}
+.tabbar{background:#fff;border-top:1px solid #dfe7f2}.tabbar a,.tabbar button{color:#5c6b85}.tabbar .active{color:#1b7bd8;background:#e8f2fd;border-radius:12px}
+body .lt-open{background:#1b7bd8}body .lt-head{background:#0c2a62}.lt-chat a[href*=".html"]{display:none}
 </style>
 </head>
 <body>
@@ -235,8 +245,6 @@ html.app .mp-title,html.app .bulk-t{color:#f2f3f7}
         <a href="pdf-tools.html" title="PDF Tools"><span class="ni">📄</span><span class="side-text">PDF Tools</span></a>
       </div>
   <div class="side-foot">
-    <a href="index.html#home" class="side-link" title="Website Home"><span class="ni">🌐</span><span class="side-text">Website Home</span></a>
-    <a href="index.html#contact" class="side-link" title="Contact"><span class="ni">☎️</span><span class="side-text">Contact</span></a>
     <button type="button" class="side-link logout" data-logout title="Logout"><span class="ni"><svg class="ico" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></span><span class="side-text">Logout</span></button>
   </div>
 </aside>
@@ -962,14 +970,14 @@ html.app .topbar a{display:none}
 html.app .topbar b{font-size:.95rem;letter-spacing:.4px}
 html.app .topbar button{margin-left:auto!important}
 html.app #vendorAccountSection{gap:18px}
-html.app .hero{background:linear-gradient(145deg,#153a7a,#091c45);color:#fff;padding:22px;border-radius:26px;box-shadow:0 14px 40px -12px rgba(255,138,0,.35)}
+html.app .hero{background:linear-gradient(145deg,#153a7a,#091c45);color:#fff;padding:22px;border-radius:26px;box-shadow:0 14px 40px -12px rgba(27,123,216,.35)}
 html.app .hero h2{color:#fff;font-size:1.05rem}
 html.app .hero .hint{display:none}
 html.app .hero .due-l,html.app .hero .bar-t{color:#c3d2f0;text-transform:none;letter-spacing:0}
 html.app .hero .due-l{margin-top:16px;font-size:.85rem}
 html.app .hero .due-v{font-size:2.6rem;overflow-wrap:anywhere}
 html.app .hero .bar{background:rgba(255,255,255,.18)}
-html.app .hero .bar i{background:#ff8a00}
+html.app .hero .bar i{background:#1b7bd8}
 .lt-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .lt-actions a{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.74rem;font-weight:700;color:#dfe3ee;text-decoration:none;text-align:center}
 .lt-actions i{display:grid;place-items:center;width:58px;height:58px;border-radius:20px;background:#1f212a;border:1px solid #343743;color:#ffab3d}

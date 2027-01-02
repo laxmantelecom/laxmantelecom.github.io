@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#111318" />
+  <meta name="theme-color" content="#061a42" />
   <title>Telecom Settlement & Invoice Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --ink: #111318;
-      --accent: #ff8a00;
-      --accent-light: #ffb347;
-      --cream: #fbf7f0;
-      --line: #e9e1d3;
+      --ink: #061a42;
+      --accent: #1b7bd8;
+      --accent-light: #3bbdfa;
+      --cream: #eff3fa;
+      --line: #dfe7f2;
       --text: #2c2f38;
       --muted: #6b6f7b;
       --shadow: 0 18px 40px -16px rgba(17, 19, 24, .22);
@@ -124,7 +124,7 @@
 
     input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(255, 138, 0, .15);
+      box-shadow: 0 0 0 4px rgba(27,123,216, .15);
     }
 
     textarea { min-height: 114px; resize: vertical; }
@@ -145,7 +145,7 @@
     button:hover { transform: translateY(-2px); }
     button:disabled { opacity: .6; cursor: wait; transform: none; }
 
-    .btn-primary { color: var(--ink); background: linear-gradient(135deg, var(--accent), var(--accent-light)); box-shadow: 0 10px 22px rgba(255, 138, 0, .32); }
+    .btn-primary { color: var(--ink); background: linear-gradient(135deg, var(--accent), var(--accent-light)); box-shadow: 0 10px 22px rgba(27,123,216, .32); }
     .btn-secondary { color: var(--ink); background: #fff; border: 1.5px solid var(--line); }
     .btn-alert { color: #fff; background: var(--ink); }
     .btn-danger { color: #fff; background: linear-gradient(135deg, #be123c, #f43f5e); }
@@ -207,7 +207,7 @@
 
     tbody td { padding: 12px; font-size: .92rem; vertical-align: top; border-bottom: 1px solid var(--line); }
     tbody tr:nth-child(even) td { background: #fdfaf4; }
-    tbody tr:hover td { background: rgba(255, 138, 0, .08); }
+    tbody tr:hover td { background: rgba(27,123,216, .08); }
 
     .tag { display: inline-block; padding: 6px 12px; font-size: .8rem; font-weight: 800; white-space: nowrap; border-radius: 999px; }
     .paid { color: #166534; background: rgba(22, 163, 74, .12); }
@@ -223,7 +223,7 @@
       justify-content: center;
       padding: 20px;
       background:
-        radial-gradient(circle at 15% 15%, rgba(255, 138, 0, .3), transparent 40%),
+        radial-gradient(circle at 15% 15%, rgba(27,123,216, .3), transparent 40%),
         radial-gradient(circle at 90% 90%, rgba(124, 58, 237, .3), transparent 40%),
         var(--ink);
     }
@@ -402,7 +402,7 @@
     .sidebar {
       position: fixed; top: 0; bottom: 0; left: 0; z-index: 30; display: flex; flex-direction: column; width: 252px;
       padding: 20px 14px; overflow-x: hidden; overflow-y: auto; color: #fff;
-      background: radial-gradient(circle at 10% 0%, rgba(255,138,0,.28), transparent 45%), var(--ink);
+      background: radial-gradient(circle at 10% 0%, rgba(27,123,216,.28), transparent 45%), var(--ink);
       transition: width .2s ease, padding .2s ease;
     }
     .side-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 0 14px; }
@@ -506,7 +506,7 @@
         font-size: .7rem; font-weight: 700; color: var(--muted);
       }
       .tabbar .ni { font-size: 1.3rem; }
-      .tabbar a.active { color: var(--ink); background: rgba(255,138,0,.18); }
+      .tabbar a.active { color: var(--ink); background: rgba(27,123,216,.18); }
     }
     @media (max-width: 520px) {
       .quick { grid-template-columns: repeat(2, 1fr); }
@@ -687,6 +687,16 @@
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style id="lt-blue">
+@import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap');
+:root{--font-body:Mukta,system-ui,sans-serif;--font-head:Mukta,system-ui,sans-serif;--radius:18px}
+body,h1,h2,h3,input,select,textarea,button{font-family:Mukta,system-ui,sans-serif}
+.sidebar,.topbar,.hero{background:linear-gradient(135deg,#123c7f,#061a42)}
+.card{border-radius:18px;box-shadow:0 6px 18px #0c2a6212}
+.auth-btn,.btn{background:#1b7bd8;color:#fff;border-radius:14px}
+.tabbar{background:#fff;border-top:1px solid #dfe7f2}.tabbar a,.tabbar button{color:#5c6b85}.tabbar .active{color:#1b7bd8;background:#e8f2fd;border-radius:12px}
+body .lt-open{background:#1b7bd8}body .lt-head{background:#0c2a62}.lt-chat a[href*=".html"]{display:none}
+</style>
 </head>
 <body>
 
