@@ -517,7 +517,24 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="app-theme.css">
+<style id="lt-blue">
+@import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap');
+:root{--ink:#061a42;--accent:#1b7bd8;--accent-light:#3bbdfa;--cream:#eff3fa;--line:#dfe7f2;--muted:#5c6b85}
+body,h1,h2,h3,input,select,textarea,button{font-family:Mukta,system-ui,sans-serif}body{background:var(--cream)}
+.sidebar,.topbar,.hero{background:linear-gradient(135deg,#123c7f,#061a42);color:#fff}
+.side-nav a.active{background:var(--accent);color:#fff}
+.card{border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px #0c2a6210}.card::before,.stat .chip,.card-title .chip{display:none}
+.stat .number{color:var(--accent)}
+.auth-btn,.btn,.cta-btn{background:var(--accent);color:#fff;border-radius:14px}.btn-light{border-radius:14px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px #1b7bd826}
+.svc-pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.svc-pick button{padding:8px 14px;border:1.5px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer}
+.svc-pick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=file]{padding:22px;border:2px dashed #9cc5ee;border-radius:16px;background:#e8f2fd}
+#submitReqBtn{width:100%;padding:15px;font-size:1.05rem}
+.tabbar{background:#fff;border-top:1px solid var(--line)}.tabbar a{color:var(--muted)}.tabbar a.active{color:var(--accent);background:#e8f2fd;border-radius:12px}
+body .lt-open{background:var(--accent)}body .lt-head{background:#0c2a62}body .lt-msg.me{background:var(--accent);border-color:var(--accent);color:#fff}
+</style>
 </head>
 
 <body>
@@ -575,21 +592,15 @@
     <section class="view" data-view="home">
 
       <div class="hero">
+        <p class="eyebrow">My Account</p>
         <h2 id="greeting">Welcome</h2>
-        <p class="lead">Aaj kaunsa kaam karwana hai?</p>
-      </div>
-        <div class="svc-grid">
-          <a href="#/new" data-svc="Mobile &amp; WiFi Recharge"><span>📱</span>Recharge</a>
-          <a href="#/new" data-svc="Mobile Repair"><span>🔧</span>Mobile Repair</a>
-          <a href="#/new" data-svc="New SIM Activation"><span>📶</span>New SIM</a>
-          <a href="#/new" data-svc="SIM Porting (MNP)"><span>🔁</span>SIM Port</a>
-          <a href="#/new" data-svc="New WiFi Connection"><span>🌐</span>New WiFi</a>
-          <a href="#/new" data-svc="WiFi + TV Connection"><span>📺</span>WiFi + TV</a>
-          <a href="#/new" data-svc="Mobile Accessories"><span>🎧</span>Accessories</a>
-          <a href="#/new" data-svc=""><span>➕</span>All services</a>
+        <p class="lead">Send a new service request, follow its progress and keep your account details up to date.</p>
+        <div class="hero-actions">
+          <a class="cta-btn" href="#/new">✉️ Send a New Request</a>
         </div>
+      </div>
 
-        <!-- Shown only when files from the shop are waiting to be downloaded -->
+      <!-- Shown only when files from the shop are waiting to be downloaded -->
       <div class="files-banner" id="filesBanner">
         <span id="filesBannerText"></span>
         <a href="#/requests">View files</a>
@@ -877,11 +888,10 @@
 
   <!-- ========== Bottom tabs (phone only) ========== -->
   <div class="tabbar" role="navigation" aria-label="Menu">
-    <a href="#/home" data-route="home"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span>Home</a>
-    <a href="#/new" data-route="new"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>New</a>
-    <a href="#/requests" data-route="requests"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span>Requests<span class="badge" data-count="open" hidden>0</span></a>
-    <a href="#/profile" data-route="profile"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0"/></svg></span>Profile</a>
-    <a href="#/settings" data-route="settings"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg></span>Settings</a>
+    <a href="home.html">Home</a>
+    <a href="#/requests" data-route="requests">History<span class="badge" data-count="open" hidden>0</span></a>
+    <a href="#/notifications" data-route="notifications">Alerts</a>
+    <a href="#/settings" data-route="settings">Settings</a>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1108,7 +1118,7 @@
       }
 
       if (localStorage.getItem(getMpinKey(user.uid))) {
-        showMpinLock(user.uid, () => startDashboard(user));
+        showMpinLock(user.uid, () => { sessionStorage.setItem('ltUnlocked', user.uid); if (/^(#\/?(home)?)?$/.test(location.hash)) location.replace('home.html'); else startDashboard(user); });
       } else {
         startDashboard(user);
       }
@@ -1841,9 +1851,28 @@
 
 <script type="module" src="chatbot.js"></script>
   <script>
-    document.querySelectorAll('[data-svc]').forEach(function (a) {
-      a.addEventListener('click', function () { document.getElementById('reqService').value = a.dataset.svc; });
-    });
+    (function () {
+      var v = sessionStorage.getItem('ltSvc');
+      if (v) { document.getElementById('reqService').value = v; sessionStorage.removeItem('ltSvc'); }
+    })();
+  </script>
+  <script>
+    (function () {
+      const select = document.getElementById('reqService'), box = document.createElement('div');
+      box.className = 'svc-pick';
+      [...select.options].filter(o => o.value).forEach(o => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = o.text; b.dataset.v = o.value;
+        b.onclick = () => { select.value = o.value; select.dispatchEvent(new Event('change', { bubbles: true })); };
+        box.append(b);
+      });
+      select.after(box);
+      const mark = () => box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === select.value));
+      select.addEventListener('change', mark);
+      select.form.addEventListener('reset', () => setTimeout(mark));
+      window.addEventListener('hashchange', mark);
+      mark();
+    })();
   </script>
 </body>
 </html>
