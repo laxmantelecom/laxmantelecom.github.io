@@ -211,6 +211,12 @@ body,h1,h2,h3,input,select,textarea,button{font-family:Mukta,system-ui,sans-seri
 body .lt-open{background:#1b7bd8}body .lt-head{background:#0c2a62}.lt-chat a[href*=".html"]{display:none}
 </style>
 <style id="lt-app">
+.sl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}
+.sl>*{flex:0 0 100%;scroll-snap-align:start;min-height:170px;padding:24px 22px;color:#fff;text-decoration:none;background:radial-gradient(circle at 88% 50%,#3bbdfa 0 38px,#3bbdfa44 39px 70px,transparent 71px),linear-gradient(135deg,#123c7f,#061a42)}
+.sl .s2{background-color:#1b7bd8;background-image:radial-gradient(circle at 88% 50%,#fff3 0 70px,transparent 71px),linear-gradient(135deg,#0c3a8c,#1b7bd8)}
+.sl b{display:block;font-size:2rem;line-height:1.1;margin-top:6px}.sl em{display:block;font-style:normal;color:#8fd8ff}
+.sd{display:flex;justify-content:center;gap:6px;margin:8px 0 12px}.sd i{width:7px;height:7px;border-radius:9px;background:#b9c9e0}.sd i.on{width:22px;background:#1b7bd8}
+.view .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .view .hero{border-radius:24px;text-align:center;padding:24px 18px}.view .hero .due-v{font-size:2.8rem;font-weight:800;color:#fff}
 .quick-app{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;border:1px solid #dfe7f2;border-radius:20px;padding:16px 6px;margin:12px 0;box-shadow:0 6px 18px #0c2a6212}
 .quick-app a{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;text-decoration:none;color:#061a42;font-weight:700;font-size:.82rem;line-height:1.2}
@@ -297,7 +303,12 @@ body .vendor-table-wrap,body .view[data-view=records] .vcard{background:none;bor
 
       <!-- PAGE: Overview -->
       <section class="view" id="vendorAccountSection" data-view="account">
-        <div class="hero">
+        <div class="sl" id="sl">
+<div class="s1"><small>Laxman Telecom wishes you</small><b>Happy New Year<em>2027</em></b></div>
+<a class="s2" href="#/records"><small>Every recharge in one place</small><b>Track your<em>Payments</em></b></a>
+<a class="s3" href="pdf-tools.html"><small>Work with documents</small><b>Free<em>PDF Tools</em></b></a>
+</div><div class="sd" id="sd"><i class="on"></i><i></i><i></i></div>
+<div class="hero">
           <h2 id="vendorNameHeading">My Account</h2>
           <div class="hint">Here is your payment summary.</div>
           <div class="due-l">Due Amount</div>
@@ -305,7 +316,7 @@ body .vendor-table-wrap,body .view[data-view=records] .vcard{background:none;bor
           <div class="bar"><i id="paidBar"></i></div>
           <div class="bar-t" id="paidBarText"></div>
         </div>
-        <div class="quick-app"><a href="#/records"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Records</a><a href="#/bulk"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Pay by date</a><a href="pdf-tools.html"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>PDF Tools</a><a href="#/notifications"><svg viewBox="0 0 24 24"><path d="M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4"/></svg>Alerts</a></div>
+        <div class="quick-app"><a href="#/records" data-f=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Records</a><a href="#/records" data-f="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v6l4 2"/></svg>Due entries</a><a href="#/bulk" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Pay by date</a><a href="pdf-tools.html" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>PDF Tools</a><a href="#/notifications" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4"/></svg>Alerts</a><a href="#/password" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 15a5 5 0 115-5l8 8v3h-4v-3h-3v-3"/></svg>Password</a><a href="#/mpin" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h12v11H6zM9 10V7a3 3 0 016 0v3"/></svg>MPIN</a><a href="https://wa.me/919041880370" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.500-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg>Help</a></div>
 <div class="stats">
           <div class="stat"><small>Total Recharge Value</small><b id="vGross">₹0.00</b></div>
           <div class="stat"><small>Commission Earned</small><b id="vCommission">₹0.00</b></div>
@@ -1140,6 +1151,20 @@ if (document.documentElement.classList.contains('app')) (function () {
     });
   });
   new MutationObserver(apply).observe(body, { childList: true });
+})();
+</script>
+<script>
+(function () {
+  const sl = document.getElementById('sl'), dots = document.querySelectorAll('#sd i');
+  const at = () => Math.round(sl.scrollLeft / sl.clientWidth);
+  let touched = 0;
+  sl.addEventListener('scroll', () => dots.forEach((d, k) => d.classList.toggle('on', k === at())));
+  sl.addEventListener('pointerdown', () => touched = Date.now());
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
+    if (sl.clientWidth && Date.now() - touched > 6000) sl.scrollTo({ left: (at() + 1) % 3 * sl.clientWidth, behavior: 'smooth' });
+  }, 4000);
+  document.querySelectorAll('.quick-app a[data-f]').forEach(a => a.addEventListener('click', () =>
+    document.querySelector('#findChips button[data-f="' + a.dataset.f + '"]').click()));
 })();
 </script>
 </body>
