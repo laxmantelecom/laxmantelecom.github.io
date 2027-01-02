@@ -160,20 +160,51 @@ html.app #drop .app-only{display:block;font-weight:400;font-size:.84rem;color:va
 html.app .stage>p{display:flex;gap:8px;margin:12px 0 0}
 html.app .stage>p button{flex:1;min-height:42px;color:#1b7bd8;font-weight:700}
 html.app .stage:not(:has(#list li))>p{display:none}
-html.app #list{display:block;margin:10px 0 0}
+/* file preview grid */
+html.app .stage:has(#list li) #drop{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px}
+html.app .stage:has(#list li) #drop::before{width:32px;height:32px;margin:0;border-radius:10px;font-size:1.4rem}
+html.app .stage:has(#list li) #dropText{font-size:0}
+html.app .stage:has(#list li) #dropText::after{content:"Add more";font-size:1rem}
+html.app .stage:has(#list li) #dropHint{display:none}
+html.app #list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 0}
 html.app #list:empty{display:none}
-html.app #list li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px;margin-top:8px;border-radius:14px;cursor:default}
-html.app #list img{grid-row:span 2;width:48px;height:62px;border-radius:8px;border:1px solid var(--line)}
-html.app #list span{text-align:left;font-size:.9rem;font-weight:700;line-height:1.3}
-html.app #list li div{display:flex;gap:6px;justify-content:flex-end}
-html.app #list li button{min-width:40px;min-height:36px;padding:0}
-html.app #list li button:last-child{color:#c62828}
+html.app #list li{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0;overflow:hidden;border-radius:16px;background:#e8eef7;border:1px solid var(--line);cursor:default}
+html.app.dk #list li{background:#0f1218}
+html.app #list li::before{content:attr(data-n);position:absolute;left:8px;top:8px;z-index:1;display:grid;place-items:center;min-width:26px;height:26px;border-radius:9px;background:#061a42;color:#fff;font-size:.82rem;font-weight:800}
+html.app #list img{width:100%;height:auto;aspect-ratio:3/4;box-sizing:border-box;padding:42px 12px 12px;object-fit:contain;background:transparent;transition:transform .2s;filter:drop-shadow(0 3px 6px #061a4230);cursor:zoom-in}
+html.app #list li.side img{scale:.75;padding:27px}
+html.app #list span{position:relative;z-index:1;text-align:left;padding:8px 10px 0;background:var(--card);min-width:0}
+html.app #list span b{display:block;font-size:.86rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.app #list span small{display:block;font-size:.76rem;color:var(--mute)}
+html.app #list li div{position:relative;z-index:1;display:flex;gap:6px;padding:8px;background:var(--card)}
+html.app #list li button{flex:1;min-width:0;min-height:36px;padding:0;border-radius:10px;color:#1b7bd8;font-weight:800}
+html.app #list li button:disabled{opacity:.3}
+html.app #list li button.del{position:absolute;right:8px;bottom:100%;width:30px;height:30px;min-height:0;flex:none;border:0;border-radius:50%;background:#fff;color:#c62828;box-shadow:0 2px 8px #0003}
+html.app #list span{position:static}
+html.app #list li div{position:static}
+html.app #list li button.del{top:8px;bottom:auto}
+/* full screen preview */
+#viewer{display:none}
+#viewer[open]{display:flex;flex-direction:column;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;background:#0b1020;color:#fff}
+.v-top,.v-nav{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.v-top b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-nav{justify-content:center;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.v-nav span{min-width:70px;text-align:center;font-weight:700}
+html.app #viewer button{width:46px;height:46px;padding:0;border:0;border-radius:14px;background:#ffffff1f;color:#fff;font-size:1.4rem}
+html.app #viewer button:disabled{opacity:.3}
+.v-page{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:8px 16px}
+.v-page img{width:100%;height:100%;object-fit:contain}
 html.app #result:not(:empty){margin-top:12px}
 html.app #result button{min-height:48px;margin-top:8px;font-weight:700}
 html.app #run{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;max-width:688px;margin:0 auto;z-index:30;box-shadow:0 8px 20px #1b7bd84d}
 </style>
 </head>
 <body>
+<dialog id="viewer">
+  <div class="v-top"><b id="viewName"></b><button type="button" id="viewClose" aria-label="Close preview">✕</button></div>
+  <div class="v-page"><img id="viewImg" alt="Page preview"></div>
+  <div class="v-nav"><button type="button" id="viewPrev" aria-label="Previous page">‹</button><span id="viewCount"></span><button type="button" id="viewNext" aria-label="Next page">›</button></div>
+</dialog>
 <div class="app-top"><button type="button" id="appBack" aria-label="Back">&#8249;</button><b id="appTitle">PDF Tools</b></div>
 <header>
   <div class="brand" id="brand"><img src="laxman-telecom-icon-round.png" alt="Laxman Telecom logo"><span><b>LAXMAN TELECOM</b><small>Your Trusted Digital Service Center</small></span></div>
@@ -252,7 +283,7 @@ async function thumb(file, index) {
   if (!/\.pdf$/i.test(file.name)) throw new Error('No preview');
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
   const page = await pdf.getPage(index + 1);
-  const view = page.getViewport({ scale: 170 / page.getViewport({ scale: 1 }).height });
+  const view = page.getViewport({ scale: 420 / page.getViewport({ scale: 1 }).height });
   const canvas = document.createElement('canvas');
   canvas.width = view.width;
   canvas.height = view.height;
@@ -274,9 +305,22 @@ function draw() {
     const li = document.createElement('li');
     const img = document.createElement('img');
     const name = document.createElement('span');
+    const app = document.documentElement.classList.contains('app');
     const label = () => {
-      name.textContent = organize ? `${file.name} (page ${item.page + 1})` : file.name + (file.total ? ` • ${file.total} pages` : '');
+      if (!app) {
+        name.textContent = organize ? `${file.name} (page ${item.page + 1})` : file.name + (file.total ? ` • ${file.total} pages` : '');
+        return;
+      }
+      const title = document.createElement('b');
+      const info = document.createElement('small');
+      title.textContent = file.name;
+      const size = file.size < 1048576 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${(file.size / 1048576).toFixed(1)} MB`;
+      info.textContent = organize ? `Page ${item.page + 1}` : (file.total ? `${file.total} page${file.total > 1 ? 's' : ''} · ` : '') + size;
+      name.replaceChildren(title, info);
     };
+    li.dataset.n = i + 1;
+    if ((item.turn || 0) % 180) li.className = 'side';
+    if (app) img.onclick = () => openViewer(file, organize ? item.page : 0, item.turn || 0);
     img.alt = 'Preview';
     img.style.transform = `rotate(${item.turn || 0}deg)`;
     label();
@@ -301,6 +345,10 @@ function draw() {
     const button = (text, action) => {
       const b = document.createElement('button');
       b.textContent = text;
+      const [kind, hint] = { '←': ['prev', 'Move earlier'], '→': ['next', 'Move later'], '⟳': ['turn', 'Rotate'], '✕': ['del', 'Remove'] }[text];
+      b.className = kind;
+      b.setAttribute('aria-label', hint);
+      b.disabled = (kind === 'prev' && i === 0) || (kind === 'next' && i === items.length - 1);
       b.onclick = () => { action(); draw(); };
       bar.append(b);
     };
@@ -311,6 +359,47 @@ function draw() {
     li.append(img, name, bar);
     $('list').append(li);
   });
+}
+
+// App only: full screen preview with page by page view
+async function openViewer(file, start, turn) {
+  const box = $('viewer'), img = $('viewImg');
+  let pdf = null, n = start, busy = false;
+  const show = async () => {
+    if (busy) return;
+    busy = true;
+    if (pdf) {
+      const page = await pdf.getPage(n + 1);
+      const view = page.getViewport({ scale: 1200 / page.getViewport({ scale: 1 }).width });
+      const canvas = document.createElement('canvas');
+      canvas.width = view.width;
+      canvas.height = view.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: view }).promise;
+      img.src = canvas.toDataURL('image/jpeg', 0.85);
+    }
+    const total = pdf ? pdf.numPages : 1;
+    $('viewCount').textContent = `${n + 1} / ${total}`;
+    $('viewPrev').disabled = n === 0;
+    $('viewNext').disabled = n >= total - 1;
+    busy = false;
+  };
+  $('viewName').textContent = file.name;
+  img.removeAttribute('src');
+  img.style.transform = `rotate(${turn}deg)`;
+  try {
+    if (file.type.startsWith('image/')) img.src = URL.createObjectURL(file);
+    else if (/\.pdf$/i.test(file.name)) pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+    else return;
+    box.showModal();
+    await show();
+  } catch (e) {
+    $('status').textContent = `${file.name}: preview not available.`;
+    return;
+  }
+  $('viewPrev').onclick = () => { if (!busy && n > 0) { n--; img.style.transform = ''; show(); } };
+  $('viewNext').onclick = () => { if (!busy && n < pdf.numPages - 1) { n++; img.style.transform = ''; show(); } };
+  $('viewClose').onclick = () => box.close();
+  box.onclose = () => { pdf?.destroy(); pdf = null; };
 }
 
 async function expand(list) {
