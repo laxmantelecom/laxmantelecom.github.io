@@ -517,6 +517,7 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="app-theme.css">
 </head>
 
 <body>
@@ -574,15 +575,21 @@
     <section class="view" data-view="home">
 
       <div class="hero">
-        <p class="eyebrow">My Account</p>
         <h2 id="greeting">Welcome</h2>
-        <p class="lead">Send a new service request, follow its progress and keep your account details up to date.</p>
-        <div class="hero-actions">
-          <a class="cta-btn" href="#/new">✉️ Send a New Request</a>
-        </div>
+        <p class="lead">Aaj kaunsa kaam karwana hai?</p>
       </div>
+        <div class="svc-grid">
+          <a href="#/new" data-svc="Mobile &amp; WiFi Recharge"><span>📱</span>Recharge</a>
+          <a href="#/new" data-svc="Mobile Repair"><span>🔧</span>Mobile Repair</a>
+          <a href="#/new" data-svc="New SIM Activation"><span>📶</span>New SIM</a>
+          <a href="#/new" data-svc="SIM Porting (MNP)"><span>🔁</span>SIM Port</a>
+          <a href="#/new" data-svc="New WiFi Connection"><span>🌐</span>New WiFi</a>
+          <a href="#/new" data-svc="WiFi + TV Connection"><span>📺</span>WiFi + TV</a>
+          <a href="#/new" data-svc="Mobile Accessories"><span>🎧</span>Accessories</a>
+          <a href="#/new" data-svc=""><span>➕</span>All services</a>
+        </div>
 
-      <!-- Shown only when files from the shop are waiting to be downloaded -->
+        <!-- Shown only when files from the shop are waiting to be downloaded -->
       <div class="files-banner" id="filesBanner">
         <span id="filesBannerText"></span>
         <a href="#/requests">View files</a>
@@ -870,11 +877,11 @@
 
   <!-- ========== Bottom tabs (phone only) ========== -->
   <div class="tabbar" role="navigation" aria-label="Menu">
-    <a href="#/home" data-route="home"><span class="ni">🏠</span>Home</a>
-    <a href="#/new" data-route="new"><span class="ni">✉️</span>New</a>
-    <a href="#/requests" data-route="requests"><span class="ni">📋</span>Requests<span class="badge" data-count="open" hidden>0</span></a>
-    <a href="#/profile" data-route="profile"><span class="ni">👤</span>Profile</a>
-    <a href="#/settings" data-route="settings"><span class="ni">⚙️</span>Settings</a>
+    <a href="#/home" data-route="home"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span>Home</a>
+    <a href="#/new" data-route="new"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>New</a>
+    <a href="#/requests" data-route="requests"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span>Requests<span class="badge" data-count="open" hidden>0</span></a>
+    <a href="#/profile" data-route="profile"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0"/></svg></span>Profile</a>
+    <a href="#/settings" data-route="settings"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg></span>Settings</a>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1833,5 +1840,10 @@
   </script>
 
 <script type="module" src="chatbot.js"></script>
+  <script>
+    document.querySelectorAll('[data-svc]').forEach(function (a) {
+      a.addEventListener('click', function () { document.getElementById('reqService').value = a.dataset.svc; });
+    });
+  </script>
 </body>
 </html>
