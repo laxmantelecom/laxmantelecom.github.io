@@ -1273,10 +1273,12 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
 
   var field = function (id, text, attrs) { return '<div class="form-group"><label for="' + id + '">' + text + '</label><input id="' + id + '" name="' + id + '" ' + attrs + '></div>'; };
   var prof = sub('profile', 'Edit profile', '<form class="lg-card" id="pfForm">' +
+    '<h3>Personal details</h3>' +
     field('business', 'Shop or business name', 'type="text" maxlength="80"') +
+    field('mobile', 'Mobile number', 'type="text" inputmode="numeric" pattern="[0-9]{10}" title="10 digits"') +
     field('dob', 'Date of birth', 'type="date"') +
     '<div class="form-group"><label for="gender">Gender</label><select id="gender" name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>' +
-    field('mobile', 'Mobile number', 'type="text" inputmode="numeric" pattern="[0-9]{10}" title="10 digits"') +
+    '<h3 style="margin-top:8px">Address</h3>' +
     field('address', 'Address', 'type="text" maxlength="200"') +
     field('city', 'City', 'type="text" maxlength="60"') +
     '<div class="form-group"><label for="state">State</label><select id="state" name="state"><option value="">Select state</option>' +
