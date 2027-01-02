@@ -162,7 +162,7 @@ body.side-collapsed .side-nav{padding-top:10px;border-top:1px solid rgba(255,255
     if (app) sessionStorage.setItem('ltApp', '1');
     else app = sessionStorage.getItem('ltApp') === '1';
   } catch (e) {}
-  if (app) document.documentElement.classList.add('app');
+  
 })();
 </script>
 <style>
@@ -211,6 +211,10 @@ body,h1,h2,h3,input,select,textarea,button{font-family:Mukta,system-ui,sans-seri
 body .lt-open{background:#1b7bd8}body .lt-head{background:#0c2a62}.lt-chat a[href*=".html"]{display:none}
 </style>
 <style id="lt-app">
+.tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lt-set{background:#fff;border:1px solid #dfe7f2;border-radius:18px;padding:0 16px;margin-bottom:10px}.lt-set summary{padding:16px 0;font-weight:700;cursor:pointer}
+.lt-set .vcard{border:0;box-shadow:none;padding:0 0 16px}.lt-set p{overflow-wrap:anywhere}.lt-out{width:100%;padding:15px;border:0;border-radius:14px;background:#fdecec;color:#c22;font-weight:700}
+body .lt-open{width:50px;height:50px}
 .sl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}
 .sl>*{flex:0 0 100%;scroll-snap-align:start;min-height:170px;padding:24px 22px;color:#fff;text-decoration:none;background:radial-gradient(circle at 88% 50%,#3bbdfa 0 38px,#3bbdfa44 39px 70px,transparent 71px),linear-gradient(135deg,#123c7f,#061a42)}
 .sl .s2{background-color:#1b7bd8;background-image:radial-gradient(circle at 88% 50%,#fff3 0 70px,transparent 71px),linear-gradient(135deg,#0c3a8c,#1b7bd8)}
@@ -316,7 +320,7 @@ body .vendor-table-wrap,body .view[data-view=records] .vcard{background:none;bor
           <div class="bar"><i id="paidBar"></i></div>
           <div class="bar-t" id="paidBarText"></div>
         </div>
-        <div class="quick-app"><a href="#/records" data-f=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Records</a><a href="#/records" data-f="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v6l4 2"/></svg>Due entries</a><a href="#/bulk" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Pay by date</a><a href="pdf-tools.html" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>PDF Tools</a><a href="#/notifications" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4"/></svg>Alerts</a><a href="#/password" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 15a5 5 0 115-5l8 8v3h-4v-3h-3v-3"/></svg>Password</a><a href="#/mpin" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h12v11H6zM9 10V7a3 3 0 016 0v3"/></svg>MPIN</a><a href="https://wa.me/919041880370" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.500-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg>Help</a></div>
+        <div class="quick-app"><a href="#/records" data-f=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Records</a><a href="#/records" data-f="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v6l4 2"/></svg>Due entries</a><a href="#/bulk" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Pay by date</a><a href="pdf-tools.html" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>PDF Tools</a><a href="#/notifications" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4"/></svg>Alerts</a><a href="#/settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Settings</a><a href="#/account" data-logout><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Logout</a><a href="https://wa.me/919041880370" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.500-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg>Help</a></div>
 <div class="stats">
           <div class="stat"><small>Total Recharge Value</small><b id="vGross">₹0.00</b></div>
           <div class="stat"><small>Commission Earned</small><b id="vCommission">₹0.00</b></div>
@@ -1047,22 +1051,6 @@ html.app .recent-table td:nth-child(1){grid-area:2/1;font-size:.78rem;color:#a9a
 html.app .recent-table td:nth-child(6){grid-area:2/2;text-align:right}
 html.app .recent-table td:nth-child(3),html.app .recent-table td:nth-child(5){display:none}
 </style>
-<script>
-/* App only: quick actions under the due card */
-if (document.documentElement.classList.contains('app')) {
-  var actions = document.createElement('div');
-  actions.className = 'lt-actions';
-  actions.innerHTML = [
-    ['#/records', 'Records', 'M7 3h10v18l-5-3-5 3zM10 8h4M10 12h4'],
-    ['#/bulk', 'Mark Paid', 'M20 6L9 17l-5-5'],
-    ['pdf-tools.html', 'PDF Tools', 'M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6'],
-    ['#/settings', 'Settings', 'M6 11h12v10H6zM9 11V7a3 3 0 016 0v4']
-  ].map(function (s) {
-    return '<a href="' + s[0] + '"><i><svg viewBox="0 0 24 24"><path d="' + s[2] + '"/></svg></i>' + s[1] + '</a>';
-  }).join('');
-  document.querySelector('#vendorAccountSection .hero').after(actions);
-}
-</script>
 <style>
 html.app .lt-set{background:#1f212a;border:1px solid #343743;border-radius:18px;padding:0 16px}
 html.app .lt-set summary{padding:16px 0;font-weight:700;cursor:pointer}
@@ -1073,7 +1061,7 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
 </style>
 <script>
 /* App only: password, MPIN and profile on one Settings page */
-if (document.documentElement.classList.contains('app')) (function () {
+(function () {
   var oldViews = ['password', 'mpin'].map(function (n) { return document.querySelector('.view[data-view="' + n + '"]'); });
   var page = document.createElement('section');
   page.className = 'view';
