@@ -260,6 +260,24 @@ body .vendor-table-wrap,body .view[data-view=records] .vcard{background:none;bor
 #vendorAccountSection .stats{display:block;background:#fff;border:1px solid #dfe7f2;border-radius:18px;padding:2px 16px}
 #vendorAccountSection .stat{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-bottom:1px solid #dfe7f2;border-radius:0;padding:11px 0;background:none}
 #vendorAccountSection .stat:last-child{border-bottom:0}#vendorAccountSection .stat small{text-transform:none;letter-spacing:0;font-size:.9rem}#vendorAccountSection .stat b{font-size:1.1rem;margin:0}
+/* due card */
+#vendorAccountSection .hero{background:#fff;color:#061a42;text-align:left;border:1px solid #dfe7f2;border-radius:20px;padding:18px;box-shadow:0 8px 24px #0c2a6214}
+#vendorAccountSection .hero::before,#vendorAccountSection .hero::after{content:none}
+#vendorAccountSection .due-l{color:#5c6b85;font-size:.95rem;font-weight:600}
+#vendorAccountSection .due-v{color:#061a42;font-size:2.5rem;line-height:1.15}
+#vendorAccountSection .hero .bar{height:8px;background:#e8f2fd;border-radius:99px;margin:10px 0 6px;overflow:hidden}
+#vendorAccountSection .hero .bar i{display:block;height:100%;background:#1b7bd8}
+#vendorAccountSection .bar-t{color:#5c6b85;font-size:.9rem}
+#vendorAccountSection .due-l::before{content:"₹";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:12px;background:#e8f2fd;color:#1b7bd8;font-size:1.2rem}
+/* settings */
+.view[data-view=settings]{gap:10px}.view[data-view=settings] .page-head p{display:none}
+.me{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#123c7f,#061a42)}
+.me i{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:18px;background:#1b7bd8;font:800 1.6rem Mukta,sans-serif}
+.me div{min-width:0;overflow-wrap:anywhere;line-height:1.3}.me b{display:block;font-size:1.2rem}.me span{opacity:.75;font-size:.9rem}
+.view .lt-set{margin:0;padding:0 14px}.view .lt-set summary{display:flex;align-items:center;gap:12px;list-style:none;padding:13px 0}
+.lt-set summary::-webkit-details-marker{display:none}.lt-set summary::after{content:"›";margin-left:auto;font-size:1.5rem;color:#5c6b85}.lt-set[open] summary::after{transform:rotate(90deg)}
+.lt-set summary svg{width:40px;height:40px;padding:9px;border-radius:13px;background:#e8f2fd;fill:none;stroke:#1b7bd8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.view .lt-out{background:#fff;border:1px solid #f3c4c4;color:#c22}
 </style>
 </head>
 <body>
@@ -1158,6 +1176,24 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
   }, 4000);
   document.querySelectorAll('.quick-app a[data-f]').forEach(a => a.addEventListener('click', () =>
     document.querySelector('#findChips button[data-f="' + a.dataset.f + '"]').click()));
+})();
+</script>
+<script>
+(function () {
+  const page = document.querySelector('.view[data-view="settings"]');
+  if (!page) return;
+  const name = document.getElementById('ltName'), email = document.getElementById('ltEmail');
+  const me = document.createElement('div'), letter = document.createElement('i'), text = document.createElement('div');
+  const b = document.createElement('b'), mail = document.createElement('span');
+  me.className = 'me'; text.append(b, mail); me.append(letter, text);
+  name.closest('details').replaceWith(me);
+  me.append(Object.assign(document.createElement('span'), { hidden: true }));
+  me.lastChild.append(name, email);
+  const copy = () => { b.textContent = name.textContent; mail.textContent = email.textContent; letter.textContent = (name.textContent.trim()[0] || 'S').toUpperCase(); };
+  [name, email].forEach(el => new MutationObserver(copy).observe(el, { childList: true }));
+  copy();
+  const icons = ['M8 15a5 5 0 115-5l8 8v3h-4v-3h-3v-3', 'M6 10h12v11H6zM9 10V7a3 3 0 016 0v3'];
+  page.querySelectorAll('details > summary').forEach((s, k) => s.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[k] + '"/></svg>'));
 })();
 </script>
 <script>
