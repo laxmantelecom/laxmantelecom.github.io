@@ -317,6 +317,22 @@ body .view .lt-notif .notif-item.unread{border-color:#1b7bd8;background:#f5faff}
 .lg{display:grid;gap:12px}
 .lg-card{padding:18px;background:#fff;border:1px solid #dfe7f2;border-radius:18px;line-height:1.65;overflow-wrap:anywhere}
 .lg-card h3{margin-bottom:10px;font-size:1.1rem}.lg-card p,.lg-card ul{margin-top:8px}.lg-card ul{padding-left:20px}.lg-card li{margin-bottom:6px}.lg-card a{color:#1564c0}
+.view.sp{gap:12px;align-content:start;width:100%;max-width:640px;margin:0 auto}
+a.st-row{text-decoration:none}
+.view .lt-out{display:flex;align-items:center;justify-content:center;gap:8px}.lt-out:disabled{opacity:.45}
+.lt-out svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.lg-card select{width:100%;padding:12px 14px;border:1.5px solid #dfe7f2;border-radius:12px;font:inherit;background:#fff}
+.st-safe{padding:16px;border:1px solid #fde68a;border-radius:18px;background:#fffbeb;color:#92400e}.st-safe b{display:block}
+.st-red{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+.done{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;background:#061a4299}
+.done div{width:100%;max-width:300px;padding:26px;text-align:center;background:#fff;color:#061a42;border-radius:22px;white-space:pre-line;font-weight:700}
+.done i{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 12px;border-radius:50%;background:#16a34a;color:#fff;font:800 2.2rem sans-serif}
+html.dk{color-scheme:dark}
+html.dk body{background:#0f1218;color:#e8eaf0;--ink:#f2f3f7;--line:#2c3340;--mute:#a9b1c1}
+html.dk :is(.st-me,.st-card,.lg-card,.vcard,.stats,#vendorAccountSection .hero,#vendorAccountSection .stats,.quick-app,.tabbar,.sub-head button,.notif-item,.notif-filters,.empty,.vendor-table-wrap:not(:has(.vendor-empty)),.vendor-table tr,.vendor-table td,.find button:not(.on),.done div,input,select,.view .lt-out){background:#1a1f29!important;border-color:#2c3340!important;color:#e8eaf0!important}
+html.dk :is(h1,h2,h3,.st-row,.st-quick a,.quick-app a,.due-v,.stat b,.notif-item strong){color:#f2f3f7!important}
+html.dk :is(.st-t small,.st-h,.st-note,.due-l,.bar-t,.notif-item small,#notifStatus){color:#a9b1c1!important}
+html.dk .view .lt-out{color:#fb7185!important}
 </style>
 </head>
 <body>
@@ -667,7 +683,7 @@ function markRangeAsPaid() {
   });
 
   db.ref().update(updates)
-    .then(() => alert(`${toMark.length} entries marked as Paid.`))
+    .then(() => ltDone(`${toMark.length} entries marked as Paid.`))
     .catch((err) => alert('Could not update: ' + err.message));
 }
 
@@ -704,7 +720,7 @@ function raiseConcern(id) {
     status: 'Pending',
     createdAt: now
   }).then(() => {
-    alert(`Your concern (${shortId(now)}) has been sent to Laxman Telecom for review.\nRaised on: ${formatDateTime(now)}`);
+    ltDone(`Your concern (${shortId(now)}) has been sent to Laxman Telecom for review.\nRaised on: ${formatDateTime(now)}`);
   }).catch((err) => alert('Could not submit your concern: ' + err.message));
 }
 
@@ -878,6 +894,23 @@ function showMpinLock(uid, onUnlock) {
     }
   }
 
+  const bioId = localStorage.getItem('ltBio_' + uid);
+  const hasPin = !!localStorage.getItem(getMpinKey(uid));
+  input.hidden = !hasPin;
+  document.getElementById('mpinUnlockBtn').hidden = !hasPin;
+  overlay.querySelector('.mp-title').textContent = hasPin ? 'Enter MPIN' : 'App locked';
+  if (bioId) {
+    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'auth-btn', textContent: 'Unlock with fingerprint' });
+    btn.style.marginTop = '10px';
+    errorEl.before(btn);
+    btn.onclick = () => navigator.credentials.get({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials: [{ type: 'public-key', id: Uint8Array.from(atob(bioId), (c) => c.charCodeAt(0)) }],
+      userVerification: 'required'
+    } }).then(() => { overlay.style.display = 'none'; onUnlock(); })
+      .catch(() => { errorEl.textContent = 'Fingerprint not verified. Try again.'; });
+    btn.click();
+  }
   document.getElementById('mpinUnlockBtn').onclick = attemptUnlock;
   input.onkeydown = (e) => { if (e.key === 'Enter') attemptUnlock(); };
   document.getElementById('mpinForgotLink').onclick = (e) => {
@@ -888,6 +921,36 @@ function showMpinLock(uid, onUnlock) {
   };
 }
 
+function ltPref(key, def) {
+  const v = localStorage.getItem(key);
+  return v === null ? def : v === '1';
+}
+function ltDone(msg) {
+  if (ltPref('ltHap', true) && navigator.vibrate) navigator.vibrate([40, 60, 80]);
+  if (ltPref('ltSnd', true)) {
+    try {
+      const ac = new AudioContext();
+      [880, 1320].forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.13;
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        o.connect(g).connect(ac.destination);
+        o.start(t);
+        o.stop(t + 0.25);
+      });
+      setTimeout(() => ac.close(), 700);
+    } catch (e) { /* sound not available */ }
+  }
+  const box = document.createElement('div');
+  box.className = 'done';
+  box.setAttribute('role', 'status');
+  box.innerHTML = '<div><i>&#10003;</i><p></p></div>';
+  box.querySelector('p').textContent = msg;
+  box.onclick = () => box.remove();
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 2600);
+}
 function showSettingsError(msg) {
   const el = document.getElementById('settingsErrorMsg');
   el.textContent = msg;
@@ -896,11 +959,8 @@ function showSettingsError(msg) {
   document.getElementById('settingsSuccessMsg').style.display = 'none';
 }
 function showSettingsSuccess(msg) {
-  const el = document.getElementById('settingsSuccessMsg');
-  el.textContent = msg;
-  el.style.display = 'block';
-  el.scrollIntoView({ block: 'center' });
   document.getElementById('settingsErrorMsg').style.display = 'none';
+  ltDone(msg);
 }
 
 document.getElementById('changePasswordForm').addEventListener('submit', function (e) {
@@ -965,7 +1025,7 @@ auth.onAuthStateChanged((user) => {
     } catch (err) { /* storage blocked */ }
 
     const mpinHash = localStorage.getItem(getMpinKey(user.uid));
-    if (mpinHash && !fresh) {
+    if ((mpinHash || localStorage.getItem('ltBio_' + user.uid)) && !fresh) {
       showMpinLock(user.uid, () => revealVendorDashboard(vendorAccount));
     } else {
       revealVendorDashboard(vendorAccount);
@@ -1138,11 +1198,24 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
     call: 'M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z',
     share: 'M14 5l6 6-6 6v-4c-5 0-8 2-10 6 0-7 4-10 10-10z',
     shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+    user: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6',
+    finger: 'M6 11a6 6 0 0112 0v3M9 11a3 3 0 016 0v4a6 6 0 01-1 4M12 11v4a8 8 0 01-2 6M6 14v3',
+    moon: 'M20 14A8 8 0 1110 4a7 7 0 0010 10z',
+    vib: 'M8 4h8v16H8zM4 9v6M20 9v6',
+    sound: 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6',
+    star: 'M12 3l3 6 6 1-4 4 1 7-6-3-6 3 1-7-4-4 6-1z',
+    info: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.01',
+    mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
+    bot: 'M5 8h14v11H5zM12 4v4M9 13h.01M15 13h.01',
+    trash: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',
     doc: 'M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6'
   };
   var page = document.createElement('section');
   page.className = 'view';
   page.dataset.view = 'settings';
+  var toggle = function (id, icon, title, sub) {
+    return '<button type="button" class="st-row st-switch" id="' + id + '" role="switch" aria-checked="false">' + label(icon, title, sub) + '<span class="sw"></span></button>';
+  };
   page.hidden = true;
 
   var label = function (icon, title, sub) {
@@ -1158,35 +1231,93 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
       '<div class="st-quick">' +
         '<a href="#/records" data-rf="">' + svg(I.records) + 'Records</a>' +
         '<a href="#/records" data-rf="due">' + svg(I.due) + 'Due entries</a>' +
-        '<a href="https://wa.me/919041880370">' + svg(I.help) + 'Support</a>' +
+        '<a href="#/support">' + svg(I.help) + 'Support</a>' +
       '</div></div>' +
-    '<h3 class="st-h">Security</h3><div class="st-card" id="stSecurity"></div>' +
+    '<h3 class="st-h">Account</h3><div class="st-card">' + link('user', 'Edit profile', 'Birth date, gender, address', '#/profile') + '</div>' +
+    '<h3 class="st-h">Security</h3><div class="st-card">' +
+      link('key', 'Change password', 'Update your login password', '#/password') +
+      link('lock', 'App MPIN', 'Quick unlock on this device', '#/mpin') +
+      toggle('stBio', 'finger', 'Startup authentication', 'Lock the app with your fingerprint') + '</div>' +
     '<h3 class="st-h">Preferences</h3><div class="st-card">' +
-      '<button type="button" class="st-row st-switch" id="stNotif" role="switch" aria-checked="false">' + label('bell', 'Notifications', 'Payment alerts on this device') + '<span class="sw"></span></button>' +
-      '<p id="notifStatus" aria-live="polite"></p>' +
-      '<button type="button" id="enableNotifBtn" hidden></button></div>' +
+      toggle('stNotif', 'bell', 'Notifications', 'Payment alerts on this device') +
+      '<p id="notifStatus" aria-live="polite"></p><button type="button" id="enableNotifBtn" hidden></button>' +
+      toggle('stDark', 'moon', 'Dark mode', 'Easier on the eyes at night') +
+      toggle('stHap', 'vib', 'Haptics', 'Light vibration on taps and results') +
+      toggle('stSnd', 'sound', 'Sounds', 'Play a sound when something is saved') + '</div>' +
     '<h3 class="st-h">Help and feedback</h3><div class="st-card">' +
-      link('chat', 'Chat on WhatsApp', 'Ask about a payment or entry', 'https://wa.me/919041880370') +
-      link('call', 'Call support', '+91 90418 80370', 'tel:+919041880370') +
-      '<button type="button" class="st-row" id="stShare">' + label('share', 'Share app', 'Send the app link to someone') + '</button></div>' +
+      link('help', 'Contact support', 'WhatsApp, call, email or chat', '#/support') +
+      link('star', 'Rate us', 'Write a Google review', 'https://g.page/r/CUDFigFy5i0HEBM/review') +
+      '<button type="button" class="st-row" id="stShare">' + label('share', 'Share app', 'Send the APK download link') + '</button></div>' +
     '<h3 class="st-h">Laxman Telecom</h3><div class="st-card">' +
+      link('info', 'About app', 'Who we are and how to reach us', '#/about') +
       link('shield', 'Privacy policy', 'How your data is used', '#/privacy') +
-      link('doc', 'Terms of use', 'Rules for using the service', '#/terms') + '</div>' +
+      link('doc', 'Terms of use', 'Rules for using the service', '#/terms') +
+      link('trash', 'Delete account', 'Ask us to remove your account', '#/delete') + '</div>' +
     '<p class="st-note">To change your name or email, contact Laxman Telecom.</p>' +
-    '<button type="button" class="lt-out" data-logout>Log out</button>';
-
-  [['key', 'Change password', 'Update your login password', oldViews[0]],
-   ['lock', 'App MPIN', 'Quick unlock on this device', oldViews[1]]].forEach(function (g) {
-    var d = document.createElement('details');
-    var s = document.createElement('summary');
-    s.className = 'st-row';
-    s.innerHTML = label(g[0], g[1], g[2]);
-    d.append(s, g[3].querySelector('.vcard'));
-    page.querySelector('#stSecurity').appendChild(d);
-  });
+    '<button type="button" class="lt-out" data-logout>' + svg('M12 3v9M6.4 6.6a8 8 0 1011.2 0') + 'Log out</button>';
 
   oldViews[0].before(page);
+  var sub = function (key, title, html) {
+    var v = document.createElement('section');
+    v.className = 'view sp';
+    v.dataset.view = key;
+    v.hidden = true;
+    v.innerHTML = '<div class="sub-head"><button type="button" data-back aria-label="Back">&#8249;</button><h2>' + title + '</h2></div>' + html;
+    page.after(v);
+    return v;
+  };
+  var pw = sub('password', 'Change password', ''), mp = sub('mpin', 'App MPIN', '');
+  pw.append(oldViews[0].querySelector('.vcard'));
+  mp.append(oldViews[1].querySelector('.vcard'));
   oldViews.forEach(function (v) { v.remove(); });
+
+  var field = function (id, text, attrs) { return '<div class="form-group"><label for="' + id + '">' + text + '</label><input id="' + id + '" name="' + id + '" ' + attrs + '></div>'; };
+  var prof = sub('profile', 'Edit profile', '<form class="lg-card" id="pfForm">' +
+    field('business', 'Shop or business name', 'type="text" maxlength="80"') +
+    field('dob', 'Date of birth', 'type="date"') +
+    '<div class="form-group"><label for="gender">Gender</label><select id="gender" name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>' +
+    field('altMobile', 'Alternate mobile', 'type="text" inputmode="numeric" pattern="[0-9]{10}" title="10 digits"') +
+    field('address', 'Address', 'type="text" maxlength="200"') +
+    field('city', 'City', 'type="text" maxlength="60"') +
+    field('pincode', 'PIN code', 'type="text" inputmode="numeric" pattern="[0-9]{6}" title="6 digits"') +
+    '<button type="submit" class="auth-btn" disabled>Save changes</button></form>');
+  var form = prof.querySelector('form'), save = form.querySelector('button');
+
+  sub('support', 'Contact support',
+    '<div class="lg-card"><h3>How can we help you today?</h3><p>Pick a channel below.</p></div>' +
+    '<h3 class="st-h">Quick contact</h3><div class="st-card">' +
+      link('chat', 'Chat on WhatsApp', '+91 90418 80370', 'https://wa.me/919041880370') +
+      link('mail', 'Email support', 'laxmantelecom.help@gmail.com', 'mailto:laxmantelecom.help@gmail.com') +
+      link('call', 'Call support', '+91 90418 80370', 'tel:+919041880370') +
+      '<button type="button" class="st-row" id="stBot">' + label('bot', 'Chat assistant', 'Ask our chatbot') + '</button></div>' +
+    '<h3 class="st-h">Payment issue?</h3><div class="st-card">' + link('records', 'Check your payment records', 'Find the entry to share with support', '#/records') + '</div>' +
+    '<div class="st-safe"><b>Stay safe</b>Never share your OTP, password or PIN with anyone. Our support team will never ask for it.</div>');
+  sub('about', 'About app', '<div class="lg-card"><h3>LAXMAN TELECOM</h3><p>Supplier app for your recharge entries, commission and payments.</p><p>7, Street No. 1, Puneet Nagar, Ludhiana, Punjab 141008</p><p>+91 90418 80370<br>laxmantelecom.help@gmail.com</p></div>');
+  var del = sub('delete', 'Delete account', '<div class="st-safe st-red"><b>Account deletion request</b>Your request goes to Laxman Telecom on WhatsApp. We will confirm pending payments before removing the account.</div>' +
+    '<div class="lg-card">' + field('delText', 'Type Delete my account to continue', 'type="text" autocomplete="off"') + '<button type="button" class="lt-out" id="delBtn" disabled>Send deletion request</button></div>');
+  var delText = del.querySelector('#delText'), delBtn = del.querySelector('#delBtn');
+  delText.addEventListener('input', function () { delBtn.disabled = delText.value.trim().toLowerCase() !== 'delete my account'; });
+  delBtn.addEventListener('click', function () {
+    location.href = 'https://wa.me/919041880370?text=' + encodeURIComponent('Please delete my supplier account.\nName: ' + currentVendorName + '\nEmail: ' + auth.currentUser.email);
+  });
+  document.getElementById('stBot') || 0;
+
+  auth.onAuthStateChanged(function (user) {
+    if (!user) return;
+    var ref = db.ref('supplierProfiles/' + user.uid);
+    ref.once('value').then(function (snap) {
+      var val = snap.val() || {};
+      Array.from(form.elements).forEach(function (el) { if (el.name) el.value = val[el.name] || ''; });
+      save.disabled = false;
+    }).catch(function () { showSettingsError('Could not load your profile. Please try again later.'); });
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var data = {};
+      new FormData(form).forEach(function (v, k) { data[k] = v.trim(); });
+      ref.set(data).then(function () { showSettingsSuccess('Profile saved.'); })
+        .catch(function () { showSettingsError('Profile could not be saved. Please contact Laxman Telecom.'); });
+    };
+  });
 
   var gear = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>';
   document.querySelectorAll('[data-route="mpin"]').forEach(function (a) { a.remove(); });
@@ -1262,7 +1393,7 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
 
   var moved = false;
   var subPage = function () {
-    document.body.classList.toggle('sub', ['notifications', 'privacy', 'terms'].indexOf(currentRoute()) > -1);
+    document.body.classList.toggle('sub', ['notifications', 'privacy', 'terms', 'password', 'mpin', 'profile', 'support', 'about', 'delete'].indexOf(currentRoute()) > -1);
   };
   window.addEventListener('hashchange', function () { moved = true; subPage(); });
   document.addEventListener('click', function (e) {
@@ -1279,7 +1410,52 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
     });
   }).observe(list, { childList: true });
 
-  VIEWS.splice(VIEWS.indexOf('password'), 2, 'settings');
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#stBot')) { var bot = document.querySelector('.lt-open'); if (bot) bot.click(); else location.href = 'https://wa.me/919041880370'; }
+  });
+
+  /* Dark mode, haptics and sounds (saved on this device) */
+  [['stDark', 'ltDark', false], ['stHap', 'ltHap', true], ['stSnd', 'ltSnd', true]].forEach(function (p) {
+    var b = page.querySelector('#' + p[0]);
+    var set = function (on) { b.setAttribute('aria-checked', on); if (p[1] === 'ltDark') document.documentElement.classList.toggle('dk', on); };
+    set(ltPref(p[1], p[2]));
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-checked') !== 'true';
+      set(on);
+      localStorage.setItem(p[1], on ? '1' : '0');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('button,a') && ltPref('ltHap', true) && navigator.vibrate) navigator.vibrate(12);
+  });
+
+  /* Fingerprint lock */
+  var bio = page.querySelector('#stBio');
+  var bioKey = function () { return 'ltBio_' + auth.currentUser.uid; };
+  auth.onAuthStateChanged(function (u) { if (u) bio.setAttribute('aria-checked', !!localStorage.getItem(bioKey())); });
+  bio.addEventListener('click', function () {
+    if (localStorage.getItem(bioKey())) {
+      localStorage.removeItem(bioKey());
+      bio.setAttribute('aria-checked', false);
+      return;
+    }
+    if (!window.PublicKeyCredential) { showSettingsError('Fingerprint lock is not supported on this device.'); return; }
+    var u = auth.currentUser;
+    navigator.credentials.create({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp: { name: 'Laxman Telecom' },
+      user: { id: new TextEncoder().encode(u.uid), name: u.email, displayName: u.email },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+      timeout: 60000
+    } }).then(function (c) {
+      localStorage.setItem(bioKey(), btoa(String.fromCharCode.apply(null, new Uint8Array(c.rawId))));
+      bio.setAttribute('aria-checked', true);
+      showSettingsSuccess('Fingerprint lock is on.');
+    }).catch(function () { showSettingsError('Fingerprint lock was not turned on.'); });
+  });
+
+  VIEWS.splice(VIEWS.indexOf('password'), 2, 'settings', 'password', 'mpin', 'profile', 'support', 'about', 'delete');
   VIEWS.push('privacy', 'terms');
   subPage();
   var fill = function () {
