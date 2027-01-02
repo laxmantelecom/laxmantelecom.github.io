@@ -1276,9 +1276,11 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
     field('business', 'Shop or business name', 'type="text" maxlength="80"') +
     field('dob', 'Date of birth', 'type="date"') +
     '<div class="form-group"><label for="gender">Gender</label><select id="gender" name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>' +
-    field('altMobile', 'Alternate mobile', 'type="text" inputmode="numeric" pattern="[0-9]{10}" title="10 digits"') +
+    field('mobile', 'Mobile number', 'type="text" inputmode="numeric" pattern="[0-9]{10}" title="10 digits"') +
     field('address', 'Address', 'type="text" maxlength="200"') +
     field('city', 'City', 'type="text" maxlength="60"') +
+    '<div class="form-group"><label for="state">State</label><select id="state" name="state"><option value="">Select state</option>' +
+    'Andhra Pradesh,Arunachal Pradesh,Assam,Bihar,Chhattisgarh,Goa,Gujarat,Haryana,Himachal Pradesh,Jharkhand,Karnataka,Kerala,Madhya Pradesh,Maharashtra,Manipur,Meghalaya,Mizoram,Nagaland,Odisha,Punjab,Rajasthan,Sikkim,Tamil Nadu,Telangana,Tripura,Uttar Pradesh,Uttarakhand,West Bengal,Andaman and Nicobar Islands,Chandigarh,Dadra and Nagar Haveli and Daman and Diu,Delhi,Jammu and Kashmir,Ladakh,Lakshadweep,Puducherry'.split(',').map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></div>' +
     field('pincode', 'PIN code', 'type="text" inputmode="numeric" pattern="[0-9]{6}" title="6 digits"') +
     '<button type="submit" class="auth-btn" disabled>Save changes</button></form>');
   var form = prof.querySelector('form'), save = form.querySelector('button');
