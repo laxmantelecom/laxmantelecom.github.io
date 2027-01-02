@@ -1226,7 +1226,7 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
   };
 
   page.innerHTML =
-    '<div class="page-head"><h2>Settings</h2></div>' +
+    '<div class="sub-head"><button type="button" data-back aria-label="Back">&#8249;</button><h2>Settings</h2></div>' +
     '<div class="st-me"><div class="st-who"><i id="ltLetter">S</i><div><b id="ltName"></b><span id="ltEmail"></span><em>Supplier account</em></div></div>' +
       '<div class="st-quick">' +
         '<a href="#/records" data-rf="">' + svg(I.records) + 'Records</a>' +
@@ -1397,12 +1397,13 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
 
   var moved = false;
   var subPage = function () {
-    document.body.classList.toggle('sub', ['notifications', 'privacy', 'terms', 'password', 'mpin', 'profile', 'support', 'about', 'delete'].indexOf(currentRoute()) > -1);
+    document.body.classList.toggle('sub', ['settings', 'notifications', 'privacy', 'terms', 'password', 'mpin', 'profile', 'support', 'about', 'delete'].indexOf(currentRoute()) > -1);
   };
   window.addEventListener('hashchange', function () { moved = true; subPage(); });
   document.addEventListener('click', function (e) {
     if (!e.target.closest('[data-back]')) return;
-    if (moved) history.back();
+    if (currentRoute() === 'settings') location.hash = '#/account';
+    else if (moved) history.back();
     else location.hash = currentRoute() === 'notifications' ? '#/account' : '#/settings';
   });
 
