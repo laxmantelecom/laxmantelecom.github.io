@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Laxman Telecom</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0c2a62">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1b7bd8;--d:#0c2a62;--y:#3bbdfa;--i:#061a42;--m:#5c6b85;--l:#dfe7f2;--s:#e8f2fd}
+*{box-sizing:border-box;margin:0}body{font-family:Mukta,system-ui,sans-serif;background:#eff3fa;color:var(--i);max-width:480px;margin:auto;padding-bottom:86px}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#123c7f;color:#fff}
+header img{width:46px;height:46px;border-radius:50%}header div{flex:1;line-height:1.2}header b{font-size:1.15rem}header small{display:block;opacity:.75}
+.pill{border:1px solid #fff5;border-radius:99px;padding:5px 14px;font-weight:700}
+.slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:linear-gradient(160deg,#123c7f,#061a42);scrollbar-width:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;padding:18px 20px 54px;color:#fff;min-height:190px}
+.slide h2{font-size:2.3rem;line-height:1.05;font-weight:800}.slide h2 em{display:block;color:var(--y);font-style:normal}
+.sheet{position:relative;margin-top:-24px;background:#eff3fa;border-radius:24px 24px 0 0;padding:16px}
+.box{background:#fff;border:1px solid var(--l);border-radius:18px;padding:16px;margin-bottom:14px}.box h3{font-size:1.1rem;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;text-align:center;font-size:.85rem;line-height:1.2}
+.grid i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 6px;border-radius:18px;background:var(--s);font-size:1.5rem;font-style:normal}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 0;border-bottom:1px solid var(--l);text-align:left}.row:last-child{border:0}
+.row div{flex:1;line-height:1.3}.row small{display:block;color:var(--m)}.go{color:var(--m);font-size:1.3rem}
+.page{padding:16px}.title{font-size:1.4rem;margin-bottom:12px}
+.sum{background:var(--g);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px}.sum b{font-size:2.2rem;display:block}
+.chips{display:flex;gap:6px;background:#fff;border:1px solid var(--l);border-radius:14px;padding:5px;margin-bottom:12px}.chips button{flex:1;padding:7px;border-radius:10px;font-weight:600}.chips .on{background:var(--g);color:#fff}
+.btn{display:block;background:var(--g);color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom)}
+nav button{padding:8px 0 10px;color:var(--m);font-weight:600;border-top:4px solid transparent;font-size:.85rem}nav .on{color:var(--g);border-color:var(--g)}
+nav svg{display:block;margin:0 auto;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+[data-p=home]{position:relative}
+[data-p=home] header{position:absolute;top:0;left:0;right:0;z-index:2;background:none}
+.slide{display:flex;align-items:center;justify-content:space-between;min-height:270px;padding:82px 20px 52px}
+.s1{background:radial-gradient(circle at 80% 30%,#23479b,#061a42 70%)}.s2{background:linear-gradient(135deg,#0c3a8c,#1b7bd8)}.s3{background:linear-gradient(135deg,#0c2a62,#0f6fb8)}
+.slide h2{font-size:clamp(1.6rem,8vw,2.4rem);margin:2px 0 8px}.slide p{opacity:.85}.art{width:34%;max-width:150px;flex:none}
+.cta{display:inline-block;background:#fff;color:#0c2a62;font-weight:700;border-radius:99px;padding:5px 18px}
+.dots{position:relative;z-index:2;display:flex;justify-content:center;gap:6px;margin-top:-40px;height:16px}.dots i{width:7px;height:7px;border-radius:9px;background:#fff7;transition:width .3s}.dots i.on{width:22px;background:#fff}
+.box,.sum{box-shadow:0 6px 18px #0c2a6210}
+.grid i{background:linear-gradient(145deg,#eef6ff,#dcecfd);color:#1564c0;transition:transform .15s}.grid a:active i{transform:scale(.92)}
+.grid svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sum{background:linear-gradient(135deg,#0c3a8c,#1b7bd8)}
+body .lt-open{background:linear-gradient(135deg,#1b7bd8,#3bbdfa);bottom:calc(86px + env(safe-area-inset-bottom));right:max(14px,calc(50% - 226px))}
+body .lt-tip{bottom:calc(95px + env(safe-area-inset-bottom))}
+body .lt-chat{background:#eff3fa}body .lt-head{background:#0c2a62}body .lt-msg.me{background:#1b7bd8;border-color:#1b7bd8;color:#fff}body .lt-form button{background:#1b7bd8}
+</style></head><body>
+<section data-p="home">
+<header><img src="laxman-telecom-icon-round.png" alt=""><div><b class="name">Hi</b><small>Welcome back</small></div><a class="pill" href="dashboard.html#/requests"><span id="open">0</span> open</a></header>
+<div class="slider" id="slider">
+<div class="slide s1"><div><p>Laxman Telecom wishes you</p><h2>Happy New Year<em>2027</em></h2></div><svg class="art" viewBox="0 0 160 160" aria-hidden="true"><path d="M40 21L43.5 31.5L54 35L43.5 38.5L40 49L36.5 38.5L26 35L36.5 31.5Z" fill="#ffd45c"/><path d="M112 18L119.5 40.5L142 48L119.5 55.5L112 78L104.5 55.5L82 48L104.5 40.5Z" fill="#fff"/><path d="M70 85L75.0 100.0L90 105L75.0 110.0L70 125L65.0 110.0L50 105L65.0 100.0Z" fill="#3bbdfa"/><path d="M135 113L138.0 122.0L147 125L138.0 128.0L135 137L132.0 128.0L123 125L132.0 122.0Z" fill="#ffd45c"/></svg></div>
+<a class="slide s2" href="dashboard.html#/new" data-svc="Mobile &amp; WiFi Recharge"><div><p>Mobile and WiFi</p><h2>Quick<em>Recharge</em></h2><span class="cta">Request now</span></div><svg class="art" viewBox="0 0 160 160" aria-hidden="true"><rect x="20" y="110" width="22" height="35" rx="11" fill="#fff"/><rect x="54" y="82" width="22" height="63" rx="11" fill="#fff"/><rect x="88" y="54" width="22" height="91" rx="11" fill="#fff"/><rect x="122" y="26" width="22" height="119" rx="11" fill="#3bbdfa"/><circle cx="133" cy="9" r="9" fill="#3bbdfa"/></svg></a>
+<a class="slide s3" href="https://wa.me/919041880370"><div><p>We are here for you</p><h2>Need help?<em>WhatsApp us</em></h2><span class="cta">Chat now</span></div><svg class="art" viewBox="0 0 160 160" aria-hidden="true"><rect x="38" y="8" width="88" height="150" rx="16" fill="#fff"/><rect x="38" y="8" width="88" height="34" rx="16" fill="#12a150"/><rect x="50" y="56" width="48" height="24" rx="10" fill="#e3e9f2"/><rect x="66" y="90" width="48" height="24" rx="10" fill="#25d366"/><rect x="50" y="124" width="40" height="18" rx="9" fill="#e3e9f2"/></svg></a>
+</div><div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+<div class="sheet"><div class="box"><h3>Mobile &amp; Internet</h3><div class="grid" id="g1"></div></div>
+<div class="box"><h3>Documents &amp; Services</h3><div class="grid" id="g2"></div></div>
+<a class="box row" href="index.html#services"><div><b>View all services</b><small>Banking, certificates, printing</small></div><span class="go">›</span></a></div>
+</section>
+<section class="page" data-p="history" hidden><h1 class="title">History</h1>
+<div class="sum">Total requests<b id="total">0</b><span id="done">0</span> completed</div>
+<div class="chips"><button class="on" data-f="">All</button><button data-f="Pending">Pending</button><button data-f="In Progress">In progress</button><button data-f="Done">Done</button></div>
+<div class="box" id="list">Loading…</div><a class="btn" href="dashboard.html#/requests">Files and full details</a></section>
+<section class="page" data-p="alerts" hidden><h1 class="title">Alerts</h1><div class="box"><a class="row" href="dashboard.html#/notifications"><div><b>Notifications</b><small>Updates from the shop</small></div><span class="go">›</span></a></div></section>
+<section class="page" data-p="settings" hidden><h1 class="title">Settings</h1>
+<div class="box"><a class="row" href="dashboard.html#/profile"><div><b class="name">Profile</b><small id="mail"></small></div><span>Edit ›</span></a></div>
+<div class="box"><a class="row" href="dashboard.html#/settings"><div><b>Password and MPIN</b></div><span class="go">›</span></a><a class="row" href="https://wa.me/919041880370"><div><b>Contact support</b></div><span class="go">›</span></a><a class="row" href="legal.html#privacy"><div><b>Privacy Policy</b></div><span class="go">›</span></a><a class="row" href="legal.html#terms"><div><b>Terms of Service</b></div><span class="go">›</span></a></div>
+<button class="box row" id="out"><b style="color:#c22">Log out</b></button></section>
+<nav></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+function tiles(id,a){a.forEach(([i,n,v])=>{const e=document.createElement('a');e.href='dashboard.html#/new';e.innerHTML='<i><svg viewBox="0 0 24 24"><path d="'+i+'"/></svg></i>'+n;e.onclick=()=>sessionStorage.setItem('ltSvc',v);$(id).append(e)})}
+tiles('#g1',[['M7 3h10v18H7zM11 18h2','Recharge','Mobile & WiFi Recharge'],['M7 3h7l4 4v14H7zM10 12h5v5h-5z','New SIM','New SIM Activation'],['M5 8h13l-3-3M19 16H6l3 3','SIM Port','SIM Porting (MNP)'],['M5 12a7 7 0 0112-5l2 2M19 4v5h-5M19 12a7 7 0 01-12 5l-2-2M5 20v-5h5','SIM Swap','Lost SIM Swap'],['M3 9a14 14 0 0118 0M6 13a9 9 0 0112 0M9 17a4 4 0 016 0M12 20h0','New WiFi','New WiFi Connection'],['M3 7h18v12H3zM8 3l4 4 4-4','WiFi + TV','WiFi + TV Connection'],['M14 7a4 4 0 015-4l-3 3 2 2 3-3a4 4 0 01-5 5l-8 9-3-3 9-8z','Repair','Mobile Repair'],['M4 17v-4a8 8 0 0116 0v4M4 14h4v6H4zM16 14h4v6h-4z','Accessories','Mobile Accessories']]);
+tiles('#g2',[['M3 5h18v14H3zM7 10h4v4H7zM14 10h4M14 14h4','PAN Card','PAN Card Services'],['M6 3h12v18H6zM12 7a4 4 0 100 8 4 4 0 000-8zM9 18h6','Passport','Passport Services'],['M4 12h16v8H4zM8 12V4h8v8M10 8l1.500 1.500L14 7','Voter ID','Voter ID Services'],['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6','Others','']]);
+[['home','Home','M3 11l9-8 9 8M5 10v10h14V10'],['history','History','M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'],['alerts','Alerts','M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4'],['settings','Settings','M4 7h16M4 17h16M9 4v6M15 14v6']].forEach(([p,n,d],k)=>{const b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+n;if(!k)b.className='on';b.onclick=()=>{$$('section').forEach(s=>s.hidden=s.dataset.p!==p);$$('nav button').forEach(x=>x.classList.toggle('on',x===b));scrollTo(0,0)};$('nav').append(b)});
+function getMpinKey(uid) {
+      return 'mpinHash_' + uid;
+    }
+let all=[],f='';
+function draw(){const l=$('#list');l.textContent='';const r=all.filter(x=>!f||x.status===f);if(!r.length){l.textContent='No requests yet. Choose a service on Home.';return}
+r.forEach(x=>{const e=document.createElement('div'),d=document.createElement('div'),s=document.createElement('small'),st=document.createElement('b');e.className='row';d.textContent=x.service||'Request';s.textContent=x.createdAt?new Date(x.createdAt).toLocaleString('en-IN'):'';d.append(s);st.textContent=x.status||'';st.style.color=x.status==='Done'?'#0b8a3e':'#a86a00';e.append(d,st);l.append(e)})}
+$$('.chips button').forEach(b=>b.onclick=()=>{f=b.dataset.f;$$('.chips button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+auth.onAuthStateChanged(u=>{if(!u){location.replace('customer-login.html?app=1');return}
+if(localStorage.getItem(getMpinKey(u.uid))&&sessionStorage.getItem('ltUnlocked')!==u.uid){location.replace('dashboard.html');return}
+$('#mail').textContent=u.email||'';
+db.ref('users/'+u.uid).once('value').then(s=>{const n=(s.val()||{}).name||u.displayName;if(n)$$('.name').forEach(e=>e.textContent=n)});
+db.ref('requests/'+u.uid).on('value',s=>{all=Object.values(s.val()||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));$('#total').textContent=all.length;$('#done').textContent=all.filter(x=>x.status==='Done').length;$('#open').textContent=all.filter(x=>x.status!=='Done').length;draw()},()=>$('#list').textContent='Could not load history. Check your internet and open the app again.')});
+$('#out').onclick=()=>{sessionStorage.removeItem('ltUnlocked');auth.signOut()};
+$$('[data-svc]').forEach(a=>a.onclick=()=>sessionStorage.setItem('ltSvc',a.dataset.svc));
+const sl=$('#slider'),at=()=>Math.round(sl.scrollLeft/sl.clientWidth);let last=0;
+sl.addEventListener('scroll',()=>$$('#dots i').forEach((d,k)=>d.classList.toggle('on',k===at())));
+sl.addEventListener('pointerdown',()=>last=Date.now());sl.addEventListener('touchmove',()=>last=Date.now(),{passive:true});
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(Date.now()-last>6000&&sl.clientWidth)sl.scrollTo({left:(at()+1)%3*sl.clientWidth,behavior:'smooth'})},4000);
+</script>
+<script type="module" src="chatbot.js"></script></body></html>
