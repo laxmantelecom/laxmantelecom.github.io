@@ -1534,11 +1534,11 @@ $('run').onclick = async () => {
       $('result').append(b);
     };
     // Phones have no built-in PDF viewer, so direct print is offered on computers only
-    if (type === 'application/pdf' && navigator.pdfViewerEnabled) {
+    if (type === 'application/pdf' && navigator.pdfViewerEnabled && !document.documentElement.classList.contains('app')) {
       lastPdf = URL.createObjectURL(out);
       button('Print (Ctrl+P)', printPdf);
     }
-    if (navigator.canShare?.({ files: [out] })) button('Share or print (no download)', () => navigator.share({ files: [out] }).catch(() => {}));
+    if (navigator.canShare?.({ files: [out] })) button('Share', () => navigator.share({ files: [out] }).catch(() => {}));
     button('Download', () => {
       const link = document.createElement('a');
       link.href = URL.createObjectURL(out);
