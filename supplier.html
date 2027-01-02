@@ -270,14 +270,29 @@ body .vendor-table-wrap,body .view[data-view=records] .vcard{background:none;bor
 #vendorAccountSection .bar-t{color:#5c6b85;font-size:.9rem}
 #vendorAccountSection .due-l::before{content:"₹";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:12px;background:#e8f2fd;color:#1b7bd8;font-size:1.2rem}
 /* settings */
-.view[data-view=settings]{gap:10px}.view[data-view=settings] .page-head p{display:none}
-.me{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#123c7f,#061a42)}
-.me i{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:18px;background:#1b7bd8;font:800 1.6rem Mukta,sans-serif}
-.me div{min-width:0;overflow-wrap:anywhere;line-height:1.3}.me b{display:block;font-size:1.2rem}.me span{opacity:.75;font-size:.9rem}
-.view .lt-set{margin:0;padding:0 14px}.view .lt-set summary{display:flex;align-items:center;gap:12px;list-style:none;padding:13px 0}
-.lt-set summary::-webkit-details-marker{display:none}.lt-set summary::after{content:"›";margin-left:auto;font-size:1.5rem;color:#5c6b85}.lt-set[open] summary::after{transform:rotate(90deg)}
-.lt-set summary svg{width:40px;height:40px;padding:9px;border-radius:13px;background:#e8f2fd;fill:none;stroke:#1b7bd8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.view .lt-out{background:#fff;border:1px solid #f3c4c4;color:#c22}
+.view[data-view=settings]{gap:10px;width:100%;max-width:640px;margin:0 auto}
+.st-me{background:#fff;border:1px solid #dfe7f2;border-radius:20px;overflow:hidden}
+.st-who{display:flex;align-items:center;gap:14px;padding:18px;color:#fff;background:linear-gradient(135deg,#123c7f,#061a42)}
+.st-who i{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:18px;background:#1b7bd8;font:800 1.7rem Mukta,sans-serif}
+.st-who div{min-width:0;overflow-wrap:anywhere;line-height:1.35}.st-who b{display:block;font-size:1.2rem}
+.st-who span{display:block;font-size:.9rem;opacity:.75}.st-who em{font-style:normal;font-size:.8rem;color:#8fd8ff}
+.st-quick{display:grid;grid-template-columns:repeat(3,1fr)}
+.st-quick a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;font-weight:700;font-size:.84rem;color:#061a42}
+.st-quick a+a{border-left:1px solid #dfe7f2}
+.st-quick svg,.st-row>svg{fill:none;stroke:#1b7bd8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st-quick svg{width:24px;height:24px}
+.st-h{margin:10px 4px 0;font-size:.95rem;color:#5c6b85}
+.st-card{background:#fff;border:1px solid #dfe7f2;border-radius:18px;overflow:hidden}
+.st-card>*+*{border-top:1px solid #dfe7f2}
+.st-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;background:none;text-align:left;font:inherit;font-weight:700;color:#061a42;cursor:pointer;list-style:none}
+summary.st-row::-webkit-details-marker{display:none}
+.st-row>svg{flex:none;width:40px;height:40px;padding:9px;border-radius:13px;background:#e8f2fd}
+.st-t{min-width:0;line-height:1.3;overflow-wrap:anywhere}.st-t small{display:block;font-weight:400;font-size:.84rem;color:#5c6b85}
+.st-row::after{content:"\203A";margin-left:auto;font-size:1.5rem;font-weight:400;color:#5c6b85}
+details[open]>summary::after{transform:rotate(90deg)}
+.st-card .vcard{border:0;box-shadow:none;padding:4px 16px 16px}
+.st-note{margin:6px 4px;font-size:.85rem;color:#5c6b85;text-align:center}
+.view .lt-out{background:#fff;border:1px solid #f3c4c4;color:#c22;cursor:pointer}
 </style>
 </head>
 <body>
@@ -855,12 +870,14 @@ function showSettingsError(msg) {
   const el = document.getElementById('settingsErrorMsg');
   el.textContent = msg;
   el.style.display = 'block';
+  el.scrollIntoView({ block: 'center' });
   document.getElementById('settingsSuccessMsg').style.display = 'none';
 }
 function showSettingsSuccess(msg) {
   const el = document.getElementById('settingsSuccessMsg');
   el.textContent = msg;
   el.style.display = 'block';
+  el.scrollIntoView({ block: 'center' });
   document.getElementById('settingsErrorMsg').style.display = 'none';
 }
 
@@ -1084,59 +1101,102 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
 @media (max-width:900px){html.app .tabbar [data-route=settings]{order:4}html.app .tabbar .lt-pdf{order:5}}
 </style>
 <script>
-/* App only: password, MPIN and profile on one Settings page */
+/* Settings page: profile, security, help and legal in one place */
 (function () {
   var oldViews = ['password', 'mpin'].map(function (n) { return document.querySelector('.view[data-view="' + n + '"]'); });
+  var svg = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var I = {
+    records: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+    due: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2',
+    help: 'M4 14v-2a8 8 0 0116 0v2M4 14h3v5H4zM20 14h-3v5h3z',
+    key: 'M8 15a5 5 0 115-5l8 8v3h-4v-3h-3v-3',
+    lock: 'M6 10h12v11H6zM9 10V7a3 3 0 016 0v3',
+    bell: 'M6 17v-6a6 6 0 0112 0v6l2 2H4zM10 21h4',
+    chat: 'M4 20l1.5-4A8 8 0 1112 20a8 8 0 01-4-1z',
+    call: 'M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z',
+    share: 'M14 5l6 6-6 6v-4c-5 0-8 2-10 6 0-7 4-10 10-10z',
+    shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+    doc: 'M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6'
+  };
   var page = document.createElement('section');
   page.className = 'view';
   page.dataset.view = 'settings';
   page.hidden = true;
-  page.innerHTML = '<div class="page-head"><h2>Settings</h2></div>';
-  var group = function (title, content) {
-    var d = document.createElement('details');
-    d.className = 'lt-set';
-    var s = document.createElement('summary');
-    s.textContent = title;
-    d.append(s, content);
-    page.appendChild(d);
-    return d;
+
+  var label = function (icon, title, sub) {
+    return svg(I[icon]) + '<span class="st-t">' + title + '<small>' + sub + '</small></span>';
   };
-  var profile = document.createElement('div');
-  profile.className = 'vcard';
-  profile.innerHTML = '<p>Name: <b id="ltName"></b></p><p>Email: <b id="ltEmail"></b></p><p>To change these, contact Laxman Telecom.</p>';
-  group('Profile', profile).open = true;
-  group('Change Password', oldViews[0].querySelector('.vcard'));
-  group('App MPIN', oldViews[1].querySelector('.vcard'));
-  var out = document.createElement('button');
-  out.type = 'button';
-  out.className = 'logout-btn lt-out';
-  out.setAttribute('data-logout', '');
-  out.textContent = 'Logout';
-  page.appendChild(out);
+  var link = function (icon, title, sub, href) {
+    return '<a class="st-row" href="' + href + '">' + label(icon, title, sub) + '</a>';
+  };
+
+  page.innerHTML =
+    '<div class="page-head"><h2>Settings</h2></div>' +
+    '<div class="st-me"><div class="st-who"><i id="ltLetter">S</i><div><b id="ltName"></b><span id="ltEmail"></span><em>Supplier account</em></div></div>' +
+      '<div class="st-quick">' +
+        '<a href="#/records" data-rf="">' + svg(I.records) + 'Records</a>' +
+        '<a href="#/records" data-rf="due">' + svg(I.due) + 'Due entries</a>' +
+        '<a href="https://wa.me/919041880370">' + svg(I.help) + 'Support</a>' +
+      '</div></div>' +
+    '<h3 class="st-h">Security</h3><div class="st-card" id="stSecurity"></div>' +
+    '<h3 class="st-h">Preferences</h3><div class="st-card">' +
+      link('bell', 'Notifications', 'Messages and payment alerts', '#/notifications') + '</div>' +
+    '<h3 class="st-h">Help and feedback</h3><div class="st-card">' +
+      link('chat', 'Chat on WhatsApp', 'Ask about a payment or entry', 'https://wa.me/919041880370') +
+      link('call', 'Call support', '+91 90418 80370', 'tel:+919041880370') +
+      '<button type="button" class="st-row" id="stShare">' + label('share', 'Share app', 'Send the app link to someone') + '</button></div>' +
+    '<h3 class="st-h">Laxman Telecom</h3><div class="st-card">' +
+      link('shield', 'Privacy policy', 'How your data is used', 'legal.html#privacy') +
+      link('doc', 'Terms of use', 'Rules for using the service', 'legal.html#terms') + '</div>' +
+    '<p class="st-note">To change your name or email, contact Laxman Telecom.</p>' +
+    '<button type="button" class="lt-out" data-logout>Log out</button>';
+
+  [['key', 'Change password', 'Update your login password', oldViews[0]],
+   ['lock', 'App MPIN', 'Quick unlock on this device', oldViews[1]]].forEach(function (g) {
+    var d = document.createElement('details');
+    var s = document.createElement('summary');
+    s.className = 'st-row';
+    s.innerHTML = label(g[0], g[1], g[2]);
+    d.append(s, g[3].querySelector('.vcard'));
+    page.querySelector('#stSecurity').appendChild(d);
+  });
+
   oldViews[0].before(page);
   oldViews.forEach(function (v) { v.remove(); });
 
   var gear = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>';
-  var doc = '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4"/></svg>';
   document.querySelectorAll('[data-route="mpin"]').forEach(function (a) { a.remove(); });
   document.querySelectorAll('[data-route="password"]').forEach(function (a) {
     a.dataset.route = 'settings';
     a.href = '#/settings';
     a.title = 'Settings';
-    if (a.closest('.tabbar')) {
-      a.innerHTML = '<span class="ni">' + gear + '</span>Settings';
-    } else {
-      a.querySelector('.side-text').textContent = 'Settings';
-    }
+    if (a.closest('.tabbar')) a.innerHTML = '<span class="ni">' + gear + '</span>Settings';
+    else a.querySelector('.side-text').textContent = 'Settings';
+  });
+
+  page.querySelectorAll('[data-rf]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      document.querySelector('#findChips button[data-f="' + a.dataset.rf + '"]').click();
+    });
+  });
+
+  document.getElementById('stShare').addEventListener('click', function () {
+    var url = new URL('app.html', location.href).href;
+    if (navigator.share) navigator.share({ title: 'Laxman Telecom', url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { showSettingsSuccess('App link copied.'); }, function () { showSettingsError('Copy this link: ' + url); });
+    else showSettingsError('Copy this link: ' + url);
   });
 
   VIEWS.splice(VIEWS.indexOf('password'), 2, 'settings');
   var fill = function () {
-    document.getElementById('ltName').textContent = currentVendorName || '';
+    var name = currentVendorName || '';
+    document.getElementById('ltName').textContent = name;
+    document.getElementById('ltLetter').textContent = (name.trim()[0] || 'S').toUpperCase();
     document.getElementById('ltEmail').textContent = (auth.currentUser && auth.currentUser.email) || '';
   };
   window.addEventListener('hashchange', fill);
-  auth.onAuthStateChanged(function () { setTimeout(fill, 1500); });
+  new MutationObserver(fill).observe(document.getElementById('vendorNameHeading'), { childList: true });
+  fill();
   renderRoute();
 })();
 </script>
@@ -1176,24 +1236,6 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
   }, 4000);
   document.querySelectorAll('.quick-app a[data-f]').forEach(a => a.addEventListener('click', () =>
     document.querySelector('#findChips button[data-f="' + a.dataset.f + '"]').click()));
-})();
-</script>
-<script>
-(function () {
-  const page = document.querySelector('.view[data-view="settings"]');
-  if (!page) return;
-  const name = document.getElementById('ltName'), email = document.getElementById('ltEmail');
-  const me = document.createElement('div'), letter = document.createElement('i'), text = document.createElement('div');
-  const b = document.createElement('b'), mail = document.createElement('span');
-  me.className = 'me'; text.append(b, mail); me.append(letter, text);
-  name.closest('details').replaceWith(me);
-  me.append(Object.assign(document.createElement('span'), { hidden: true }));
-  me.lastChild.append(name, email);
-  const copy = () => { b.textContent = name.textContent; mail.textContent = email.textContent; letter.textContent = (name.textContent.trim()[0] || 'S').toUpperCase(); };
-  [name, email].forEach(el => new MutationObserver(copy).observe(el, { childList: true }));
-  copy();
-  const icons = ['M8 15a5 5 0 115-5l8 8v3h-4v-3h-3v-3', 'M6 10h12v11H6zM9 10V7a3 3 0 016 0v3'];
-  page.querySelectorAll('details > summary').forEach((s, k) => s.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[k] + '"/></svg>'));
 })();
 </script>
 <script>
