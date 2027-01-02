@@ -252,6 +252,14 @@ body .vendor-table-wrap,body .view[data-view=records] .vcard{background:none;bor
 #vendorTableBody td:nth-child(10):not(:only-child)::before{content:"Status"}
 #vendorTableBody td:nth-child(11):not(:only-child)::before{content:""}
 }
+.quick-app{grid-template-columns:repeat(3,1fr)}
+.topbar{height:68px;background:#0c2a62}.topbar b{flex:1;font:700 1.15rem/1.2 Mukta,system-ui,sans-serif}.topbar small{display:block;font-size:.8rem;font-weight:400;opacity:.75}
+#vendorNameHeading,#vendorAccountSection .hint{display:none}
+#vendorAccountSection{gap:12px}#vendorAccountSection .hero{padding:16px 20px}#vendorAccountSection .due-l{margin:0;text-transform:none;letter-spacing:0}
+.view .hero .due-v{font-size:2.3rem}.quick-app{margin:0}.sd{margin:0}
+#vendorAccountSection .stats{display:block;background:#fff;border:1px solid #dfe7f2;border-radius:18px;padding:2px 16px}
+#vendorAccountSection .stat{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-bottom:1px solid #dfe7f2;border-radius:0;padding:11px 0;background:none}
+#vendorAccountSection .stat:last-child{border-bottom:0}#vendorAccountSection .stat small{text-transform:none;letter-spacing:0;font-size:.9rem}#vendorAccountSection .stat b{font-size:1.1rem;margin:0}
 </style>
 </head>
 <body>
@@ -294,10 +302,8 @@ body .vendor-table-wrap,body .view[data-view=records] .vcard{background:none;bor
 
 <div class="main">
   <div class="topbar">
-    <img src="laxman-telecom-icon-round.png" alt=""><b>LAXMAN TELECOM</b>
-        <a href="pdf-tools.html" style="margin-left:auto;color:#fff;text-decoration:none;font-size:.85rem;font-weight:700;border:1px solid #555;border-radius:999px;padding:6px 12px">📄 PDF Tools</a>
+    <img src="laxman-telecom-icon-round.png" alt=""><b><span id="hiName">Hi</span><small>Welcome back</small></b>
     <button type="button" onclick="location.hash='#/notifications'" aria-label="Notifications" style="margin-left:8px">🔔<span class="lt-badge" data-count="notif" hidden>0</span></button>
-    <button type="button" style="margin-left:8px" data-logout aria-label="Logout" title="Logout"><svg class="ico" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
   </div>
 
   <div id="vendorDashWrapper" style="display:none;">
@@ -320,7 +326,7 @@ body .vendor-table-wrap,body .view[data-view=records] .vcard{background:none;bor
           <div class="bar"><i id="paidBar"></i></div>
           <div class="bar-t" id="paidBarText"></div>
         </div>
-        <div class="quick-app"><a href="#/records" data-f=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Records</a><a href="#/records" data-f="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v6l4 2"/></svg>Due entries</a><a href="#/bulk" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Pay by date</a><a href="pdf-tools.html" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>PDF Tools</a><a href="#/notifications" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4"/></svg>Alerts</a><a href="#/settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Settings</a><a href="#/account" data-logout><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Logout</a><a href="https://wa.me/919041880370" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.500-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg>Help</a></div>
+        <div class="quick-app"><a href="#/records" data-f="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v6l4 2"/></svg>Due entries</a><a href="pdf-tools.html" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>PDF Tools</a><a href="https://wa.me/919041880370" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.500-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg>Help</a></div>
 <div class="stats">
           <div class="stat"><small>Total Recharge Value</small><b id="vGross">₹0.00</b></div>
           <div class="stat"><small>Commission Earned</small><b id="vCommission">₹0.00</b></div>
@@ -443,7 +449,7 @@ body .vendor-table-wrap,body .view[data-view=records] .vcard{background:none;bor
   </div>
 </div>
 
-<div class="tabbar" role="navigation" aria-label="Menu"><a href="#/account" data-route="account"><span class="ni">🏠</span>Home</a><a href="#/records" data-route="records"><span class="ni">📋</span>Records</a><a href="#/bulk" data-route="bulk"><span class="ni">✅</span>Mark Paid</a><a href="#/password" data-route="password"><span class="ni">🔑</span>Password</a><a href="#/mpin" data-route="mpin"><span class="ni">🔒</span>MPIN</a></div>
+<div class="tabbar" role="navigation" aria-label="Menu"><a href="#/account" data-route="account"><span class="ni"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span>Home</a><a href="#/records" data-route="records"><span class="ni"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span>Records</a><a href="#/bulk" data-route="bulk"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Mark Paid</a><a href="#/password" data-route="password"><span class="ni">🔑</span>Password</a><a href="#/mpin" data-route="mpin"><span class="ni">🔒</span>MPIN</a></div>
 
 <!-- Confetti library (birthday wish) -->
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -1101,7 +1107,6 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
     a.title = 'Settings';
     if (a.closest('.tabbar')) {
       a.innerHTML = '<span class="ni">' + gear + '</span>Settings';
-      a.insertAdjacentHTML('afterend', '<a class="lt-pdf" href="pdf-tools.html"><span class="ni">' + doc + '</span>PDF</a>');
     } else {
       a.querySelector('.side-text').textContent = 'Settings';
     }
@@ -1153,6 +1158,14 @@ html.app .lt-out{width:100%;padding:15px;border-radius:16px}
   }, 4000);
   document.querySelectorAll('.quick-app a[data-f]').forEach(a => a.addEventListener('click', () =>
     document.querySelector('#findChips button[data-f="' + a.dataset.f + '"]').click()));
+})();
+</script>
+<script>
+(function () {
+  const heading = document.getElementById('vendorNameHeading'), hi = document.getElementById('hiName');
+  const show = () => { const n = heading.textContent.replace(/^Good \w+,\s*/, ''); if (n !== 'My Account') hi.textContent = 'Hi, ' + n; };
+  new MutationObserver(show).observe(heading, { childList: true });
+  show();
 })();
 </script>
 </body>
