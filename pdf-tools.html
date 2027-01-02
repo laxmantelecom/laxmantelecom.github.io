@@ -122,9 +122,59 @@ html.app #list li{background:var(--cream);border-color:var(--line)}html.app #lis
 html.app #run{background:#1b7bd8;color:#fff;border:0;border-radius:14px}
 html.app #incoming{margin-bottom:12px;border-color:#1b7bd8}
 </style>
+<style>
+/* App layout: same rows and cards as the supplier Settings page */
+.app-only{display:none}
+html.app .app-top{padding-bottom:10px}
+html.app .app-top b{font-size:1.25rem;line-height:1.2}
+html.app .hero{margin:0;padding:0 16px;background:none}
+html.app .hero :is(h1,div){display:none}
+html.app .hero #search{margin:0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:13px 16px 13px 46px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b7bd8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:20px;background-position:16px center}
+html.app main{padding-top:0}
+html.app .pills{padding:12px 0 0}
+html.app .pills button{min-height:40px}
+html.app #result button:last-child{background:#e8f2fd;border-color:#e8f2fd;color:#1564c0}
+html.app h2{margin:18px 4px 8px;font-size:.95rem}
+html.app .cards{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+html.app .card{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:0;transform:none}
+html.app .card+.card{border-top:1px solid var(--line)}
+html.app .card:active{background:var(--cream)}
+html.app .card::after{content:"\203A";margin-left:auto;font-size:1.5rem;font-weight:400;color:var(--mute)}
+html.app .card .icon{width:40px;height:40px;flex:none;border-radius:13px;background:#e8f2fd!important;color:#1b7bd8}
+html.app.dk .card .icon{background:#16314d!important;color:#7cc0ff}
+html.app .card>span:not(.icon){min-width:0;flex:1}
+html.app .card b{font-size:1rem}
+html.app .card small{-webkit-line-clamp:1;font-size:.84rem}
+/* tool screen */
+html.app main:has(#work:not([hidden])){padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+html.app :is(.stage,aside){box-shadow:none;border-radius:18px;padding:14px}
+html.app aside h1{display:none}
+html.app aside:not(:has(#option:not([hidden]),#stampRow:not([hidden]),#extra>*,#status:not(:empty))){background:none;border:0;padding:0}
+html.app #option,html.app #extra :is(select,input,button){margin:6px 0 10px;min-height:46px}
+html.app #option{margin-top:0}
+html.app #status{margin:0;font-weight:600;color:var(--mute);text-align:center}
+html.app #drop{margin:0;padding:24px 14px}
+html.app #drop::before{width:52px;height:52px;margin-bottom:8px}
+html.app #drop .app-only{display:block;font-weight:400;font-size:.84rem;color:var(--mute)}
+html.app .stage>p{display:flex;gap:8px;margin:12px 0 0}
+html.app .stage>p button{flex:1;min-height:42px;color:#1b7bd8;font-weight:700}
+html.app .stage:not(:has(#list li))>p{display:none}
+html.app #list{display:block;margin:10px 0 0}
+html.app #list:empty{display:none}
+html.app #list li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px;margin-top:8px;border-radius:14px;cursor:default}
+html.app #list img{grid-row:span 2;width:48px;height:62px;border-radius:8px;border:1px solid var(--line)}
+html.app #list span{text-align:left;font-size:.9rem;font-weight:700;line-height:1.3}
+html.app #list li div{display:flex;gap:6px;justify-content:flex-end}
+html.app #list li button{min-width:40px;min-height:36px;padding:0}
+html.app #list li button:last-child{color:#c62828}
+html.app #result:not(:empty){margin-top:12px}
+html.app #result button{min-height:48px;margin-top:8px;font-weight:700}
+html.app #run{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;max-width:688px;margin:0 auto;z-index:30;box-shadow:0 8px 20px #1b7bd84d}
+</style>
 </head>
 <body>
-<div class="app-top"><button type="button" id="appBack" aria-label="Back">&#8249;</button><b>PDF Tools</b></div>
+<div class="app-top"><button type="button" id="appBack" aria-label="Back">&#8249;</button><b id="appTitle">PDF Tools</b></div>
 <header>
   <div class="brand" id="brand"><img src="laxman-telecom-icon-round.png" alt="Laxman Telecom logo"><span><b>LAXMAN TELECOM</b><small>Your Trusted Digital Service Center</small></span></div>
   <nav id="nav"></nav>
@@ -152,7 +202,7 @@ html.app #incoming{margin-bottom:12px;border-color:#1b7bd8}
     <option value="text">PDF to Text</option>
     <option value="word">PDF to Word (text only)</option>
     <option value="ocr">OCR scanned PDF to Text</option>
-  </select><label id="drop">Click or drop files here<input type="file" id="files" multiple hidden></label><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol><div id="idBox"></div><div id="result"></div></div>
+  </select><label id="drop"><span id="dropText">Click or drop files here</span><small class="app-only" id="dropHint"></small><input type="file" id="files" multiple hidden></label><p><button id="sort">Sort A–Z</button> <button id="clear">Clear all</button></p><ol id="list"></ol><div id="idBox"></div><div id="result"></div></div>
 <aside><button id="back">← All tools</button><h1 id="title"></h1><input id="option" hidden><label id="stampRow" hidden>Signature or stamp image (placed bottom right on the last page) <input type="file" id="stamp" accept="image/png,image/jpeg"></label><div id="extra"></div><button id="run">Process &amp; Download</button><p id="status" role="status"></p></aside>
 </div>
 </main>
@@ -309,6 +359,12 @@ function show(id, name) {
   if (id === 'scan') $('files').setAttribute('capture', 'environment');
   else $('files').removeAttribute('capture');
   files = [];
+  if (document.documentElement.classList.contains('app')) {
+    const kind = id === 'images' || id === 'idcard' || id === 'scan' ? 'photos' : { fromword: 'Word file', fromexcel: 'Excel file', fromhtml: 'HTML file' }[id] || 'PDF files';
+    $('appTitle').textContent = name;
+    $('dropText').textContent = id === 'scan' ? 'Take a photo' : `Choose ${kind}`;
+    $('dropHint').textContent = 'Files stay on your phone';
+  }
   $('tool').onchange();
   renderExtra(id);
   scrollTo(0, 0);
@@ -678,7 +734,7 @@ async function receiveShared() {
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(() => {});
 
-$('back').onclick = () => { files = []; pages = []; $('work').hidden = true; $('home').hidden = $('hero').hidden = document.querySelector('.pills').hidden = false; };
+$('back').onclick = () => { $('appTitle').textContent = 'PDF Tools'; files = []; pages = []; $('work').hidden = true; $('home').hidden = $('hero').hidden = document.querySelector('.pills').hidden = false; };
 
 // Opens the print window; "Save as PDF" there gives a sharp file with selectable text
 async function printAsPdf(file, tool) {
